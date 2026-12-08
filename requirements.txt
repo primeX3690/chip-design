@@ -1,0 +1,2 @@
+-r config/requirements.txt
+-r api/requirements.txt

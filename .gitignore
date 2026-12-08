@@ -19,3 +19,22 @@ logs/
 build/real_netlists/
 build/sky130_ppa/
 benchmarks/scale_10m_results.json
+
+# PDK and place-and-route output (large, regenerated)
+pdk/
+runs/
+*.gds
+*.def
+*.lef
+*.odb
+logs/*.log
+
+# results that must stay tracked (keep these last so they override the rules above)
+!VERIFIED_BENCHMARKS.md
+!benchmarks/*.json
+!benchmarks/*.md
+
+# local, machine-specific results stay ignored
+benchmarks/baseline_result*.json
+benchmarks/baseline_result*.md
+benchmarks/scale_10m_results.json

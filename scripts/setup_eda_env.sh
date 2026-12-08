@@ -79,7 +79,8 @@ $SOLVER install -y -n "$ENV_NAME" --override-channels -c conda-forge yosys veril
 set +u; conda activate "$ENV_NAME"; set -u
 
 say "Python packages"
-python -m pip install -r config/requirements.txt -r api/requirements.txt pytest "librelane==$LIBRELANE_VERSION"
+python -m pip install -r config/requirements.txt -r api/requirements.txt pytest "librelane==$LIBRELANE_VERSION" \
+  "celery==5.6.3" "kombu==5.6.2" "redis==5.2.1"
 python -m pip install -e .
 
 say "Berkeley ABC"

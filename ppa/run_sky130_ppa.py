@@ -26,6 +26,7 @@ from evohdl.eda.liberty import load_liberty                                   # 
 from evohdl.eda.netlist_read import read_verilog_netlist                      # noqa: E402
 from evohdl.rl_ppa_agent import PPAEnv, RLAgent                               # noqa: E402
 from ppa import tile_export as T                                              # noqa: E402
+from scripts.make_verified import main as make_verified                       # noqa: E402
 from verification.cec_checker import verify_aigs                              # noqa: E402
 
 LIB = ROOT / "libs" / "sky130_hd_usable.lib"
@@ -102,16 +103,36 @@ def post_route_cec(run_dir: Path, top: str, golden) -> str:
         return "UNKNOWN"
 
 
+def error_summary(stdout: str, stderr: str, limit: int = 1500) -> str:
+    """The lines that explain a failure. Notices that start with WARNING are never reported as the error."""
+    ansi = re.compile(r"\x1b\[[0-9;]*m")
+    lines = [ansi.sub("", x).rstrip() for x in (stdout + "\n" + stderr).splitlines()]
+    lines = [x for x in lines if x.strip() and not re.match(r"\s*\[?WARNING\b", x)]
+    errors = [x for x in lines if re.search(r"\bERROR\b|\bCRITICAL\b|Error:|Exception:", x)]
+    return "\n".join((errors or lines)[-15:])[-limit:]
+
+
 def run_librelane(run_dir: Path, pdk_root: str, timeout: float) -> dict:
+    """Exit code and a NEW final/metrics.json decide the status; text on stderr alone never fails a run."""
     cmd = [sys.executable, "-m", "librelane", "--docker-no-tty", "--dockerized",   # order matters to LibreLane
            "--pdk-root", str(Path(pdk_root).expanduser()),
            str(run_dir / "config.json")]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-    (run_dir / "librelane.log").write_text(r.stdout + r.stderr)
-    found = sorted(run_dir.glob("runs/*/final/metrics.json"), key=lambda p: p.stat().st_mtime)
-    if r.returncode or not found:
-        return {"status": "FAILED", "error": (r.stderr or r.stdout)[-600:]}
-    return {"status": "OK", **parse_metrics(json.loads(found[-1].read_text()))}
+
+    def snapshot() -> dict:
+        return {p: p.stat().st_mtime_ns for p in run_dir.glob("runs/*/final/metrics.json")}
+
+    before = snapshot()                          # metrics left by an earlier run must not count
+    r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
+    log = run_dir / "librelane.log"
+    log.write_text(r.stdout + r.stderr)
+    after = snapshot()
+    fresh = sorted((p for p in after if after[p] != before.get(p)), key=after.get)
+    metrics = parse_metrics(json.loads(fresh[-1].read_text())) if fresh else {}
+    if r.returncode == 0 and fresh:
+        return {"status": "OK", **metrics}
+    reason = f"exit code {r.returncode}" + ("" if fresh else ", no new final/metrics.json")
+    return {"status": "FLOW_ERROR" if fresh else "FAILED", **metrics,
+            "error": f"{reason}\n{error_summary(r.stdout, r.stderr)}", "log": str(log)}
 
 
 def missing_tools() -> list:
@@ -173,12 +194,17 @@ def main(argv=None) -> int:
                     row.update(status="FAILED", error="timeout")
                 if row["status"] == "OK":
                     row["post_route_cec"] = post_route_cec(work / variant, info["top"], info["golden"])
+            if row["status"] in ("FAILED", "FLOW_ERROR"):
+                print(f"[{row['status']}] {design}/{variant}: {row.get('error')}\nfull log: {row.get('log', '-')}",
+                      file=sys.stderr)
             rows.append(row)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"dry_run": a.dry_run, "clock_period_ns": a.period, "pdk": "sky130A",
                                "rows": rows}, indent=1) + "\n")
     out.with_suffix(".md").write_text(markdown(rows))
+    if not a.dry_run and out.resolve() == ROOT / "benchmarks" / "sky130_ppa_results.json":
+        make_verified()
     return 0 if a.dry_run or all(r["status"] == "OK" for r in rows) else 1
 
 

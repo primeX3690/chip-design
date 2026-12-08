@@ -20,7 +20,14 @@ def render(real: list, ppa: list) -> str:
         out += [f"| {r['design']} | {r['variant']} | {r['cell_area_um2']} | {r['wns_ns']} | {r['tns_ns']} | {r['power_w']} |"
                 for r in signoff]
     else:
-        out += ["**None yet.** The OpenLane/OpenSTA flow has not been run, so no area, timing or power figure is verified."]
+        out += ["**None yet.** No run has passed both gates, so no area, timing or power figure is verified."]
+    partial = [r for r in ppa if r.get("status") == "OK" and r.get("post_route_cec") != "PASS"]
+    if partial:
+        out += ["", "### Measured by OpenSTA but NOT verified (post-route CEC did not pass; do not quote as results)", "",
+                "| design | variant | post-route CEC | cell area um2 | WNS ns | TNS ns | power W |",
+                "|---|---|---|---|---|---|---|"]
+        out += [f"| {r['design']} | {r['variant']} | {r.get('post_route_cec')} | {r.get('cell_area_um2')} | "
+                f"{r.get('wns_ns')} | {r.get('tns_ns')} | {r.get('power_w')} |" for r in partial]
     out += ["", "## 2. CEC PASS only (logic equivalence proven; physical metrics NOT verified)", "",
             "Engine: the in-repo SAT checker (`verification/cec_checker.py`); no third-party proof is recorded here.",
             "AND-node counts are exact properties of the logic graphs, not silicon area.", "",
