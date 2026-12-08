@@ -1,0 +1,69 @@
+{
+ "dry_run": true,
+ "clock_period_ns": 10.0,
+ "pdk": "sky130A",
+ "rows": [
+  {
+   "design": "rl_tile",
+   "variant": "baseline",
+   "status": "NOT_RUN",
+   "cell_area_um2": null,
+   "wns_ns": null,
+   "worst_slack_ns": null,
+   "tns_ns": null,
+   "power_w": null,
+   "post_route_cec": "NOT_RUN"
+  },
+  {
+   "design": "rl_tile",
+   "variant": "rl_optimized",
+   "status": "NOT_RUN",
+   "cell_area_um2": null,
+   "wns_ns": null,
+   "worst_slack_ns": null,
+   "tns_ns": null,
+   "power_w": null,
+   "post_route_cec": "NOT_RUN",
+   "pre_layout_cec": "PASS",
+   "rl_knobs": {
+    "margin": -0.1,
+    "cut_w_delay": 0.0,
+    "w_power": 14.805855498882158,
+    "lr_eta": 6.824429288527054,
+    "rat": 0.0
+   },
+   "rl_proxy_edap_improvement_pct": 14.39
+  },
+  {
+   "design": "picorv32_alu",
+   "variant": "baseline",
+   "status": "NOT_RUN",
+   "cell_area_um2": null,
+   "wns_ns": null,
+   "worst_slack_ns": null,
+   "tns_ns": null,
+   "power_w": null,
+   "post_route_cec": "NOT_RUN"
+  },
+  {
+   "design": "picorv32_alu",
+   "variant": "rl_optimized",
+   "status": "NOT_RUN",
+   "cell_area_um2": null,
+   "wns_ns": null,
+   "worst_slack_ns": null,
+   "tns_ns": null,
+   "power_w": null,
+   "post_route_cec": "NOT_RUN",
+   "pre_layout_cec": "PASS",
+   "rl_knobs": {
+    "margin": -0.1,
+    "cut_w_delay": 0.0,
+    "w_power": 14.805855498882158,
+    "lr_eta": 6.824429288527054,
+    "rat": 0.005562935746302396
+   },
+   "rl_proxy_edap_improvement_pct": 24.35
+  }
+ ]
+}

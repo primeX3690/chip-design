@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Sky130 synthesis -> placement -> routing -> OpenSTA for baseline and RL-optimized netlists (LibreLane / OpenLane 2).
+
+    python ppa/run_sky130_ppa.py --dry-run        # build inputs, prove equivalence, write configs, print commands
+    python ppa/run_sky130_ppa.py                  # full run: needs Docker and `pip install librelane`
+
+baseline      the RTL goes through the normal LibreLane flow (Yosys synthesis)
+rl_optimized  the netlist from the in-repo RL flow, kept as is (SYNTH_ELABORATE_ONLY), then the same P&R and STA
+Metrics are read from LibreLane's final/metrics.json only. If a run did not happen they stay null.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from evohdl.eda import native_hier as nh                                      # noqa: E402
+from evohdl.eda.liberty import load_liberty                                   # noqa: E402
+from evohdl.eda.netlist_read import read_verilog_netlist                      # noqa: E402
+from evohdl.rl_ppa_agent import PPAEnv, RLAgent                               # noqa: E402
+from ppa import tile_export as T                                              # noqa: E402
+from verification.cec_checker import verify_aigs                              # noqa: E402
+
+LIB = ROOT / "libs" / "sky130_hd_usable.lib"
+FULL_LIB = ROOT / "libs" / "sky130_fd_sc_hd__tt_025C_1v80.lib"
+PHYSICAL = re.compile(r"^\s*sky130_\w+__(fill|decap|tapvpwrvgnd|tap|diode)\w*\s.*?;\s*$", re.M | re.S)
+METRICS = {"cell_area_um2": ("design__instance__area__stdcell", "design__instance__area"),
+           "wns_ns": ("timing__setup__wns",), "worst_slack_ns": ("timing__setup__ws",),
+           "tns_ns": ("timing__setup__tns",), "power_w": ("power__total",)}
+
+
+def parse_metrics(m: dict) -> dict:
+    return {k: next((m[n] for n in names if n in m), None) for k, names in METRICS.items()}
+
+
+def config_for(top: str, clock, period: float, netlist_input: bool) -> dict:
+    cfg = {"DESIGN_NAME": top, "VERILOG_FILES": f"dir::{top}.v", "CLOCK_PORT": clock, "CLOCK_PERIOD": period,
+           "PDK": "sky130A", "STD_CELL_LIBRARY": "sky130_fd_sc_hd", "FP_SIZING": "relative", "FP_CORE_UTIL": 35,
+           "QUIT_ON_TIMING_VIOLATIONS": False}
+    if netlist_input:
+        cfg["SYNTH_ELABORATE_ONLY"] = True
+    return cfg
+
+
+def rl_optimize(hl, nat, golden, top, work: Path, episodes: int, seed: int = 1):
+    env = PPAEnv(hl, nat, dict(T.BASE_PARAMS), objective="edap", horizon=5, store_path=str(work / "rl.evt"))
+    agent = RLAgent(seed=seed)
+    summary = agent.train(env, episodes=episodes)
+    k = agent.best["knobs"]
+    params = agent.params_for(T.BASE_PARAMS, env.base["period_ns"])
+    params.update(map_target=params["period"], size_target=params["period"], global_size=0)
+    res, nl = T.synth_design(hl, nat, golden, params, str(work / "best.evt"), top)
+    return summary, k, res, nl
+
+
+def prepare(design: str, hl, lib, work: Path, episodes: int, period: float) -> dict:
+    """Write baseline/ and rl_optimized/ run directories. Every netlist is proven before it is written."""
+    work.mkdir(parents=True, exist_ok=True)
+    if design == "rl_tile":
+        top = "rl_tile"
+        nat, golden = T.proxy_tile()
+        source = T.aig_to_rtl(golden, top)
+    elif design == "picorv32_alu":
+        top = design
+        source = (ROOT / "designs" / "seed" / "picorv32_alu.v").read_text()
+        nat, golden = T.from_rtl(source, top)
+    else:
+        raise ValueError(f"unknown design {design}")
+    summary, knobs, _, nl = rl_optimize(hl, nat, golden, top, work, episodes)
+    text = nl.to_verilog(lib)
+    v = verify_aigs(golden, read_verilog_netlist(text, lib, top).to_aig(lib))      # re-read the FILE content
+    if not v.passed:
+        raise RuntimeError(f"{design}: exported netlist is not equivalent ({v.status}: {v.detail})")
+    clock = "clk" if golden.latches else None
+    for variant, body, is_netlist in (("baseline", source, False), ("rl_optimized", text, True)):
+        d = work / variant
+        d.mkdir(exist_ok=True)
+        (d / f"{top}.v").write_text(body)
+        (d / "config.json").write_text(json.dumps(config_for(top, clock, period, is_netlist), indent=2) + "\n")
+    return {"top": top, "golden": golden, "knobs": knobs, "rl_proxy_improvement_pct": summary["improvement_pct"],
+            "netlist_cec": v.status}
+
+
+def post_route_cec(run_dir: Path, top: str, golden) -> str:
+    """CEC of the final routed netlist against the golden logic. UNKNOWN if names/cells cannot be matched."""
+    files = sorted(run_dir.glob("runs/*/final/nl/*.v"))
+    if not files:
+        return "UNKNOWN"
+    try:
+        lib = load_liberty(str(FULL_LIB))
+        text = PHYSICAL.sub("", files[-1].read_text())
+        text = re.sub(r"\\([A-Za-z_]\w*)\[(\d+)\]\s", r"\1_\2_ ", text)
+        return verify_aigs(golden, read_verilog_netlist(text, lib, top).to_aig(lib)).status
+    except Exception:
+        return "UNKNOWN"
+
+
+def run_librelane(run_dir: Path, pdk_root: str, timeout: float) -> dict:
+    cmd = [sys.executable, "-m", "librelane", "--dockerized", "--pdk-root", str(Path(pdk_root).expanduser()),
+           str(run_dir / "config.json")]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    (run_dir / "librelane.log").write_text(r.stdout + r.stderr)
+    found = sorted(run_dir.glob("runs/*/final/metrics.json"), key=lambda p: p.stat().st_mtime)
+    if r.returncode or not found:
+        return {"status": "FAILED", "error": (r.stderr or r.stdout)[-600:]}
+    return {"status": "OK", **parse_metrics(json.loads(found[-1].read_text()))}
+
+
+def missing_tools() -> list:
+    out = [] if shutil.which("docker") else ["docker"]
+    try:
+        import librelane  # noqa: F401
+    except ImportError:
+        out.append("librelane (pip install librelane)")
+    return out
+
+
+def markdown(rows: list) -> str:
+    def f(v):
+        return "-" if v is None else f"{v:.6g}"
+    out = ["# Sky130 PPA: baseline vs RL-optimized (LibreLane P&R + OpenSTA)", "",
+           "A row is a result only with status OK AND post-route CEC PASS. `-` means not measured.", "",
+           "| design | variant | status | post-route CEC | cell area um2 | WNS ns | TNS ns | power W |",
+           "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        out.append(f"| {r['design']} | {r['variant']} | {r['status']} | {r.get('post_route_cec', '-')} | "
+                   f"{f(r.get('cell_area_um2'))} | {f(r.get('wns_ns'))} | {f(r.get('tns_ns'))} | {f(r.get('power_w'))} |")
+    return "\n".join(out) + "\n"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--designs", default="rl_tile,picorv32_alu")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--episodes", type=int, default=6)
+    ap.add_argument("--period", type=float, default=10.0)
+    ap.add_argument("--pdk-root", default="~/.volare")
+    ap.add_argument("--timeout", type=float, default=14400)
+    ap.add_argument("--work", default=str(ROOT / "build" / "sky130_ppa"))
+    ap.add_argument("--out", default=str(ROOT / "benchmarks" / "sky130_ppa_results.json"))
+    a = ap.parse_args(argv)
+    missing = missing_tools()
+    if missing and not a.dry_run:
+        print("cannot run the flow, missing: " + ", ".join(missing) + " (use --dry-run to validate)", file=sys.stderr)
+        return 2
+    lib = load_liberty(str(LIB))
+    hl = nh.HierLib(lib)
+    rows = []
+    for design in a.designs.split(","):
+        work = Path(a.work).resolve() / design
+        info = prepare(design, hl, lib, work, a.episodes, a.period)
+        for variant in ("baseline", "rl_optimized"):
+            row = {"design": design, "variant": variant, "status": "NOT_RUN",
+                   **{k: None for k in METRICS}, "post_route_cec": "NOT_RUN"}
+            if variant == "rl_optimized":
+                row.update(pre_layout_cec=info["netlist_cec"], rl_knobs=info["knobs"],
+                           rl_proxy_edap_improvement_pct=round(info["rl_proxy_improvement_pct"], 2))
+            if a.dry_run:
+                print(f"[dry-run] {design}/{variant}: python -m librelane --dockerized --pdk-root {a.pdk_root} "
+                      f"{work / variant / 'config.json'}")
+            else:
+                try:
+                    row.update(run_librelane(work / variant, a.pdk_root, a.timeout))
+                except subprocess.TimeoutExpired:
+                    row.update(status="FAILED", error="timeout")
+                if row["status"] == "OK":
+                    row["post_route_cec"] = post_route_cec(work / variant, info["top"], info["golden"])
+            rows.append(row)
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"dry_run": a.dry_run, "clock_period_ns": a.period, "pdk": "sky130A",
+                               "rows": rows}, indent=1) + "\n")
+    out.with_suffix(".md").write_text(markdown(rows))
+    return 0 if a.dry_run or all(r["status"] == "OK" for r in rows) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

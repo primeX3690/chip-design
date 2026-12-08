@@ -17,3 +17,4 @@ benchmarks/reports/
 native/*.so
 logs/
 build/real_netlists/
+build/sky130_ppa/
