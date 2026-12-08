@@ -16,7 +16,7 @@ dashboard = ["streamlit>=1.32", "plotly>=5.20", "pandas>=2.0"]
 dev = ["pytest>=7.4"]
 
 [tool.setuptools.packages.find]
-include = ["evohdl*"]
+include = ["evohdl*", "verification*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]

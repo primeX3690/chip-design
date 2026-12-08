@@ -18,3 +18,4 @@ native/*.so
 logs/
 build/real_netlists/
 build/sky130_ppa/
+benchmarks/scale_10m_results.json

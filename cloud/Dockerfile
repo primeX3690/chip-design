@@ -13,6 +13,7 @@ WORKDIR /app
 COPY cloud/requirements.txt cloud/requirements.txt
 RUN pip install --no-cache-dir -r cloud/requirements.txt
 COPY evohdl/ evohdl/
+COPY verification/ verification/
 COPY distributed/ distributed/
 COPY cloud/ cloud/
 COPY libs/sky130_hd_usable.lib libs/sky130_hd_usable.lib
