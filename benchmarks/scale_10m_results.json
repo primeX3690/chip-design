@@ -16,14 +16,14 @@
    "undriven_read": 0
   },
   "stage_seconds": {
-   "synthesise_unique": 0.27,
+   "synthesise_unique": 0.28,
    "emit": 0.01,
    "write_verilog": 0.01
   },
-  "seconds": 0.3,
-  "peak_rss_mb": 522.9,
+  "seconds": 0.31,
+  "peak_rss_mb": 429.3,
   "verilog_bytes": 534225,
-  "out": "/home/claude/w/chip-design-main/build/scale10m_soc.v",
+  "out": "/tmp/pk/chip-design-main/build/scale10m_soc.v",
   "tiles": 71,
   "cutpoint_lec": "BLOCK_PROOFS_EQUIVALENT + END_TO_END_SIM_PASS",
   "rss_ok": true,
@@ -47,13 +47,13 @@
   },
   "stage_seconds": {
    "generate": 0.01,
-   "synthesise_unique": 2.45,
+   "synthesise_unique": 2.62,
    "write_verilog": 0.07
   },
-  "seconds": 2.64,
-  "peak_rss_mb": 522.9,
+  "seconds": 2.83,
+  "peak_rss_mb": 429.3,
   "verilog_bytes": 2597580,
-  "out": "/home/claude/w/chip-design-main/build/scale10m_multiplier.v",
+  "out": "/tmp/pk/chip-design-main/build/scale10m_multiplier.v",
   "n": 122,
   "rows_per_block": 16,
   "cutpoint_lec": "BLOCK_PROOFS_EQUIVALENT + END_TO_END_SIM_PASS",

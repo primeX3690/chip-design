@@ -57,6 +57,7 @@ class PPAEnv:
     objective: str = "edap"
     horizon: int = 8
     penalty: float = 4.0
+    INVALID_J_FACTOR = 1e3
     base: dict = field(default_factory=dict)
     knobs: Dict[str, float] = field(default_factory=lambda: dict(DEFAULTS))
     passes: int = 0
@@ -69,7 +70,7 @@ class PPAEnv:
         p = dict(self.base_params)
         tgt = T0 * (1.0 + knobs["margin"])
         p.update({"size_target": tgt, "map_target": tgt, "period": tgt, "cut_w_delay": knobs["cut_w_delay"], "w_power": knobs["w_power"], "lr_eta": knobs["lr_eta"],
-                  "unc": knobs["rat"], "lec": 0, "global_size": 0})
+                  "unc": knobs["rat"], "lec": 1, "global_size": 0})
         t = time.time()
         r = nh.run_tile(self.hl, self.nat, p, self.store_path)
         self.seconds += time.time() - t; self.passes += 1
@@ -81,6 +82,12 @@ class PPAEnv:
         j = objective_value(m, self.objective)
         if not m["met"]:
             j *= 1.0 + self.penalty * (r["min_period_ns"] - tgt) / tgt
+        m["verified"] = r.get("lec") == 1                      # 1 = proven equivalent; 0 = different; 2 = unknown
+        if not m["verified"]:
+            from verification.cec_checker import FAIL, UNKNOWN, Verdict, log_invalid
+            v = Verdict(FAIL if r.get("lec") == 0 else UNKNOWN, "native-tile-lec", f"tile LEC code {r.get('lec')}")
+            log_invalid(v, "rl_tile", json.dumps(knobs, sort_keys=True), context="rl")
+            j = (self.base.get("J") or j) * self.INVALID_J_FACTOR          # heavy negative reward
         m["J"] = j
         return m
 
@@ -88,6 +95,9 @@ class PPAEnv:
         if not self.base:
             self.base = {"period_ns": self.base_params.get("period", 10.0)}
             m0 = self.evaluate(dict(DEFAULTS))
+            if not m0.get("verified", True):
+                self.base = {}
+                raise RuntimeError("the default synthesis pass is not proven equivalent; refusing to train on it")
             self.base = {"period_ns": m0["period_ns"], "area_um2": m0["area_um2"], "power_mw": m0["power_mw"], "J": m0["J"], "cut_dens": m0["cells"] / max(m0["ands_opt"], 1), "m0": m0}
         self.knobs = dict(DEFAULTS); self.t = 0; self.last = self.base["m0"]
         return self.state(self.last)
@@ -129,6 +139,8 @@ class RLAgent:
         return int(self.rng.choice(best))
 
     def _record(self, m: dict, knobs: dict, tag: str):
+        if not m.get("verified", True):
+            return                                   # an unverified result can never become "best"
         if self.best is None or m["J"] < self.best["J"]:
             self.best = {"J": m["J"], "knobs": dict(knobs), "metrics": {k: v for k, v in m.items() if k != "m0"}, "tag": tag}
 

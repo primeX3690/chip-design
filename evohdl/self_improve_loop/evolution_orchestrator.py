@@ -200,6 +200,38 @@ class EvolutionOrchestrator:
     def _full_hash(genome: str) -> str:
         return hashlib.sha1(genome.encode("utf-8")).hexdigest()
 
+    # ------------------------------------------------------------- equivalence gate
+
+    INVALID_PENALTY = -1.0
+
+    def _equivalence(self, genome: str):
+        from verification.cec_checker import Verdict, verify_equivalence
+        if genome == self.seed_source:
+            return Verdict("PASS", "identity", "byte-identical to the seed")
+        key = self._full_hash(genome)
+        cache = self.__dict__.setdefault("_cec_cache", {})
+        if key not in cache:
+            cache[key] = verify_equivalence(self.seed_source, genome, self.module_name,
+                                            yosys_bin=self.yosys_bin, timeout=float(self.equiv_timeout))
+        return cache[key]
+
+    def _gate_candidate(self, genome: str, report) -> None:
+        """A refuted candidate is rejected with a negative fitness and logged. UNKNOWN keeps its search score
+        but persist_generation never saves it."""
+        from verification.cec_checker import FAIL, log_invalid
+        v = self._equivalence(genome)
+        if v.status == FAIL:
+            report.fitness = self.INVALID_PENALTY
+            report.functionally_correct = False
+            log_invalid(v, self.module_name, genome, context="evolution")
+
+    def _best_verified(self):
+        """Highest-fitness member PROVEN equivalent to the seed, else the seed itself."""
+        for ind in sorted(self.pool.population, key=lambda i: i.fitness, reverse=True):
+            if ind.fitness_report is not None and ind.fitness >= 0 and self._equivalence(ind.genome).passed:
+                return ind.genome, ind.fitness_report.as_dict(), self._equivalence(ind.genome)
+        return self.seed_source, {"note": "no candidate was proven equivalent; seed saved"}, self._equivalence(self.seed_source)
+
     # ------------------------------------------------------------- evaluate
 
     def _evaluate_one(self, individual: Individual) -> Individual:
@@ -238,6 +270,7 @@ class EvolutionOrchestrator:
             seed_source=self.seed_source,
             equiv_timeout=self.equiv_timeout,
         )
+        self._gate_candidate(individual.genome, report)
         individual.fitness_report = report
         self._fitness_cache[self._full_hash(individual.genome)] = report
         return individual
@@ -337,9 +370,10 @@ class EvolutionOrchestrator:
         best = self.pool.best()
         best_dir = self.designs_dir / "best"
         best_dir.mkdir(parents=True, exist_ok=True)
-        (best_dir / f"{self.module_name}_best.v").write_text(best.genome)
+        saved_genome, saved_report, verdict = self._best_verified()
+        (best_dir / f"{self.module_name}_best.v").write_text(saved_genome)
         (best_dir / f"{self.module_name}_best_report.json").write_text(
-            json.dumps(best.fitness_report.as_dict(), indent=2)
+            json.dumps({**saved_report, "cec": verdict.to_dict()}, indent=2)
         )
 
         summary = self.pool.summary()
