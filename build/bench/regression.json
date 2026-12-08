@@ -1,0 +1,7 @@
+{
+ "unit tests, native kernel on (offline stand-in runner, not real pytest)": "339 passed, 0 failed, 2 skipped in 369s",
+ "unit tests, EVOHDL_NATIVE=0 (kernel-only modules skip)": "247 passed, 0 failed, 21 skipped in 171s",
+ "native/selftest.sh scalar": "SELFTEST OK",
+ "native/selftest.sh AVX2": "SELFTEST OK",
+ "note": "2 skipped in native mode need Yosys (not installed in the sandbox); the AVX2/scalar bit-identity test passed"
+}

@@ -1,0 +1,11 @@
+strash/rollback test: 22833 nodes, table 39302 slots
+choices: 3042 nodes in -> 2581 graph, 211 members (all proven), 672 SAT calls, class order OK (2345 reps)
+odc: 6 random redundant networks proven equivalent, 1239 AND nodes removed
+bridge: 12-bit CSA array multiplier blocks == a*b (64 vectors), template stamping exact, signatures stable
+tile store: 24 x 8 MB mmap records, resident growth 0 MB, SHA-256 verified, crash-recovery scan, corruption detected, arena recycled
+simd: scalar kernels bit-identical to scalar (tt_and_pol, npn_sig + NPN invariance, NLDM batch vs sta tlookup)
+activity: AND2 toggle 0.095 (analytic 0.375 at beta 0.5)
+hierarchical LEC boundary miter: equal wiring proved, swapped wire / unproven module / wrong module rejected
+memory: 1000000 nodes -> 13.71 bytes/node (f0+f1 8.00, strash table 5.71)  [limit 16.00]
+memory: 2000000 nodes -> 13.71 bytes/node (f0+f1 8.00, strash table 5.71)  [limit 16.00]
+SELFTEST OK

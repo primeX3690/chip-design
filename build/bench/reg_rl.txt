@@ -1,0 +1,31 @@
+  RL episode 1/6: return -0.00  best J 1.265e+04 (+14.1% vs default)  passes 18
+  RL episode 2/6: return +0.03  best J 1.261e+04 (+14.4% vs default)  passes 24
+  RL episode 3/6: return -0.10  best J 1.261e+04 (+14.4% vs default)  passes 29
+  RL episode 4/6: return -0.10  best J 1.261e+04 (+14.4% vs default)  passes 34
+  RL episode 5/6: return -0.11  best J 1.261e+04 (+14.4% vs default)  passes 39
+  RL episode 6/6: return +0.15  best J 1.261e+04 (+14.4% vs default)  passes 44
+{
+ "ands": 7717,
+ "episodes": 6,
+ "passes": 44,
+ "seconds": 23.32132911682129,
+ "objective": "EDAP = power * delay^2 * area",
+ "improvement_pct": 14.389610501760286,
+ "default": {
+  "J": 14727.238151772102,
+  "period_ns": 9.2913,
+  "area_um2": 57375.027,
+  "power_mw": 2.9733459399999997
+ },
+ "best_J": 12608.045944065456,
+ "best_knobs": {
+  "margin": -0.1,
+  "cut_w_delay": 0.0,
+  "w_power": 14.805855498882158,
+  "lr_eta": 6.824429288527054,
+  "rat": 0.0
+ },
+ "best_tag": "rl-ep1",
+ "congestion_is_proxy": true,
+ "congestion_proxy": "mapped cells per AND of the optimised AIG (3 buckets); no placement / routing exists in this flow"
+}

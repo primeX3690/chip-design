@@ -1,0 +1,4 @@
+# optional: with these the API is served by FastAPI/uvicorn; without them the same routes run on the stdlib HTTP server
+fastapi>=0.110
+uvicorn[standard]>=0.29
+numpy>=1.24

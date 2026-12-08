@@ -1,0 +1,87 @@
+tests/unit/test_ast_operators.py: 11 passed, 0 failed, 0 skipped  (3.9s)
+tests/unit/test_cec_sweep.py: 3 passed, 0 failed, 0 skipped  (0.3s)
+tests/unit/test_choices.py: 4 passed, 0 failed, 0 skipped  (0.0s)
+[compare] cmp16 ...
+[compare] comparator_4bit ...
+[compare] cmp16 ...
+[compare] cmp16 ...
+[compare] cmp16 ...
+[compare] picorv32_alu ...
+[compare] fsm_seqdet ...
+[compare] cmp16 ...
+tests/unit/test_compare_harness.py: 8 passed, 0 failed, 0 skipped  (23.3s)
+tests/unit/test_constraint_extractor_consistency.py: 2 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_counter_4bit_sequential.py: 4 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_crossover_engine.py: 4 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_design_rule_checker.py: 10 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_determinism.py: 2 passed, 0 failed, 0 skipped  (2.7s)
+python            : /usr/bin/python3 (3.12.3)
+evohdl imported from: /home/claude/w/chip-design-main/evohdl
+REPO_ROOT (where ALL outputs are written): /home/claude/w/chip-design-main
+current directory : /home/claude/w/chip-design-main
+
+tools:
+  yosys          NOT FOUND
+  verilator      NOT FOUND
+  eqy            NOT FOUND
+  sby            NOT FOUND
+  nextpnr-ice40  NOT FOUND
+  iverilog       NOT FOUND
+  g++            /usr/bin/g++  (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)
+
+last GA run:
+  - 2 generations recorded; file last modified 1364.2 h ago
+  - generation 0: best=0.0  ->  generation 1: best=0.0
+  - EVERY candidate scored 0.0: nothing is being evaluated successfully. Usual causes: Verilator missing/failing to compile the testbench, wrong module_name, or a seed that fails its own testbench. Run the GA and read the first ERROR/WARNING lines.
+  alu_basic_best_report.json: fitness=0.7489795918367348 cells=245 depth=0 correct=True verified_by=n/a  <-- old-format report (no verified_by): produced by an old version
+  counter_4bit_best_report.json: fitness=0.0 cells=0 depth=0 correct=False verified_by=n/a  <-- old-format report (no verified_by): produced by an old version
+  fsm_seqdet_best_report.json: fitness=2.3544061302681993 cells=15 depth=11 correct=True verified_by=formal
+  picorv32_alu_best_report.json: fitness=1.0 cells=1318 depth=23 correct=True verified_by=n/a  <-- old-format report (no verified_by): produced by an old version
+  prime_alu32_best_report.json: fitness=1.1525453558804981 cells=1597 depth=38 correct=True verified_by=formal
+tests/unit/test_doctor.py: 3 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_eda_kernel.py: 24 passed, 0 failed, 0 skipped  (1.9s)
+tests/unit/test_equivalence_checker.py: 6 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_fitness_relative_and_formal.py: 11 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_formal_pipeline.py: 14 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_gene_pool.py: 6 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_islands.py: 5 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_mapper_v2.py: 12 passed, 0 failed, 0 skipped  (0.1s)
+tests/unit/test_multi_pdk_units.py: 3 passed, 0 failed, 0 skipped  (12.4s)
+tests/unit/test_native_kernel.py: 23 passed, 0 failed, 0 skipped  (25.1s)
+tests/unit/test_orchestrator_baseline_wiring.py: 2 passed, 0 failed, 0 skipped  (0.0s)
+Verilator not found: cannot sanity-check that the seed passes its testbench; formal equivalence will be taken relative to the seed as-is.
+Verilator not found: cannot sanity-check that the seed passes its testbench; formal equivalence will be taken relative to the seed as-is.
+Verilator not found: cannot sanity-check that the seed passes its testbench; formal equivalence will be taken relative to the seed as-is.
+Verilator not found: cannot sanity-check that the seed passes its testbench; formal equivalence will be taken relative to the seed as-is.
+No testbench renderer for 'mac_top' -> switching verification_mode hybrid -> formal (equivalence vs the seed; there is nothing to simulate against).
+Seed support check: WARN: no testbench renderer for 'mac_top'; correctness relies on formal equivalence to the seed only (no simulation fallback)
+Seed support check: WARN: SystemVerilog -- read with Yosys' built-in frontend (`read_verilog -sv`); interfaces/classes/advanced packages are not supported; regex mutators target Verilog-2001 style
+Seed support check: WARN: no `N'bXXX:` case branches -- operator/constant/shift mutators will mostly no-op; the Yosys pass pipelines, resynth and algebraic rewrites can still change this design
+tests/unit/test_orchestrator_islands_cache_bundle.py: 5 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_pass_and_algebraic_operators.py: 11 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_pd_native.py: 8 passed, 0 failed, 0 skipped  (1.8s)
+tests/unit/test_picorv32_alu.py: 15 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_prime_alu32_golden.py: 1 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_resynth_operator.py: 5 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_sequential_designs.py: 8 passed, 0 failed, 0 skipped  (0.2s)
+tests/unit/test_tech_aware_synthesizer.py: 5 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_techmap_real_lib_names.py: 2 passed, 0 failed, 0 skipped  (0.1s)
+tests/unit/test_testbench_generator.py: 16 passed, 0 failed, 0 skipped  (0.0s)
+tests/unit/test_v10_choices.py: 10 passed, 0 failed, 0 skipped  (43.5s)
+tests/unit/test_v10_hier_stream.py: 10 passed, 0 failed, 0 skipped  (7.4s)
+tests/unit/test_v10_pareto_odc.py: 5 passed, 0 failed, 0 skipped  (17.2s)
+tests/unit/test_v12_scale100m.py: 15 passed, 0 failed, 0 skipped  (48.7s)
+tests/unit/test_v13_enterprise.py: 13 passed, 0 failed, 1 skipped  (68.9s)
+tests/unit/test_v14_macro_tiles.py: 13 passed, 0 failed, 0 skipped  (14.1s)
+tests/unit/test_v6_features.py: 12 passed, 0 failed, 1 skipped  (60.0s)
+tests/unit/test_v9_scale.py: 16 passed, 0 failed, 0 skipped  (31.0s)
+Executable not found: yosys
+Executable not found: yosys
+Executable not found: yosys
+Executable not found: yosys
+Executable not found: yosys
+Executable not found: yosys
+tests/unit/test_verilog_mutator.py: 9 passed, 0 failed, 0 skipped  (0.1s)
+tests/unit/test_yosys_synthesizer_parsing.py: 3 passed, 0 failed, 0 skipped  (0.0s)
+
+SUMMARY: 339 passed, 0 failed, 2 skipped in 369s

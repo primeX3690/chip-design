@@ -1,0 +1,38 @@
+[
+ {
+  "area": 4502381.8912,
+  "cells": 795747,
+  "ands": 1108929,
+  "blocks": 20,
+  "unique_blocks": 20,
+  "dedup_saved_blocks": 0,
+  "cut_nets": 143349,
+  "block_lec": "EQUIVALENT",
+  "stitch_sim": "FORMAL_EQUIVALENT",
+  "cutpoint": {
+   "status": "EQUIVALENT",
+   "cut_points": 143349,
+   "block_pairs": 21,
+   "unique_proofs": 21,
+   "failed": null
+  },
+  "global_lec": null,
+  "verified": "EQUIVALENT",
+  "bytes_per_node": 13.446533943241091,
+  "peak_rss_mb": 1460.31640625,
+  "stage_seconds": {
+   "import": 0.54,
+   "partition": 10.62,
+   "extract": 1.25,
+   "optimize+map+blockLEC": 103.52,
+   "stitch": 7.86,
+   "cutpoint_lec": 35.78
+  },
+  "seconds": 159.74455618858337,
+  "jobs": 1,
+  "netlist_hash": "b5c32a39a9372012",
+  "design": "373x373 array multiplier",
+  "gen_seconds": 3.0,
+  "wall_seconds": 176.0
+ }
+]

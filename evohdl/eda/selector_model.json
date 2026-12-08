@@ -1,0 +1,17 @@
+{
+ "buckets": [
+  0,
+  150,
+  400,
+  1000,
+  1000000000
+ ],
+ "policy": [
+  "all",
+  "no_raw_no_xor_light",
+  "all",
+  "no_raw_no_xor_light"
+ ],
+ "tol_pct": 0.15,
+ "n_train": 126
+}

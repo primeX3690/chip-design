@@ -1,0 +1,63 @@
+[
+ {
+  "design": "soc",
+  "gates_requested": 150000,
+  "and_nodes": 148461,
+  "instances": 71,
+  "unique_modules": 1,
+  "unique_cells": 1370,
+  "unique_area": 8359.2672,
+  "block_lec": "EQUIVALENT",
+  "end_to_end_sim": "PASS",
+  "sim_vectors": 16,
+  "net_audit": {
+   "driven": 2272,
+   "multi_driven": 0,
+   "undriven_read": 0
+  },
+  "stage_seconds": {
+   "synthesise_unique": 0.27,
+   "emit": 0.01,
+   "write_verilog": 0.01
+  },
+  "seconds": 0.3,
+  "peak_rss_mb": 522.9,
+  "verilog_bytes": 534225,
+  "out": "/home/claude/w/chip-design-main/build/scale10m_soc.v",
+  "tiles": 71,
+  "cutpoint_lec": "BLOCK_PROOFS_EQUIVALENT + END_TO_END_SIM_PASS",
+  "rss_ok": true,
+  "time_ok": true
+ },
+ {
+  "design": "multiplier",
+  "gates_requested": 150000,
+  "and_nodes": 147560,
+  "instances": 9,
+  "unique_modules": 4,
+  "unique_cells": 28939,
+  "unique_area": 192060.4512,
+  "block_lec": "EQUIVALENT",
+  "end_to_end_sim": "PASS",
+  "sim_vectors": 16,
+  "net_audit": {
+   "driven": 2196,
+   "multi_driven": 0,
+   "undriven_read": 0
+  },
+  "stage_seconds": {
+   "generate": 0.01,
+   "synthesise_unique": 2.45,
+   "write_verilog": 0.07
+  },
+  "seconds": 2.64,
+  "peak_rss_mb": 522.9,
+  "verilog_bytes": 2597580,
+  "out": "/home/claude/w/chip-design-main/build/scale10m_multiplier.v",
+  "n": 122,
+  "rows_per_block": 16,
+  "cutpoint_lec": "BLOCK_PROOFS_EQUIVALENT + END_TO_END_SIM_PASS",
+  "rss_ok": true,
+  "time_ok": true
+ }
+]

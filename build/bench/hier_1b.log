@@ -1,0 +1,19 @@
+master listening on 127.0.0.1:40289  (key: export EVOHDL_CLUSTER_KEY=7498b213dded4d44231b1937d260a3b0)
+   {'phase': 'tiles', 'done': 1, 'total': 11, 'tile': 'ctl_d', 'ok': True, 'worker': 'w2', 'ands': 11559, 'seconds': 5.474531173706055}
+   {'phase': 'tiles', 'done': 2, 'total': 11, 'tile': 'alu_b', 'ok': True, 'worker': 'w1', 'ands': 15643, 'seconds': 7.1358277797698975}
+   {'phase': 'tiles', 'done': 3, 'total': 11, 'tile': 'io_f', 'ok': True, 'worker': 'w1', 'ands': 8723, 'seconds': 4.729779481887817}
+   {'phase': 'tiles', 'done': 4, 'total': 11, 'tile': 'alu_a', 'ok': True, 'worker': 'w3', 'ands': 23270, 'seconds': 12.276064157485962}
+   {'phase': 'tiles', 'done': 5, 'total': 11, 'tile': 'mac16', 'ok': True, 'worker': 'w1', 'ands': 2671, 'seconds': 1.0572123527526855}
+   {'phase': 'tiles', 'done': 6, 'total': 11, 'tile': 'ctl_e', 'ok': True, 'worker': 'w2', 'ands': 17451, 'seconds': 8.911388158798218}
+   {'phase': 'tiles', 'done': 7, 'total': 11, 'tile': 'alu_c', 'ok': True, 'worker': 'w0', 'ands': 29120, 'seconds': 15.475733518600464}
+   {'phase': 'tiles', 'done': 8, 'total': 11, 'tile': 'glue0', 'ok': True, 'worker': 'w1', 'ands': 4882, 'seconds': 2.866009473800659}
+   {'phase': 'tiles', 'done': 9, 'total': 11, 'tile': 'mac24', 'ok': True, 'worker': 'w3', 'ands': 5935, 'seconds': 4.074740648269653}
+   {'phase': 'tiles', 'done': 10, 'total': 11, 'tile': 'glue1', 'ok': True, 'worker': 'w2', 'ands': 6319, 'seconds': 2.502484083175659}
+   {'phase': 'tiles', 'done': 11, 'total': 11, 'tile': 'glue2', 'ok': True, 'worker': 'w0', 'ands': 7781, 'seconds': 1.8964524269104004}
+   {'phase': 'finish', 'done': 11, 'total': 11}
+
+== soc_1002000000 ==
+  1,000,998,824 AND nodes in 103,260 member instances -> 3,204 tiles (152,870..344,205 ANDs, avg 312,422); 8 unique tiles, dedup ratio 400.5x (hit rate 99.75%); 11 unique member specs synthesised
+  area 7,552,671,313 um^2, power 457,647.61 mW, global WNS -0.413 ns (min period 10.413 ns), ILM reduction 90.6%
+  LEC: EQUIVALENT (member certificates + macro certificates + top boundary miter: boundary miter reduced to constant 0 by structural hashing over 235456 cut-point pairs)
+  master peak RSS 177 MB; worker peak RSS w0 172, w1 138, w2 146, w3 157 MB; master integer buffers 4.01 MB; wall 132.9 s

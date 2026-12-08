@@ -1,0 +1,11 @@
+{
+  "site_um": 0.46,
+  "row_um": 2.72,
+  "area_unit_um2": 1.0,
+  "utilization": 0.55,
+  "r_ohm_per_um": 0.125,
+  "c_pf_per_um": 0.00018,
+  "via_ohm": 4.5,
+  "tracks_per_gcell": 6,
+  "gcell_sites": 4
+}

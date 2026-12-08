@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+designs/gen_*/
+dashboard/run_history*.json
+flow/openlane/_runs/
+*.vcd
+obj_dir*/
+.venv/
+*.egg-info/
+.pytest_cache/
+benchmarks/baseline_result*.json
+benchmarks/baseline_result*.md
+benchmarks/external/
+benchmarks/reports/
+
+# C++ kernel build output (rebuilt by native/build.sh or automatically on first use)
+native/*.so

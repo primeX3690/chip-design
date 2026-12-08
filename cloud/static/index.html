@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoHDL Cloud - pay-as-you-go synthesis</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b2330; --mut:#667085; --line:#e3e7ee; --acc:#2563eb; --ok:#15803d; --bad:#b42318; --warn:#b45309; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#11151c; --card:#1a2029; --ink:#e7ebf2; --mut:#98a2b3; --line:#2b3340; --acc:#6b9bff; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; } }
+  * { box-sizing:border-box } body { margin:0; font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; gap:16px; align-items:center; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap }
+  header h1 { font-size:17px; margin:0 } header .sp { flex:1 }
+  main { display:grid; grid-template-columns:minmax(300px,380px) 1fr; gap:16px; padding:16px 20px; max-width:1400px; margin:auto }
+  @media (max-width:900px) { main { grid-template-columns:1fr } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px }
+  .card h2 { font-size:14px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut) }
+  label { display:block; font-size:12px; color:var(--mut); margin:8px 0 3px }
+  input, select, textarea, button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:7px 9px; width:100% }
+  button { cursor:pointer; background:var(--acc); color:#fff; border:0; font-weight:600; width:auto; padding:8px 14px } button.sec { background:transparent; color:var(--acc); border:1px solid var(--acc) }
+  button:disabled { opacity:.5; cursor:default }
+  .row { display:flex; gap:8px } .row > * { flex:1 }
+  .seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden } .seg button { background:transparent; color:var(--ink); border:0; border-radius:0; flex:1; padding:7px 4px; font-weight:500 }
+  .seg button.on { background:var(--acc); color:#fff }
+  table { width:100%; border-collapse:collapse } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-size:13px } th { color:var(--mut); font-weight:600 }
+  tr.job { cursor:pointer } tr.job:hover { background:var(--bg) } tr.sel { outline:2px solid var(--acc) }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; border:1px solid currentColor }
+  .queued { color:var(--mut) } .running { color:var(--warn) } .done { color:var(--ok) } .failed { color:var(--bad) }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px } .kpi { background:var(--bg); border-radius:8px; padding:8px 10px } .kpi b { display:block; font-size:18px } .kpi span { color:var(--mut); font-size:12px }
+  .bar { height:10px; background:var(--bg); border-radius:6px; overflow:hidden; border:1px solid var(--line) } .bar > i { display:block; height:100%; background:var(--acc); transition:width .4s }
+  .tiles { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px } .tile { font-size:11px; padding:2px 7px; border-radius:5px; background:var(--bg); border:1px solid var(--line) } .tile.ok { border-color:var(--ok); color:var(--ok) }
+  svg text { fill:var(--ink); font-size:11px } .bar-r { fill:var(--acc); cursor:pointer } .bar-r:hover { fill:var(--warn) }
+  #tip { position:fixed; pointer-events:none; background:#000c; color:#fff; padding:4px 8px; border-radius:6px; font-size:12px; display:none; z-index:9 }
+  .mut { color:var(--mut) } .err { color:var(--bad) } pre { background:var(--bg); padding:8px; border-radius:7px; overflow:auto; font-size:12px; max-height:260px }
+  a.dl { color:var(--acc); cursor:pointer; margin-right:12px }
+</style>
+</head>
+<body>
+<header>
+  <h1>EvoHDL Cloud</h1><span class="mut">pay-as-you-go synthesis, formally checked</span><span class="sp"></span>
+  <span>Balance: <b id="bal">-</b></span>
+  <input id="token" type="password" placeholder="API token (evo_...)" style="width:230px">
+  <button id="login" class="sec">Connect</button>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>New job</h2>
+      <div class="seg" id="types"><button data-t="rtl" class="on">Verilog</button><button data-t="yosys_json">Yosys JSON</button><button data-t="bench">Hierarchical bench</button></div>
+      <div id="f_rtl">
+        <label>Verilog source (.v / .sv)</label><input type="file" id="vfile" accept=".v,.sv,.vh">
+        <label>Top module</label><input id="top" placeholder="e.g. alu32">
+      </div>
+      <div id="f_json" hidden>
+        <label>Yosys JSON hierarchy (write_json)</label><input type="file" id="jfile" accept=".json">
+        <label>Top module</label><input id="jtop" placeholder="top">
+      </div>
+      <div id="f_bench" hidden>
+        <div class="row"><div><label>AND nodes (1e4 - 2e9)</label><input id="gates" type="number" value="2000000"></div><div><label>Cluster workers</label><input id="workers" type="number" value="2" min="1" max="16"></div></div>
+        <p class="mut" style="margin:6px 0 0">Synthetic multi-partition SoC (MAC + irregular pipelined tiles) synthesised by the distributed tile cluster.</p>
+      </div>
+      <label>Liberty library (.lib, optional - default sky130 HD subset)</label><input type="file" id="lfile" accept=".lib">
+      <div class="row"><div><label>PPA target</label>
+        <select id="target"><option>Area</option><option selected>Balanced</option><option>Delay</option><option>Low-Power</option><option>RL-Auto</option></select></div>
+        <div><label>Clock period (ns)</label><input id="period" type="number" value="5" step="0.1"></div></div>
+      <p class="mut" id="tnote" style="margin:6px 0"></p>
+      <button id="submit">Submit job</button> <span id="msg" class="err"></span>
+    </div>
+    <div class="card"><h2>Pricing</h2><div id="pricing" class="mut">-</div></div>
+    <div class="card"><h2>Usage ledger</h2><div id="ledger" class="mut">connect with a token</div></div>
+  </section>
+  <section>
+    <div class="card"><h2>Jobs</h2><table><thead><tr><th>Job</th><th>Design</th><th>Target</th><th>Status</th><th>Cost</th></tr></thead><tbody id="jobs"></tbody></table></div>
+    <div class="card" id="detail" hidden>
+      <h2 id="dtitle">Job</h2>
+      <div class="bar"><i id="pbar" style="width:0"></i></div>
+      <div class="mut" id="pline" style="margin-top:4px"></div><div class="tiles" id="tiles"></div>
+      <div id="result" hidden>
+        <div class="cards" id="kpis" style="margin:12px 0"></div>
+        <div class="row" style="margin-bottom:6px"><div class="seg" id="metrics"></div></div>
+        <svg id="chart" width="100%" height="230" viewBox="0 0 640 230" preserveAspectRatio="xMinYMin meet"></svg>
+        <h2 style="margin-top:14px">Usage receipt</h2><div id="receipt"></div>
+        <h2 style="margin-top:14px">Deliverables</h2><div id="arts"></div>
+      </div>
+      <div id="errbox" class="err"></div>
+    </div>
+  </section>
+</main>
+<div id="tip"></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = { token: localStorage.getItem("evo_token") || "", type: "rtl", sel: null, poll: null, tiles: {}, chartMetric: null, report: null };
+const NOTES = { "Area": "Minimum area netlist.", "Balanced": "Area with the clock period as a timing target.", "Delay": "Fastest netlist (drive-strength sizing).",
+  "Low-Power": "Power-weighted mapping and sizing (RTL jobs: minimum area as power proxy).", "RL-Auto": "Reinforcement-learning agent / bandit picks the knobs to minimise energy-delay-area product." };
+function el(tag, attrs, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const c of kids.flat()) e.append(c instanceof Node ? c : document.createTextNode(String(c))); return e; }
+async function api(path, opts) { opts = opts || {}; const h = Object.assign({ "Authorization": "Bearer " + S.token }, opts.headers || {});
+  const r = await fetch(path, Object.assign({}, opts, { headers: h })); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (!r.ok) throw new Error((j && j.error) || (r.status + " " + t.slice(0, 120))); return opts.raw ? t : j; }
+const fmt = (x, d) => (x === undefined || x === null || isNaN(x)) ? "-" : Number(x).toLocaleString(undefined, { maximumFractionDigits: d === undefined ? 2 : d });
+const credits = (uc) => (uc / 1e6).toFixed(6);
+function readFile(f) { return new Promise((res, rej) => { if (!f) return res(""); const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); }); }
+
+async function refreshAccount() { if (!S.token) return; try { const a = await api("/api/account"); $("bal").textContent = credits(a.balance_uc) + " credits";
+  const t = el("table", {}, el("tr", {}, el("th", {}, "kind"), el("th", {}, "amount (uc)"), el("th", {}, "balance")), ...a.ledger.slice(0, 8).map(e => el("tr", {}, el("td", {}, e.kind), el("td", {}, fmt(e.amount_uc, 0)), el("td", {}, fmt(e.balance_after_uc, 0)))));
+  $("ledger").replaceChildren(t); } catch (e) { $("bal").textContent = "-"; $("ledger").textContent = e.message; } }
+async function refreshJobs() { if (!S.token) return; try { const j = (await api("/api/jobs")).jobs;
+  $("jobs").replaceChildren(...j.map(x => el("tr", { class: "job" + (x.id === S.sel ? " sel" : ""), onclick: () => selectJob(x.id) }, el("td", {}, x.id.slice(4, 12)), el("td", {}, x.name || ""), el("td", {}, x.target),
+    el("td", {}, el("span", { class: "pill " + x.status }, x.status)), el("td", {}, x.cost_uc ? credits(x.cost_uc) : "-")))); } catch (e) {} }
+
+function selectJob(id) { S.sel = id; S.tiles = {}; $("detail").hidden = false; $("result").hidden = true; $("errbox").textContent = ""; clearInterval(S.poll); tick(); S.poll = setInterval(tick, 1000); }
+async function tick() { if (!S.sel) return; let j; try { j = await api("/api/jobs/" + S.sel); } catch (e) { $("errbox").textContent = e.message; return; }
+  $("dtitle").textContent = (j.name || j.id) + " - " + j.target + " - " + j.status; const p = j.progress || {};
+  if (p.phase === "tiles" && p.tile) S.tiles[p.tile] = p.ok !== false;
+  const frac = j.status === "done" ? 1 : (p.total ? Math.min(1, (p.done || 0) / p.total) : 0); $("pbar").style.width = (frac * 100).toFixed(0) + "%";
+  $("pline").textContent = j.status === "failed" ? "" : (p.phase || j.status) + (p.total ? "  " + (p.done || 0) + " / " + p.total : "") + (p.tile ? "  (" + p.tile + (p.ands ? ", " + fmt(p.ands, 0) + " ANDs" : "") + ")" : "");
+  $("tiles").replaceChildren(...Object.keys(S.tiles).map(t => el("span", { class: "tile ok" }, "\u2713 " + t)));
+  if (j.status === "failed") { $("errbox").textContent = j.error || "failed"; clearInterval(S.poll); refreshJobs(); refreshAccount(); }
+  if (j.status === "done") { clearInterval(S.poll); await showResult(j); refreshJobs(); refreshAccount(); } }
+
+async function showResult(j) { const rep = JSON.parse(await api("/api/jobs/" + j.id + "/artifacts/ppa_report.json", { raw: true })); S.report = rep; const s = rep.summary || {};
+  const kp = [["area (um2)", fmt(s.area_um2, 0)], ["cells", fmt(s.cells || s.mapped_cells, 0)], ["min period (ns)", fmt(s.min_period_ns, 3)], ["Fmax (MHz)", fmt(s.fmax_mhz, 1)], ["power (mW)", fmt(s.power_mw, 3)],
+    ["gates processed", fmt(j.gates, 0)], ["peak RAM (MB)", fmt(j.peak_mb, 0)], ["equivalence", s.equivalence || "-"]];
+  $("kpis").replaceChildren(...kp.map(k => el("div", { class: "kpi" }, el("b", {}, k[1]), el("span", {}, k[0])))); $("result").hidden = false; buildChart(rep);
+  try { const r = JSON.parse(await api("/api/jobs/" + j.id + "/artifacts/receipt.json", { raw: true }));
+    $("receipt").replaceChildren(el("table", {}, el("tr", {}, ...["item", "quantity", "unit price (uc)", "amount (uc)"].map(h => el("th", {}, h))),
+      ...r.line_items.map(l => el("tr", {}, el("td", {}, l.item), el("td", {}, fmt(l.quantity, 4) + " " + (l.unit || "")), el("td", {}, fmt(l.unit_price_uc, 0)), el("td", {}, fmt(l.amount_uc, 0)))),
+      el("tr", {}, el("td", {}, el("b", {}, "total")), el("td", {}), el("td", {}), el("td", {}, el("b", {}, fmt(r.total_uc, 0) + " uc  (" + credits(r.total_uc) + " credits)")))),
+      el("div", { class: "mut" }, "CPU " + fmt(r.metered.cpu_seconds, 2) + " s, wall " + fmt(r.metered.wall_seconds, 2) + " s, peak RAM " + fmt(r.metered.peak_ram_mb, 0) + " MB. Signature (HMAC-SHA256): " + r.signature_hmac_sha256.slice(0, 24) + "..."));
+  } catch (e) { $("receipt").textContent = e.message; }
+  $("arts").replaceChildren(...j.artifacts.map(n => el("a", { class: "dl", onclick: () => download(j.id, n) }, "\u2B07 " + n))); }
+async function download(id, name) { const t = await api("/api/jobs/" + id + "/artifacts/" + name, { raw: true }); const a = el("a", { href: URL.createObjectURL(new Blob([t])), download: name }); document.body.append(a); a.click(); a.remove(); }
+
+function chartData(rep) { // -> {title, metrics:{name:[{label,value}]}}
+  if (rep.partitions) return { title: "per partition", metrics: { "tile area (um2)": rep.partitions.map(p => ({ label: p.name, value: p.tile_area_um2 })), "tile power (mW)": rep.partitions.map(p => ({ label: p.name, value: p.tile_power_mw })),
+    "ILM reduction (%)": rep.partitions.map(p => ({ label: p.name, value: p.ilm_reduction_pct })), "instances": rep.partitions.map(p => ({ label: p.name, value: p.instances })) } };
+  if (rep.arms) return { title: "RL-Auto arms", metrics: { "EDAP": rep.arms.map(a => ({ label: a.preset, value: a.edap })), "area (um2)": rep.arms.map(a => ({ label: a.preset, value: a.area_um2 })),
+    "min period (ns)": rep.arms.map(a => ({ label: a.preset, value: a.min_period_ns })), "power (mW)": rep.arms.map(a => ({ label: a.preset, value: a.power_mw })) } };
+  const s = rep.summary || {}; return { title: "result", metrics: { "area (um2)": [{ label: "area", value: s.area_um2 }], "min period (ns)": [{ label: "period", value: s.min_period_ns }], "power (mW)": [{ label: "power", value: s.power_mw }] } }; }
+function buildChart(rep) { const d = chartData(rep); const names = Object.keys(d.metrics); S.chartMetric = S.chartMetric && d.metrics[S.chartMetric] ? S.chartMetric : names[0];
+  $("metrics").replaceChildren(...names.map(n => el("button", { class: n === S.chartMetric ? "on" : "", onclick: () => { S.chartMetric = n; buildChart(rep); } }, n))); drawBars(d.metrics[S.chartMetric]); }
+function drawBars(data) { const svg = $("chart"); const ns = "http://www.w3.org/2000/svg"; svg.replaceChildren(); const W = 640, H = 230, L = 50, B = 30, T = 14; const max = Math.max(...data.map(d => d.value), 1e-12);
+  const bw = Math.min(70, (W - L - 10) / data.length - 10); const mk = (t, a, txt) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; svg.append(e); return e; };
+  mk("line", { x1: L, y1: H - B, x2: W - 6, y2: H - B, stroke: "currentColor", opacity: .3 }); mk("text", { x: 4, y: T + 8 }, fmt(max, 3)); mk("text", { x: 4, y: H - B }, "0");
+  data.forEach((d, i) => { const x = L + 10 + i * (bw + 10), h = (H - B - T) * d.value / max, y = H - B - h; const r = mk("rect", { x, y, width: bw, height: Math.max(h, 1), class: "bar-r", rx: 3 });
+    r.addEventListener("mousemove", (e) => { const t = $("tip"); t.style.display = "block"; t.style.left = e.clientX + 12 + "px"; t.style.top = e.clientY + 12 + "px"; t.textContent = d.label + ": " + fmt(d.value, 4); });
+    r.addEventListener("mouseleave", () => { $("tip").style.display = "none"; }); mk("text", { x: x + bw / 2, y: H - B + 14, "text-anchor": "middle" }, d.label.slice(0, 12)); }); }
+
+async function submit() { $("msg").textContent = ""; const spec = { type: S.type, target: $("target").value, period: Number($("period").value) }; const lib = await readFile($("lfile").files[0]); if (lib) spec.lib = lib;
+  try { if (S.type === "rtl") { spec.verilog = await readFile($("vfile").files[0]); spec.top = $("top").value.trim(); spec.name = spec.top; if (!spec.verilog || !spec.top) throw new Error("choose a Verilog file and enter the top module"); }
+    else if (S.type === "yosys_json") { spec.yosys_json = JSON.parse(await readFile($("jfile").files[0]) || "null"); spec.top = $("jtop").value.trim(); spec.name = spec.top; if (!spec.yosys_json || !spec.top) throw new Error("choose a Yosys JSON file and enter the top module"); }
+    else { spec.gates = Number($("gates").value); spec.workers = Number($("workers").value); spec.name = "bench " + fmt(spec.gates, 0); }
+    const r = await api("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(spec) }); selectJob(r.job); refreshJobs(); refreshAccount();
+  } catch (e) { $("msg").textContent = e.message; } }
+function setType(t) { S.type = t; for (const b of $("types").children) b.classList.toggle("on", b.dataset.t === t); $("f_rtl").hidden = t !== "rtl"; $("f_json").hidden = t !== "yosys_json"; $("f_bench").hidden = t !== "bench"; $("period").value = t === "rtl" ? 5 : 8; }
+async function init() { for (const b of $("types").children) b.addEventListener("click", () => setType(b.dataset.t)); $("target").addEventListener("change", () => { $("tnote").textContent = NOTES[$("target").value]; }); $("tnote").textContent = NOTES[$("target").value];
+  $("submit").addEventListener("click", submit); $("login").addEventListener("click", () => { S.token = $("token").value.trim(); localStorage.setItem("evo_token", S.token); refreshAccount(); refreshJobs(); }); $("token").value = S.token;
+  try { const p = await (await fetch("/api/pricing")).json(); const q = p.pricing; $("pricing").textContent = "base " + fmt(q.base_uc, 0) + " uc  +  " + fmt(q.per_mgate_uc, 0) + " uc / Mgate  +  " + fmt(q.per_cpu_s_uc, 0) + " uc / CPU-s  +  " + fmt(q.per_gb_s_uc, 0) + " uc / GB-s  (1 credit = 1,000,000 uc)"; } catch (e) {}
+  refreshAccount(); refreshJobs(); setInterval(() => { refreshJobs(); refreshAccount(); }, 5000); }
+init();
+</script>
+</body>
+</html>

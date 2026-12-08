@@ -1,0 +1,75 @@
+name: EvoHDL Real Hardware Verification (LibreLane + sky130)
+
+on:
+  workflow_dispatch:
+    inputs:
+      module_name:
+        description: "Module to verify (must have designs/seed/<module>.v and designs/best/<module>_best.v)"
+        required: true
+        default: "picorv32_alu"
+  push:
+    branches: [main]
+    paths:
+      - "designs/best/**"
+
+jobs:
+  hardware-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PDK_ROOT: ${{ github.workspace }}/.pdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install -r config/requirements.txt -e . librelane
+
+      - name: Free disk space (LibreLane + PDK need room on the runner)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h
+
+      - name: LibreLane smoke test (downloads the sky130 PDK itself via Ciel and pulls the Docker image)
+        run: |
+          mkdir -p "$PDK_ROOT"
+          python3 -m librelane --dockerized --pdk-root "$PDK_ROOT" --smoke-test
+
+      - name: Determine module name
+        id: module
+        run: |
+          MODULE="${{ github.event.inputs.module_name }}"
+          if [ -z "$MODULE" ]; then MODULE="picorv32_alu"; fi
+          echo "name=$MODULE" >> "$GITHUB_OUTPUT"
+
+      - name: Run LibreLane on the best evolved design (real sky130 area + timing)
+        run: |
+          python -m evohdl.self_improve_loop.openlane_runner \
+            "designs/best/${{ steps.module.outputs.name }}_best.v" \
+            "${{ steps.module.outputs.name }}" \
+            --pdk-root "$PDK_ROOT" || true
+
+      - name: Run the full verification pipeline (also folds in the fast Yosys baseline compare)
+        run: |
+          python -m evohdl.self_improve_loop.hardware_verification_pipeline \
+            --module "${{ steps.module.outputs.name }}" \
+            --baseline "designs/seed/${{ steps.module.outputs.name }}.v" \
+            --evolved "designs/best/${{ steps.module.outputs.name }}_best.v" \
+            --pdk-root "$PDK_ROOT"
+
+      - name: Upload hardware verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardware-verification-report-${{ steps.module.outputs.name }}
+          path: |
+            benchmarks/hardware_verification_report.md
+            benchmarks/hardware_verification_report.json
+          retention-days: 90
+
+      - name: Print report summary to the job log
+        run: cat benchmarks/hardware_verification_report.md >> "$GITHUB_STEP_SUMMARY"

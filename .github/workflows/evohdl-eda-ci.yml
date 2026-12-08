@@ -1,0 +1,28 @@
+name: EvoHDL EDA native-synthesis CI
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update && sudo apt-get install -y yosys
+      - run: pip install pytest numpy pyyaml psutil
+      - name: build the C++ kernel (tests also run against the pure-Python reference via EVOHDL_NATIVE=0)
+        run: sh native/build.sh
+      - name: unit tests (incl. determinism across PYTHONHASHSEED, LEC bridge negative control)
+        run: python -m pytest -q tests
+      - name: same suite on the pure-Python reference path
+        run: EVOHDL_NATIVE=0 python -m pytest -q tests
+      - name: determinism smoke (3 hash seeds, identical area)
+        run: |
+          for s in 0 1 2; do PYTHONHASHSEED=$s python -c "
+          import sys,json;sys.path.insert(0,'.')
+          from pathlib import Path
+          from evohdl.eda.elaborate import elaborate_variants
+          from evohdl.eda.flow import run_flow
+          from evohdl.eda.liberty import load_liberty
+          lib=load_liberty('libs/tiny_generic.lib')
+          src=Path('designs/seed/mult_seq8.v').read_text()
+          vs=elaborate_variants(src,'mult_seq8'); print(run_flow(vs[0],lib,'mult_seq8',1,'area',5.0,alts=vs[1:])['area'])"; done | sort -u | wc -l | grep -qx 1

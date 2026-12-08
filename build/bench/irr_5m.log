@@ -1,0 +1,78 @@
+master listening on 127.0.0.1:34865  (key: export EVOHDL_CLUSTER_KEY=b32df27bfd9ac3f79fa437929f91d0a1)
+   {'phase': 'tiles', 'done': 1, 'total': 70, 'tile': 't00001', 'ok': True, 'worker': 'w0', 'ands': 71881, 'seconds': 23.25139880180359}
+   {'phase': 'tiles', 'done': 2, 'total': 70, 'tile': 't00000', 'ok': True, 'worker': 'w3', 'ands': 71747, 'seconds': 23.289616346359253}
+   {'phase': 'tiles', 'done': 3, 'total': 70, 'tile': 't00003', 'ok': True, 'worker': 'w1', 'ands': 71944, 'seconds': 23.58165955543518}
+   {'phase': 'tiles', 'done': 4, 'total': 70, 'tile': 't00002', 'ok': True, 'worker': 'w2', 'ands': 72001, 'seconds': 24.015869140625}
+   {'phase': 'tiles', 'done': 5, 'total': 70, 'tile': 't00005', 'ok': True, 'worker': 'w3', 'ands': 71927, 'seconds': 23.945021152496338}
+   {'phase': 'tiles', 'done': 6, 'total': 70, 'tile': 't00004', 'ok': True, 'worker': 'w0', 'ands': 71773, 'seconds': 24.087711095809937}
+   {'phase': 'tiles', 'done': 7, 'total': 70, 'tile': 't00006', 'ok': True, 'worker': 'w1', 'ands': 71886, 'seconds': 23.97728657722473}
+   {'phase': 'tiles', 'done': 8, 'total': 70, 'tile': 't00007', 'ok': True, 'worker': 'w2', 'ands': 71887, 'seconds': 24.124465227127075}
+   {'phase': 'tiles', 'done': 9, 'total': 70, 'tile': 't00008', 'ok': True, 'worker': 'w3', 'ands': 72078, 'seconds': 25.148643493652344}
+   {'phase': 'tiles', 'done': 10, 'total': 70, 'tile': 't00010', 'ok': True, 'worker': 'w1', 'ands': 71972, 'seconds': 25.443389177322388}
+   {'phase': 'tiles', 'done': 11, 'total': 70, 'tile': 't00011', 'ok': True, 'worker': 'w2', 'ands': 71841, 'seconds': 25.0642352104187}
+   {'phase': 'tiles', 'done': 12, 'total': 70, 'tile': 't00009', 'ok': True, 'worker': 'w0', 'ands': 72168, 'seconds': 27.94768500328064}
+   {'phase': 'tiles', 'done': 13, 'total': 70, 'tile': 't00012', 'ok': True, 'worker': 'w3', 'ands': 71898, 'seconds': 24.60342836380005}
+   {'phase': 'tiles', 'done': 14, 'total': 70, 'tile': 't00013', 'ok': True, 'worker': 'w1', 'ands': 71879, 'seconds': 24.809128761291504}
+   {'phase': 'tiles', 'done': 15, 'total': 70, 'tile': 't00014', 'ok': True, 'worker': 'w2', 'ands': 71941, 'seconds': 24.725266933441162}
+   {'phase': 'tiles', 'done': 16, 'total': 70, 'tile': 't00015', 'ok': True, 'worker': 'w0', 'ands': 71911, 'seconds': 24.65947985649109}
+   {'phase': 'tiles', 'done': 17, 'total': 70, 'tile': 't00016', 'ok': True, 'worker': 'w3', 'ands': 71829, 'seconds': 25.463159561157227}
+   {'phase': 'tiles', 'done': 18, 'total': 70, 'tile': 't00018', 'ok': True, 'worker': 'w2', 'ands': 71961, 'seconds': 25.33935546875}
+   {'phase': 'tiles', 'done': 19, 'total': 70, 'tile': 't00019', 'ok': True, 'worker': 'w0', 'ands': 71845, 'seconds': 25.085026741027832}
+   {'phase': 'tiles', 'done': 20, 'total': 70, 'tile': 't00017', 'ok': True, 'worker': 'w1', 'ands': 71893, 'seconds': 28.787351846694946}
+   {'phase': 'tiles', 'done': 21, 'total': 70, 'tile': 't00020', 'ok': True, 'worker': 'w3', 'ands': 71860, 'seconds': 25.0673611164093}
+   {'phase': 'tiles', 'done': 22, 'total': 70, 'tile': 't00021', 'ok': True, 'worker': 'w2', 'ands': 71972, 'seconds': 25.749537706375122}
+   {'phase': 'tiles', 'done': 23, 'total': 70, 'tile': 't00022', 'ok': True, 'worker': 'w0', 'ands': 71954, 'seconds': 25.071389198303223}
+   {'phase': 'tiles', 'done': 24, 'total': 70, 'tile': 't00023', 'ok': True, 'worker': 'w1', 'ands': 71915, 'seconds': 25.415374517440796}
+   {'phase': 'tiles', 'done': 25, 'total': 70, 'tile': 't00024', 'ok': True, 'worker': 'w3', 'ands': 71940, 'seconds': 24.80735206604004}
+   {'phase': 'tiles', 'done': 26, 'total': 70, 'tile': 't00025', 'ok': True, 'worker': 'w2', 'ands': 72005, 'seconds': 25.04354214668274}
+   {'phase': 'tiles', 'done': 27, 'total': 70, 'tile': 't00026', 'ok': True, 'worker': 'w0', 'ands': 71887, 'seconds': 25.00745725631714}
+   {'phase': 'tiles', 'done': 28, 'total': 70, 'tile': 't00027', 'ok': True, 'worker': 'w1', 'ands': 71747, 'seconds': 24.529972553253174}
+   {'phase': 'tiles', 'done': 29, 'total': 70, 'tile': 't00028', 'ok': True, 'worker': 'w3', 'ands': 71702, 'seconds': 25.623321771621704}
+   {'phase': 'tiles', 'done': 30, 'total': 70, 'tile': 't00029', 'ok': True, 'worker': 'w2', 'ands': 71699, 'seconds': 25.70345425605774}
+   {'phase': 'tiles', 'done': 31, 'total': 70, 'tile': 't00030', 'ok': True, 'worker': 'w0', 'ands': 72157, 'seconds': 25.627488136291504}
+   {'phase': 'tiles', 'done': 32, 'total': 70, 'tile': 't00031', 'ok': True, 'worker': 'w1', 'ands': 71986, 'seconds': 26.055277347564697}
+   {'phase': 'tiles', 'done': 33, 'total': 70, 'tile': 't00032', 'ok': True, 'worker': 'w3', 'ands': 72043, 'seconds': 25.07096815109253}
+   {'phase': 'tiles', 'done': 34, 'total': 70, 'tile': 't00033', 'ok': True, 'worker': 'w2', 'ands': 72047, 'seconds': 24.783331871032715}
+   {'phase': 'tiles', 'done': 35, 'total': 70, 'tile': 't00034', 'ok': True, 'worker': 'w0', 'ands': 71966, 'seconds': 25.499728679656982}
+   {'phase': 'tiles', 'done': 36, 'total': 70, 'tile': 't00035', 'ok': True, 'worker': 'w1', 'ands': 72034, 'seconds': 25.127224683761597}
+   {'phase': 'tiles', 'done': 37, 'total': 70, 'tile': 't00036', 'ok': True, 'worker': 'w3', 'ands': 72026, 'seconds': 25.11757206916809}
+   {'phase': 'tiles', 'done': 38, 'total': 70, 'tile': 't00037', 'ok': True, 'worker': 'w2', 'ands': 71863, 'seconds': 25.00738549232483}
+   {'phase': 'tiles', 'done': 39, 'total': 70, 'tile': 't00038', 'ok': True, 'worker': 'w0', 'ands': 72037, 'seconds': 25.63497042655945}
+   {'phase': 'tiles', 'done': 40, 'total': 70, 'tile': 't00039', 'ok': True, 'worker': 'w1', 'ands': 71674, 'seconds': 24.843575716018677}
+   {'phase': 'tiles', 'done': 41, 'total': 70, 'tile': 't00040', 'ok': True, 'worker': 'w3', 'ands': 71909, 'seconds': 24.69956398010254}
+   {'phase': 'tiles', 'done': 42, 'total': 70, 'tile': 't00041', 'ok': True, 'worker': 'w2', 'ands': 72017, 'seconds': 24.95327639579773}
+   {'phase': 'tiles', 'done': 43, 'total': 70, 'tile': 't00042', 'ok': True, 'worker': 'w0', 'ands': 71878, 'seconds': 25.000797986984253}
+   {'phase': 'tiles', 'done': 44, 'total': 70, 'tile': 't00043', 'ok': True, 'worker': 'w1', 'ands': 71730, 'seconds': 24.82740592956543}
+   {'phase': 'tiles', 'done': 45, 'total': 70, 'tile': 't00044', 'ok': True, 'worker': 'w3', 'ands': 72049, 'seconds': 25.207438945770264}
+   {'phase': 'tiles', 'done': 46, 'total': 70, 'tile': 't00045', 'ok': True, 'worker': 'w2', 'ands': 71872, 'seconds': 25.552145957946777}
+   {'phase': 'tiles', 'done': 47, 'total': 70, 'tile': 't00047', 'ok': True, 'worker': 'w1', 'ands': 71746, 'seconds': 25.293509006500244}
+   {'phase': 'tiles', 'done': 48, 'total': 70, 'tile': 't00046', 'ok': True, 'worker': 'w0', 'ands': 71866, 'seconds': 25.867263555526733}
+   {'phase': 'tiles', 'done': 49, 'total': 70, 'tile': 't00048', 'ok': True, 'worker': 'w3', 'ands': 71839, 'seconds': 26.071545600891113}
+   {'phase': 'tiles', 'done': 50, 'total': 70, 'tile': 't00050', 'ok': True, 'worker': 'w1', 'ands': 71823, 'seconds': 24.751945972442627}
+   {'phase': 'tiles', 'done': 51, 'total': 70, 'tile': 't00049', 'ok': True, 'worker': 'w2', 'ands': 71730, 'seconds': 29.017138719558716}
+   {'phase': 'tiles', 'done': 52, 'total': 70, 'tile': 't00051', 'ok': True, 'worker': 'w0', 'ands': 71849, 'seconds': 26.51785898208618}
+   {'phase': 'tiles', 'done': 53, 'total': 70, 'tile': 't00052', 'ok': True, 'worker': 'w3', 'ands': 71804, 'seconds': 25.663435697555542}
+   {'phase': 'tiles', 'done': 54, 'total': 70, 'tile': 't00053', 'ok': True, 'worker': 'w1', 'ands': 72001, 'seconds': 24.990835428237915}
+   {'phase': 'tiles', 'done': 55, 'total': 70, 'tile': 't00054', 'ok': True, 'worker': 'w2', 'ands': 71836, 'seconds': 25.1166832447052}
+   {'phase': 'tiles', 'done': 56, 'total': 70, 'tile': 't00055', 'ok': True, 'worker': 'w0', 'ands': 72157, 'seconds': 25.51958703994751}
+   {'phase': 'tiles', 'done': 57, 'total': 70, 'tile': 't00056', 'ok': True, 'worker': 'w3', 'ands': 72051, 'seconds': 25.995264768600464}
+   {'phase': 'tiles', 'done': 58, 'total': 70, 'tile': 't00057', 'ok': True, 'worker': 'w1', 'ands': 72095, 'seconds': 26.141144275665283}
+   {'phase': 'tiles', 'done': 59, 'total': 70, 'tile': 't00058', 'ok': True, 'worker': 'w2', 'ands': 71956, 'seconds': 26.272428035736084}
+   {'phase': 'tiles', 'done': 60, 'total': 70, 'tile': 't00059', 'ok': True, 'worker': 'w0', 'ands': 71922, 'seconds': 26.12352681159973}
+   {'phase': 'tiles', 'done': 61, 'total': 70, 'tile': 't00060', 'ok': True, 'worker': 'w3', 'ands': 71822, 'seconds': 25.452248334884644}
+   {'phase': 'tiles', 'done': 62, 'total': 70, 'tile': 't00061', 'ok': True, 'worker': 'w1', 'ands': 71839, 'seconds': 25.79578471183777}
+   {'phase': 'tiles', 'done': 63, 'total': 70, 'tile': 't00062', 'ok': True, 'worker': 'w2', 'ands': 71902, 'seconds': 25.89320659637451}
+   {'phase': 'tiles', 'done': 64, 'total': 70, 'tile': 't00063', 'ok': True, 'worker': 'w0', 'ands': 71919, 'seconds': 28.451529502868652}
+   {'phase': 'tiles', 'done': 65, 'total': 70, 'tile': 't00064', 'ok': True, 'worker': 'w3', 'ands': 71736, 'seconds': 25.536928176879883}
+   {'phase': 'tiles', 'done': 66, 'total': 70, 'tile': 't00065', 'ok': True, 'worker': 'w1', 'ands': 71817, 'seconds': 24.839163541793823}
+   {'phase': 'tiles', 'done': 67, 'total': 70, 'tile': 't00066', 'ok': True, 'worker': 'w2', 'ands': 72103, 'seconds': 25.429191827774048}
+   {'phase': 'tiles', 'done': 68, 'total': 70, 'tile': 't00067', 'ok': True, 'worker': 'w0', 'ands': 71966, 'seconds': 24.06692361831665}
+   {'phase': 'tiles', 'done': 69, 'total': 70, 'tile': 't00068', 'ok': True, 'worker': 'w3', 'ands': 71978, 'seconds': 14.847567558288574}
+   {'phase': 'tiles', 'done': 70, 'total': 70, 'tile': 't00069', 'ok': True, 'worker': 'w1', 'ands': 72002, 'seconds': 12.49777603149414}
+   {'phase': 'finish', 'done': 70, 'total': 70}
+
+== irregular_5180000 ==
+  5,033,990 AND nodes in 70 member instances -> 70 tiles (74,000..74,000 ANDs, avg 71,914); 70 unique tiles, dedup ratio 1.0x (hit rate 0.00%); 70 unique member specs synthesised
+  area 40,674,256 um^2, power 2,412.74 mW, global WNS +0.280 ns (min period 9.720 ns), ILM reduction 98.6%
+  LEC: EQUIVALENT (member certificates + macro certificates + top boundary miter: boundary miter reduced to constant 0 by structural hashing over 9024 cut-point pairs)
+  master peak RSS 130 MB; worker peak RSS w0 302, w1 302, w2 304, w3 302 MB; master integer buffers 0.16 MB; wall 448.5 s

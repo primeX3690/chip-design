@@ -1,0 +1,9 @@
+{"name": "soc_500M_multi_partition",
+ "partitions": [
+  {"name": "mac8",  "kind": "mac", "w": 8,  "rows_per_stage": 3, "target_ands": 83000000},
+  {"name": "mac12", "kind": "mac", "w": 12, "rows_per_stage": 4, "target_ands": 83000000},
+  {"name": "mac16", "kind": "mac", "w": 16, "rows_per_stage": 4, "target_ands": 83000000},
+  {"name": "ctrlA", "kind": "irregular", "ands": 40000, "seed": 3, "ni": 128, "nout": 64, "target_ands": 83000000},
+  {"name": "ctrlB", "kind": "irregular", "ands": 40000, "seed": 4, "ni": 128, "nout": 64, "target_ands": 83000000},
+  {"name": "ctrlC", "kind": "irregular", "ands": 40000, "seed": 5, "ni": 128, "nout": 64, "target_ands": 85000000}
+ ]}
