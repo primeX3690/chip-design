@@ -1,0 +1,25 @@
+# Master host:  EVOHDL_API_TOKEN=... REDIS_PASSWORD=... docker compose up --build --scale worker=4
+# Extra host:   REDIS_PASSWORD=PASSWORD EVOHDL_REDIS_URL=redis://:PASSWORD@MASTER_IP:6379/0 docker compose run -d --no-deps worker
+#               (set REDIS_BIND on the master to its PRIVATE network address; never expose Redis to the internet)
+x-common: &common
+  build: .
+  image: evohdl-service
+  environment:
+    EVOHDL_REDIS_URL: ${EVOHDL_REDIS_URL:-redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD}@redis:6379/0}
+    EVOHDL_API_TOKEN: ${EVOHDL_API_TOKEN:-}
+  restart: unless-stopped
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD}"]
+    ports: ["${REDIS_BIND:-127.0.0.1}:6379:6379"]
+    restart: unless-stopped
+  api:
+    <<: *common
+    ports: ["${API_BIND:-127.0.0.1}:8000:8000"]
+    depends_on: [redis]
+  worker:
+    <<: *common
+    command: ["celery", "-A", "api.worker", "worker", "--loglevel=info", "--concurrency=2"]
+    depends_on: [redis]

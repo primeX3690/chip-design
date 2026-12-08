@@ -1,0 +1,6 @@
+.git
+**/__pycache__
+build
+native/*.so
+logs
+benchmarks/external
