@@ -1,6 +1,6 @@
 # Sky130 PPA pipeline
 
-Requirements: Docker, `pip install librelane` (LibreLane is the successor of OpenLane 2), ~20 GB disk for image + PDK.
+Easiest: `bash scripts/setup_eda_env.sh`. Manual requirements: Docker, `pip install librelane==3.0.17` (LibreLane is the successor of OpenLane 2), ~20 GB disk for image + PDK.
 
     sh native/build.sh
     python ppa/run_sky130_ppa.py --dry-run

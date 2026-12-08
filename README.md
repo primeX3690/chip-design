@@ -15,6 +15,12 @@ Current state of every component: [benchmarks/STATUS.md](benchmarks/STATUS.md). 
 
 ## Setup
 
+One command on Ubuntu x86_64 (Conda/Mamba + Docker; installs the tools, then runs tests, benchmarks and Sky130 P&R/STA):
+
+    bash scripts/setup_eda_env.sh            # --skip-ppa for a quicker first pass
+
+Manual setup:
+
     python3 -m venv .venv && . .venv/bin/activate     # Windows: use WSL2, see WSL2_SETUP.md
     pip install -r config/requirements.txt pytest
     pip install -e .

@@ -103,7 +103,8 @@ def post_route_cec(run_dir: Path, top: str, golden) -> str:
 
 
 def run_librelane(run_dir: Path, pdk_root: str, timeout: float) -> dict:
-    cmd = [sys.executable, "-m", "librelane", "--dockerized", "--pdk-root", str(Path(pdk_root).expanduser()),
+    cmd = [sys.executable, "-m", "librelane", "--docker-no-tty", "--dockerized",   # order matters to LibreLane
+           "--pdk-root", str(Path(pdk_root).expanduser()),
            str(run_dir / "config.json")]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     (run_dir / "librelane.log").write_text(r.stdout + r.stderr)
@@ -141,7 +142,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--episodes", type=int, default=6)
     ap.add_argument("--period", type=float, default=10.0)
-    ap.add_argument("--pdk-root", default="~/.volare")
+    ap.add_argument("--pdk-root", default="~/.ciel")
     ap.add_argument("--timeout", type=float, default=14400)
     ap.add_argument("--work", default=str(ROOT / "build" / "sky130_ppa"))
     ap.add_argument("--out", default=str(ROOT / "benchmarks" / "sky130_ppa_results.json"))
@@ -163,7 +164,7 @@ def main(argv=None) -> int:
                 row.update(pre_layout_cec=info["netlist_cec"], rl_knobs=info["knobs"],
                            rl_proxy_edap_improvement_pct=round(info["rl_proxy_improvement_pct"], 2))
             if a.dry_run:
-                print(f"[dry-run] {design}/{variant}: python -m librelane --dockerized --pdk-root {a.pdk_root} "
+                print(f"[dry-run] {design}/{variant}: python -m librelane --docker-no-tty --dockerized --pdk-root {a.pdk_root} "
                       f"{work / variant / 'config.json'}")
             else:
                 try:
