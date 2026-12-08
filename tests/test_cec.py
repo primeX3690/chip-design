@@ -34,8 +34,7 @@ def test_stuck_at_zero_and_inverted_zero_flag_fail(repl):
 
 
 def test_archived_reward_hacked_design_is_refuted():
-    paths = [ROOT / "designs" / "best" / "alu_basic_best.v", ROOT / "archive" / "invalidated" / "alu_basic_best.v"]
-    bad = next(p for p in paths if p.exists())
+    bad = ROOT / "archive" / "invalidated" / "alu_basic_best.v"
     assert verify_equivalence(GOLD, bad.read_text(), "alu_basic").status == "FAIL"
 
 
