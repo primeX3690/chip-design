@@ -36,10 +36,10 @@ def main(argv=None) -> int:
     # ---------------------------------------------------------------- headline 1: hierarchical
     if H:
         s, c, t = H["soc"], H["cluster"], H["totals"]; wr = max(c["worker_peak_rss_mb"].values())
-        L.append(f"1. **Hierarchical capacity:** {n(t['and_nodes'])} gates, {s['unique_tiles']} unique tiles, dedup ratio {s['dedup_ratio']:.1f}x ({s['total_tiles']:,} tiles placed), "
+        L.append(f"1. **Hierarchical Tiled Scaling Capacity (with deduplication):** {n(t['and_nodes'])} AND nodes (NOT unique logic), {s['unique_tiles']} unique tiles, dedup ratio {s['dedup_ratio']:.1f}x ({s['total_tiles']:,} tiles placed), "
                  f"master RSS {c['master_peak_rss_mb']:.0f} MB, worker RSS {wr:.0f} MB, LEC {H['lec']['status']}.")
     else:
-        L.append("1. **Hierarchical capacity:** NOT MEASURED (hier_1b.json missing).")
+        L.append("1. **Hierarchical Tiled Scaling Capacity:** NOT MEASURED (hier_1b.json missing).")
     # ---------------------------------------------------------------- headline 2: irregular
     base = None
     for tag, R in (("10M", I10), ("5M", I5)):
@@ -48,7 +48,7 @@ def main(argv=None) -> int:
     if base:
         tag, R = base; s, c, t = R["soc"], R["cluster"], R["totals"]
         peak = max(c["master_peak_rss_mb"], *c["worker_peak_rss_mb"].values())
-        L.append(f"2. **Irregular capacity:** {n(t['and_nodes'])} gates, {100 * s['unique_tiles'] / s['total_tiles']:.0f}% unique tiles ({s['unique_tiles']}/{s['total_tiles']}), peak RSS {peak:.0f} MB "
+        L.append(f"2. **Irregular capacity (synthetic random logic):** {n(t['and_nodes'])} AND nodes, {100 * s['unique_tiles'] / s['total_tiles']:.0f}% unique tiles ({s['unique_tiles']}/{s['total_tiles']}), peak RSS {peak:.0f} MB "
                  f"(master {c['master_peak_rss_mb']:.0f} MB, worker {max(c['worker_peak_rss_mb'].values()):.0f} MB), time {hms(c['seconds'])}, LEC {R['lec']['status']}.")
     else:
         L.append("2. **Irregular capacity:** NOT MEASURED (irr_5m.json missing).")
@@ -62,7 +62,7 @@ def main(argv=None) -> int:
     # ---------------------------------------------------------------- details
     if H:
         s, c, t, g = H["soc"], H["cluster"], H["totals"], H["global"]
-        L += ["## 1. Hierarchical Macro-Tile SoC", "",
+        L += ["## 1. Hierarchical Tiled Scaling Capacity (deduplicated; synthetic design)", "", "Real-design results are separate: see `benchmarks/real_results.md` (Flat Real-World RTL Optimization Benchmarks).", "",
               f"* {n(t['and_nodes'])} AND nodes = {s['instances']:,} member instances, clustered into {s['total_tiles']:,} Macro-Tiles of {s['tile_ands_min']:,}..{s['tile_ands_max']:,} ANDs "
               f"(average {s['tile_ands_avg']:,.0f}; {s['undersized_types']} unique tail tile(s) below 200k, {s['oversized_types']} above 500k).",
               f"* {s['unique_tiles']} unique tiles (canonical structural + Liberty hash), dedup ratio {s['dedup_ratio']:.1f}x, hit rate {100 * s['dedup_hit_rate']:.2f}%. Only {s['unique_member_specs']} distinct small member modules were synthesised and "

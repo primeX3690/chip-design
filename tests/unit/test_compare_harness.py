@@ -156,9 +156,14 @@ def test_unverified_prepass_is_never_counted_as_a_win(monkeypatch, tmp_path):
 
 def test_unsupported_and_sequential_designs_are_reported_honestly(monkeypatch, tmp_path):
     _mock_yosys(monkeypatch)
-    res = C.run_suite(_suite(tmp_path, ["picorv32_alu", "fsm_seqdet"]), None, tmp_path / "o", flavors=["default"], effort=1)
+    (tmp_path / "pow.v").write_text("module pow(input [3:0] a, input [3:0] b, output [3:0] y);\n  assign y = a ** b;\nendmodule\n")
+    suite = _suite(tmp_path, ["fsm_seqdet"])
+    data = json.loads(suite.read_text())
+    data["benchmarks"].append({"name": "pow", "files": [str(tmp_path / "pow.v")], "top": "pow", "family": "unsupported"})
+    suite.write_text(json.dumps(data))
+    res = C.run_suite(suite, None, tmp_path / "o", flavors=["default"], effort=1)
     rows = {r["name"]: r for r in res["rows"]}
-    assert rows["picorv32_alu"]["native"]["supported"] is False and rows["picorv32_alu"]["prepass"]["applicable"] is False
+    assert rows["pow"]["native"]["supported"] is False and rows["pow"]["prepass"]["applicable"] is False
     assert rows["fsm_seqdet"]["sequential"] and "sequential" in rows["fsm_seqdet"]["prepass"]["reason"]
     assert rows["fsm_seqdet"]["baseline"]["default"]["ok"]           # the Yosys baseline still ran for both
     md = Path(res["report"]).read_text()

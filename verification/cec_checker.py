@@ -52,7 +52,11 @@ def _load_aig(src: str, top: str, fmt: str):
 
 
 def _native(gold: str, cand: str, top: str, fmt: str, conflicts: int, bmc_depth: int) -> Verdict:
-    a, b = _load_aig(gold, top, fmt), _load_aig(cand, top, fmt)
+    return verify_aigs(_load_aig(gold, top, fmt), _load_aig(cand, top, fmt), conflicts, bmc_depth)
+
+
+def verify_aigs(a, b, conflicts: int = 200000, bmc_depth: int = 12) -> Verdict:
+    """The native engine on two already-built AIGs."""
     for what, x, y in (("input", a.inputs, b.inputs), ("output", a.outputs, b.outputs)):
         if sorted(n for n, _ in x) != sorted(n for n, _ in y):
             return Verdict(FAIL, "native", f"{what} port mismatch")

@@ -7,6 +7,13 @@ synthesis). It is a thin orchestration layer on top of open-source EDA tools
 (Yosys, Verilator, OpenLane, OpenSTA, nextpnr) -- it is not itself a synthesis,
 place-and-route or timing engine.
 
+## Two different kinds of numbers - never mix them
+
+| kind | what it measures | where |
+|---|---|---|
+| **Hierarchical Tiled Scaling Capacity (1B nodes with deduplication)** | memory/runtime scaling on a synthetic, highly repeated design: 1,000,998,824 AND nodes but only 8 unique macro-tiles (11 small modules synthesised). It is **not** 1B unique logic gates. | `report.md` |
+| **Flat Real-World RTL Optimization Benchmarks** | EPFL circuits and a PicoRV32 ALU, flat, each result equivalence checked | `benchmarks/real_results.md` |
+
 ## Current status (read this first)
 
 - **No demonstrated optimization yet** (the 2026-10 upgrades below target this but are unmeasured). Best recorded runs: `picorv32_alu` 0.0%
@@ -442,7 +449,7 @@ Disk-backed mmap tile store, Interface Logic Models, power-aware mapping/sizing,
 `evohdl/rl_ppa_agent.py` (Q-learning + CEM policy search over the C++ flow, minimises EDAP), `cloud/` (pay-as-you-go API with metering ledger, signed receipts, dashboard, Dockerfile) and `distributed/`
 (master/worker cluster with a local simulator): see `docs/V13_ENTERPRISE_PLATFORM.md` (500M-AND hierarchical run on 4 local workers: 70 s, master 722 MB; what is and is not tested; claim corrections).
 
-## v14 - hierarchical Macro-Tiles (1B+ ANDs), zero-dedup irregular benchmark, 64-bit GlobalNetId
+## v14 - Hierarchical Tiled Scaling Capacity (1B AND nodes with deduplication), irregular benchmark, 64-bit GlobalNetId
 `distributed/macro.py` (grouper), `native/macro.hpp` + `native/macro_flow.hpp` (ILM composition, SoC-order stitched finish), `native/global_id.hpp` (`GlobalNetId`). See `docs/V14_MACRO_TILES.md`;
 measured numbers are in the auto-generated `report.md` (`python3 scripts/make_report.py`). Commands:
 

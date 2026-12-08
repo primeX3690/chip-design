@@ -272,6 +272,28 @@ def _walk_assigned(stmt, out: set):
             _walk_assigned(it.body, out)
 
 
+def _is_signed(e) -> bool:
+    return isinstance(e, Call) and e.name == "$signed" and len(e.args) == 1
+
+
+def _signed_shift_roots(node, out: set) -> set:
+    """ids of `$signed(x) >>> n` expressions that are the WHOLE right-hand side of an assignment. Elsewhere Verilog's
+    signedness depends on the surrounding expression, which this elaborator does not model, so it stays unsupported."""
+    import dataclasses
+    if isinstance(node, (list, tuple)):
+        for x in node:                                  # NetDecl initialisers are (name, expr) tuples
+            if isinstance(node, tuple) and isinstance(x, Binary) and x.op == ">>>" and _is_signed(x.left):
+                out.add(id(x))
+            _signed_shift_roots(x, out)
+    elif dataclasses.is_dataclass(node):
+        for f in dataclasses.fields(node):
+            v = getattr(node, f.name)
+            if isinstance(v, Binary) and v.op == ">>>" and _is_signed(v.left) and f.name not in ("left", "right", "then", "other", "cond", "operand"):
+                out.add(id(v))
+            _signed_shift_roots(v, out)
+    return out
+
+
 class ModInst:
     def __init__(self, el: "Elaborator", module: Module, prefix: str, overrides: Dict[str, int], top: bool):
         self.el, self.g, self.module, self.prefix = el, el.g, module, prefix
@@ -423,6 +445,11 @@ class ModInst:
             raise UnsupportedSyntax(f"system function {e.name} is not supported by the elaborator")
         raise UnsupportedSyntax(f"cannot elaborate {type(e).__name__}")
 
+    def _sext(self, e, w: int) -> Bits:
+        own = self_width(e, self.W)
+        bits = self.ev(e, own)
+        return bits[:w] if w <= own else bits + [bits[-1]] * (w - own)
+
     def _binary(self, e: Binary, ctx: int) -> Bits:
         g, op = self.g, e.op
         if op in ("&&", "||"):
@@ -431,8 +458,13 @@ class ModInst:
             return ext([g.AND(a, b) if op == "&&" else g.OR(a, b)], ctx)
         if op in ("==", "!=", "===", "!==", "<", "<=", ">", ">="):
             cw = max(self_width(e.left, self.W), self_width(e.right, self.W))
-            a, b = self.ev(e.left, cw), self.ev(e.right, cw)
-            pair = frozenset((repr(e.left), repr(e.right)))
+            if _is_signed(e.left) and _is_signed(e.right):             # signed compare = unsigned compare with both MSBs flipped
+                a, b = (self._sext(x.args[0], cw) for x in (e.left, e.right))
+                a, b = a[:-1] + [a[-1] ^ 1], b[:-1] + [b[-1] ^ 1]
+                pair = None
+            else:                                                       # mixed signedness is unsigned in Verilog
+                a, b = (self.ev(x.args[0] if _is_signed(x) else x, cw) for x in (e.left, e.right))
+                pair = frozenset((repr(e.left), repr(e.right)))
             if pair in self.share_pairs and cw >= 8:                   # several comparisons of the same wide operands: share logic
                 swapped = repr(e.left) > repr(e.right)
                 A, B = (b, a) if swapped else (a, b)
@@ -467,6 +499,21 @@ class ModInst:
             else:
                 r = lt_bits(g, a, b) ^ 1
             return ext([r], ctx)
+        if op == ">>>" and _is_signed(e.left):
+            roots = self.__dict__.get("_sroots")
+            if roots is None:
+                roots = self._sroots = _signed_shift_roots(self.module, set())
+            if id(e) not in roots:
+                raise UnsupportedSyntax("signed shift inside a larger expression is not supported")
+            a = self._sext(e.left.args[0], max(ctx, self_width(e.left.args[0], self.W)))
+            try:
+                n = self.W.const(e.right)
+                return [a[min(i + n, len(a) - 1)] for i in range(ctx)]
+            except UnsupportedSyntax:
+                amt = self.ev(e.right, self_width(e.right, self.W))
+                sign = a[-1]
+                flipped = [g.XOR(x, sign) for x in a]             # asr(x) = s ^ lsr(x ^ s)
+                return [g.XOR(x, sign) for x in shift_var(g, flipped, amt, False)][:ctx]
         if op in ("<<", ">>", "<<<", ">>>"):
             a = self.ev(e.left, ctx)
             left = op in ("<<", "<<<")

@@ -122,6 +122,8 @@ def self_width(e, W: Widths) -> int:
         return sum(self_width(p, W) for p in e.parts)
     if isinstance(e, Repl):
         return W.const(e.count) * sum(self_width(p, W) for p in e.parts)
+    if isinstance(e, Call) and e.name in ("$signed", "$unsigned") and len(e.args) == 1:
+        return self_width(e.args[0], W)
     raise UnsupportedSyntax(f"cannot size {type(e).__name__}")
 
 

@@ -16,3 +16,4 @@ benchmarks/reports/
 # C++ kernel build output (rebuilt by native/build.sh or automatically on first use)
 native/*.so
 logs/
+build/real_netlists/

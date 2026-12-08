@@ -1,0 +1,238 @@
+{
+ "library": "sky130_hd_usable.lib",
+ "effort": 2,
+ "rows": [
+  {
+   "name": "adder",
+   "suite": "EPFL",
+   "files": [
+    "adder.v"
+   ],
+   "sha256": "f72c822735b73edd",
+   "frontend": "native",
+   "baseline": {
+    "cells": 670,
+    "area_um2": 3862.45,
+    "min_period_ns": 37.767,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 510,
+    "area_um2": 3348.21,
+    "min_period_ns": 30.44,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 1020,
+   "ands_optimized": 892,
+   "latches": 0,
+   "seconds": 2.806,
+   "status": "CEC_PASS",
+   "area_delta_pct": -13.31
+  },
+  {
+   "name": "cavlc",
+   "suite": "EPFL",
+   "files": [
+    "cavlc.v"
+   ],
+   "sha256": "c4296d85a3b7c9f1",
+   "frontend": "native",
+   "baseline": {
+    "cells": 371,
+    "area_um2": 1993.16,
+    "min_period_ns": 2.476,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 350,
+    "area_um2": 1858.03,
+    "min_period_ns": 1.865,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 693,
+   "ands_optimized": 652,
+   "latches": 0,
+   "seconds": 5.654,
+   "status": "CEC_PASS",
+   "area_delta_pct": -6.78
+  },
+  {
+   "name": "ctrl",
+   "suite": "EPFL",
+   "files": [
+    "ctrl.v"
+   ],
+   "sha256": "260bec9f6e3e9afa",
+   "frontend": "native",
+   "baseline": {
+    "cells": 87,
+    "area_um2": 449.18,
+    "min_period_ns": 1.133,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 70,
+    "area_um2": 329.07,
+    "min_period_ns": 0.864,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 174,
+   "ands_optimized": 97,
+   "latches": 0,
+   "seconds": 5.45,
+   "status": "CEC_PASS",
+   "area_delta_pct": -26.74
+  },
+  {
+   "name": "dec",
+   "suite": "EPFL",
+   "files": [
+    "dec.v"
+   ],
+   "sha256": "88dada3c1291b404",
+   "frontend": "native",
+   "baseline": {
+    "cells": 300,
+    "area_um2": 1166.12,
+    "min_period_ns": 1.119,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 300,
+    "area_um2": 1166.12,
+    "min_period_ns": 1.119,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 304,
+   "ands_optimized": 304,
+   "latches": 0,
+   "seconds": 4.973,
+   "status": "CEC_PASS",
+   "area_delta_pct": 0.0
+  },
+  {
+   "name": "int2float",
+   "suite": "EPFL",
+   "files": [
+    "int2float.v"
+   ],
+   "sha256": "0e150d1dba8628b4",
+   "frontend": "native",
+   "baseline": {
+    "cells": 125,
+    "area_um2": 701.92,
+    "min_period_ns": 1.91,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 111,
+    "area_um2": 605.58,
+    "min_period_ns": 1.396,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 260,
+   "ands_optimized": 212,
+   "latches": 0,
+   "seconds": 4.102,
+   "status": "CEC_PASS",
+   "area_delta_pct": -13.73
+  },
+  {
+   "name": "priority",
+   "suite": "EPFL",
+   "files": [
+    "priority.v"
+   ],
+   "sha256": "2b29f270d3f6db4c",
+   "frontend": "native",
+   "baseline": {
+    "cells": 678,
+    "area_um2": 3261.88,
+    "min_period_ns": 24.72,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 299,
+    "area_um2": 1537.72,
+    "min_period_ns": 5.921,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 978,
+   "ands_optimized": 446,
+   "latches": 0,
+   "seconds": 188.273,
+   "status": "CEC_PASS",
+   "area_delta_pct": -52.86
+  },
+  {
+   "name": "router",
+   "suite": "EPFL",
+   "files": [
+    "router.v"
+   ],
+   "sha256": "a1f59949ea3077a2",
+   "frontend": "native",
+   "baseline": {
+    "cells": 168,
+    "area_um2": 897.11,
+    "min_period_ns": 5.287,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 112,
+    "area_um2": 599.32,
+    "min_period_ns": 2.919,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 257,
+   "ands_optimized": 190,
+   "latches": 0,
+   "seconds": 18.286,
+   "status": "CEC_PASS",
+   "area_delta_pct": -33.19
+  },
+  {
+   "name": "picorv32_alu",
+   "suite": "RISC-V",
+   "files": [
+    "picorv32_alu.v"
+   ],
+   "sha256": "43b8b6e9d688dffb",
+   "frontend": "native",
+   "baseline": {
+    "cells": 1239,
+    "area_um2": 6660.14,
+    "min_period_ns": 9.933,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 1074,
+    "area_um2": 5560.33,
+    "min_period_ns": 11.94,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 2125,
+   "ands_optimized": 1832,
+   "latches": 0,
+   "seconds": 7.105,
+   "status": "CEC_PASS",
+   "area_delta_pct": -16.51
+  }
+ ]
+}
