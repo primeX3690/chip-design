@@ -186,6 +186,7 @@ class Netlist:
             conns = ", ".join(f".{p}({san(n)})" for p, n in c.pins.items())
             lines.append(f"  {c.type} {c.name} ({conns});")
         for o in self.outputs:
-            lines.append(f"  assign {san(o)} = {san(self.aliases.get(o, o))};")
+            if self.aliases.get(o, o) != o:                       # a port driven directly by a cell needs no assign
+                lines.append(f"  assign {san(o)} = {san(self.aliases.get(o, o))};")
         lines.append("endmodule")
         return "\n".join(lines) + "\n"

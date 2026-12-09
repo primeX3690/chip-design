@@ -61,6 +61,31 @@ def rl_optimize(hl, nat, golden, top, work: Path, episodes: int, seed: int = 1):
     return summary, k, res, nl
 
 
+def buffer_outputs(nl) -> None:
+    """LibreLane rejects `assign` in a netlist: drive every aliased output port through a real buffer cell."""
+    for o in nl.outputs:
+        src = nl.aliases.pop(o, o)
+        if src != o:
+            nl.add_cell("sky130_fd_sc_hd__buf_1", {"A": src, "X": o})
+
+
+def tie_constants(text: str) -> str:
+    """Constant cell pins -> nets driven by one Sky130 tie cell (conb_1)."""
+    if not re.search(r"\(1'b[01]\)", text):
+        return text
+    text = text.replace("(1'b0)", "(tie_lo_)").replace("(1'b1)", "(tie_hi_)")
+    return text.replace("endmodule", "  wire tie_lo_;\n  wire tie_hi_;\n"
+                        "  sky130_fd_sc_hd__conb_1 TIE_ (.HI(tie_hi_), .LO(tie_lo_));\nendmodule")
+
+
+def untie(text: str) -> str:
+    """For the equivalence checker only: read every conb_1 tie cell as the two constants it drives."""
+    def constants(m):
+        pins = dict(re.findall(r"\.(HI|LO)\s*\(\s*([^()]*?)\s*\)", m.group(1)))
+        return "".join(f"assign {net} = 1'b{int(pin == 'HI')};\n" for pin, net in pins.items() if net)
+    return re.sub(r"sky130_fd_sc_hd__conb_1\s+\S+\s*\(([^;]*)\)\s*;", constants, text)
+
+
 def prepare(design: str, hl, lib, work: Path, episodes: int, period: float) -> dict:
     """Write baseline/ and rl_optimized/ run directories. Every netlist is proven before it is written."""
     work.mkdir(parents=True, exist_ok=True)
@@ -75,8 +100,12 @@ def prepare(design: str, hl, lib, work: Path, episodes: int, period: float) -> d
     else:
         raise ValueError(f"unknown design {design}")
     summary, knobs, _, nl = rl_optimize(hl, nat, golden, top, work, episodes)
+    buffer_outputs(nl)
     text = nl.to_verilog(lib)
-    v = verify_aigs(golden, read_verilog_netlist(text, lib, top).to_aig(lib))      # re-read the FILE content
+    text = tie_constants(text)
+    if re.search(r"\bassign\b|1'[bh][01]", text):
+        raise RuntimeError(f"{design}: netlist still has assign statements or constant pins")
+    v = verify_aigs(golden, read_verilog_netlist(untie(text), lib, top).to_aig(lib))  # re-read the FILE content
     if not v.passed:
         raise RuntimeError(f"{design}: exported netlist is not equivalent ({v.status}: {v.detail})")
     clock = "clk" if golden.latches else None
@@ -89,18 +118,31 @@ def prepare(design: str, hl, lib, work: Path, episodes: int, period: float) -> d
             "netlist_cec": v.status}
 
 
-def post_route_cec(run_dir: Path, top: str, golden) -> str:
-    """CEC of the final routed netlist against the golden logic. UNKNOWN if names/cells cannot be matched."""
-    files = sorted(run_dir.glob("runs/*/final/nl/*.v"))
+def flatten_bus_names(nl) -> None:
+    """Bus bits `a[3]` of the routed netlist -> `a_3_`, the scalar names the golden logic uses."""
+    def flat(n):
+        return re.sub(r"\[(\d+)\]", r"_\1_", n)
+    nl.inputs, nl.outputs = [flat(n) for n in nl.inputs], [flat(n) for n in nl.outputs]
+    nl.aliases = {flat(k): flat(v) for k, v in nl.aliases.items()}
+    for c in nl.cells:
+        c.pins = {p: flat(n) for p, n in c.pins.items()}
+
+
+def post_route_cec(run_dir: Path, top: str, golden) -> tuple:
+    """(status, reason): CEC of the final routed netlist against the golden logic."""
+    files = sorted(run_dir.glob("runs/*/final/nl/*.v"), key=lambda p: p.stat().st_mtime)
     if not files:
-        return "UNKNOWN"
+        return "UNKNOWN", "no final netlist"
     try:
         lib = load_liberty(str(FULL_LIB))
         text = PHYSICAL.sub("", files[-1].read_text())
         text = re.sub(r"\\([A-Za-z_]\w*)\[(\d+)\]\s", r"\1_\2_ ", text)
-        return verify_aigs(golden, read_verilog_netlist(text, lib, top).to_aig(lib)).status
-    except Exception:
-        return "UNKNOWN"
+        nl = read_verilog_netlist(untie(text), lib, top)
+        flatten_bus_names(nl)
+        v = verify_aigs(golden, nl.to_aig(lib))
+        return v.status, v.detail
+    except Exception as exc:
+        return "UNKNOWN", f"{type(exc).__name__}: {exc}"[:300]
 
 
 def error_summary(stdout: str, stderr: str, limit: int = 1500) -> str:
@@ -108,6 +150,9 @@ def error_summary(stdout: str, stderr: str, limit: int = 1500) -> str:
     ansi = re.compile(r"\x1b\[[0-9;]*m")
     lines = [ansi.sub("", x).rstrip() for x in (stdout + "\n" + stderr).splitlines()]
     lines = [x for x in lines if x.strip() and not re.match(r"\s*\[?WARNING\b", x)]
+    for i, x in enumerate(lines):                # LibreLane wraps its final message over several lines
+        if "running the flow" in x:
+            return "\n".join(lines[i:])[:limit]
     errors = [x for x in lines if re.search(r"\bERROR\b|\bCRITICAL\b|Error:|Exception:", x)]
     return "\n".join((errors or lines)[-15:])[-limit:]
 
@@ -193,7 +238,8 @@ def main(argv=None) -> int:
                 except subprocess.TimeoutExpired:
                     row.update(status="FAILED", error="timeout")
                 if row["status"] == "OK":
-                    row["post_route_cec"] = post_route_cec(work / variant, info["top"], info["golden"])
+                    row["post_route_cec"], row["cec_detail"] = post_route_cec(work / variant, info["top"], info["golden"])
+                    print(f"[CEC {row['post_route_cec']}] {design}/{variant}: {row['cec_detail']}")
             if row["status"] in ("FAILED", "FLOW_ERROR"):
                 print(f"[{row['status']}] {design}/{variant}: {row.get('error')}\nfull log: {row.get('log', '-')}",
                       file=sys.stderr)
