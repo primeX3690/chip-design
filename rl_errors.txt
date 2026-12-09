@@ -1,0 +1,172 @@
+===== rl_tile
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34721: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34722: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34723: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34724: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34725: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34726: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34727: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34728: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34729: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34730: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34731: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34732: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34733: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34734: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34735: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34736: assign statement found in                     
+                    netlist                                                     
+[02:39:42] ERROR    build/sky130_ppa/rl_tile/rl_optimized/runs/RUN checker.py:61
+                    _2026-12-09_02-33-33/06-yosys-synthesis/rl_til              
+                    e.nl.v:34737: assign statement found in                     
+                    netlist                                                     
+Classic - Stage 9 - Netlist Assign Statement Checker ━              8/80 0:05:26
+[02:39:42] WARNING  The following warnings were generated by the     flow.py:699
+                    flow:                                                       
+[02:39:42] WARNING  [Checker.LintWarnings] 22415 Lint warnings       flow.py:701
+                    found.                                                      
+[02:39:42] ERROR    The following error was encountered while    __main__.py:189
+                    running the flow:                                           
+                    One or more assign statements found in the                  
+                    netlist.                                                    
+[02:39:42] ERROR    LibreLane will now quit.                     __main__.py:190
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+===== picorv32_alu
+                    icorv32_alu.nl.v:7084: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7085: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7086: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7087: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7088: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7089: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7090: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7091: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7092: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7093: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7094: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7095: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7096: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7097: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7098: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7099: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7100: assign statement found               
+                    in netlist                                                  
+[02:50:40] ERROR    build/sky130_ppa/picorv32_alu/rl_optimized/run checker.py:61
+                    s/RUN_2026-12-09_02-49-53/06-yosys-synthesis/p              
+                    icorv32_alu.nl.v:7101: assign statement found               
+                    in netlist                                                  
+Classic - Stage 9 - Netlist Assign Statement Checker ━              8/80 0:00:46
+[02:50:40] WARNING  The following warnings were generated by the     flow.py:699
+                    flow:                                                       
+[02:50:40] WARNING  [Checker.LintWarnings] 4056 Lint warnings found. flow.py:701
+[02:50:40] ERROR    The following error was encountered while    __main__.py:189
+                    running the flow:                                           
+                    One or more assign statements found in the                  
+                    netlist.                                                    
+[02:50:40] ERROR    LibreLane will now quit.                     __main__.py:190
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+# Sky130 PPA: baseline vs RL-optimized (LibreLane P&R + OpenSTA)
+
+A row is a result only with status OK AND post-route CEC PASS. `-` means not measured.
+
+| design | variant | status | post-route CEC | cell area um2 | WNS ns | TNS ns | power W |
+|---|---|---|---|---|---|---|---|
+| rl_tile | baseline | OK | FAIL | 70632.7 | -4.35074 | -252.38 | 0.0861648 |
+| rl_tile | rl_optimized | FAILED | NOT_RUN | - | - | - | - |
+| picorv32_alu | baseline | OK | FAIL | 11577.4 | -1.76404 | -30.2881 | 0.000806139 |
+| picorv32_alu | rl_optimized | FAILED | NOT_RUN | - | - | - | - |

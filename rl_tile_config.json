@@ -1,0 +1,12 @@
+{
+  "DESIGN_NAME": "rl_tile",
+  "VERILOG_FILES": "dir::rl_tile.v",
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 10.0,
+  "PDK": "sky130A",
+  "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+  "FP_SIZING": "relative",
+  "FP_CORE_UTIL": 35,
+  "QUIT_ON_TIMING_VIOLATIONS": false,
+  "SYNTH_ELABORATE_ONLY": true
+}

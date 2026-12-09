@@ -1,29 +1,30 @@
 {
- "dry_run": true,
+ "dry_run": false,
  "clock_period_ns": 10.0,
  "pdk": "sky130A",
  "rows": [
   {
    "design": "rl_tile",
    "variant": "baseline",
-   "status": "NOT_RUN",
-   "cell_area_um2": null,
-   "wns_ns": null,
-   "worst_slack_ns": null,
-   "tns_ns": null,
-   "power_w": null,
-   "post_route_cec": "NOT_RUN"
+   "status": "OK",
+   "cell_area_um2": 70632.7,
+   "wns_ns": -4.350739447413119,
+   "worst_slack_ns": -4.350739447413119,
+   "tns_ns": -252.37986992404632,
+   "power_w": 0.08616477996110916,
+   "post_route_cec": "UNKNOWN",
+   "cec_detail": "CEC did not finish within 1200 s"
   },
   {
    "design": "rl_tile",
    "variant": "rl_optimized",
-   "status": "NOT_RUN",
-   "cell_area_um2": null,
-   "wns_ns": null,
-   "worst_slack_ns": null,
-   "tns_ns": null,
-   "power_w": null,
-   "post_route_cec": "NOT_RUN",
+   "status": "FLOW_ERROR",
+   "cell_area_um2": 84025.6,
+   "wns_ns": -5.623580871256425,
+   "worst_slack_ns": -5.623580871256425,
+   "tns_ns": -669.8828845682215,
+   "power_w": 0.0942273885011673,
+   "post_route_cec": "PASS",
    "pre_layout_cec": "PASS",
    "rl_knobs": {
     "margin": -0.1,
@@ -32,29 +33,33 @@
     "lr_eta": 6.824429288527054,
     "rat": 0.0
    },
-   "rl_proxy_edap_improvement_pct": 14.39
+   "rl_proxy_edap_improvement_pct": 14.39,
+   "error": "exit code 2\n                    running the flow:\n                    One or more deferred errors were\n                    encountered:\n                    Hold violations found in the following\n                    corners:\n                    * max_ss_100C_1v60\n[04:27:25] ERROR    LibreLane will now quit.                     __main__.py:190",
+   "log": "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/sky130_ppa/rl_tile/rl_optimized/librelane.log",
+   "cec_detail": "latch-matched proof (assumes identical state encoding)"
   },
   {
    "design": "picorv32_alu",
    "variant": "baseline",
-   "status": "NOT_RUN",
-   "cell_area_um2": null,
-   "wns_ns": null,
-   "worst_slack_ns": null,
-   "tns_ns": null,
-   "power_w": null,
-   "post_route_cec": "NOT_RUN"
+   "status": "OK",
+   "cell_area_um2": 11577.4,
+   "wns_ns": -1.7640369664309625,
+   "worst_slack_ns": -1.7640369664309625,
+   "tns_ns": -30.288131970882404,
+   "power_w": 0.0008061385597102344,
+   "post_route_cec": "PASS",
+   "cec_detail": "native-sat-sweep"
   },
   {
    "design": "picorv32_alu",
    "variant": "rl_optimized",
-   "status": "NOT_RUN",
-   "cell_area_um2": null,
-   "wns_ns": null,
-   "worst_slack_ns": null,
-   "tns_ns": null,
-   "power_w": null,
-   "post_route_cec": "NOT_RUN",
+   "status": "FLOW_ERROR",
+   "cell_area_um2": 10059.6,
+   "wns_ns": -7.500878352970774,
+   "worst_slack_ns": -7.500878352970774,
+   "tns_ns": -117.04056011197265,
+   "power_w": 0.0006644350942224264,
+   "post_route_cec": "PASS",
    "pre_layout_cec": "PASS",
    "rl_knobs": {
     "margin": -0.1,
@@ -63,7 +68,10 @@
     "lr_eta": 6.824429288527054,
     "rat": 0.005562935746302396
    },
-   "rl_proxy_edap_improvement_pct": 24.35
+   "rl_proxy_edap_improvement_pct": 24.35,
+   "error": "exit code 2\n                    running the flow:\n                    One or more deferred errors were\n                    encountered:\n                    Setup violations found in the following\n                    corners:\n                    * max_tt_025C_1v80\n                    * min_tt_025C_1v80\n                    * nom_tt_025C_1v80\n[04:43:57] ERROR    LibreLane will now quit.                     __main__.py:190",
+   "log": "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/sky130_ppa/picorv32_alu/rl_optimized/librelane.log",
+   "cec_detail": "native-sat-sweep"
   }
  ]
 }

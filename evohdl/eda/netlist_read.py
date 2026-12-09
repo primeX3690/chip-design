@@ -56,7 +56,7 @@ def _read(text: str, lib: Library, top: Optional[str]) -> Netlist:
         raise ValueError("no module found")
     name, body = next(((n, b) for n, b in mods if top and n.lstrip("\\") == top), mods[-1])
     nl = Netlist(name.lstrip("\\"))
-    for m in re.finditer(r"\b(input|output)\s*(\[[^\]]+\])?\s*([^;]+);", body):
+    for m in re.finditer(r"\b(input|output)\b\s*(\[[^\]]+\])?\s*([^;]+);", body):
         for n in m.group(3).split(","):
             n = _net(n) if _UNMANGLE else n.strip().lstrip("\\")
             if n:
