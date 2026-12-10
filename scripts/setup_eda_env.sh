@@ -152,7 +152,8 @@ WORKER_PID=$!
 step pytest python -m pytest -q -rs tests
 step real_benchmarks python benchmarks/run_real_benchmarks.py
 if [ "$SKIP_PPA" -eq 0 ]; then
-  step sky130_ppa python ppa/run_sky130_ppa.py --pdk-root "$PDK_ROOT"
+  step sky130_ppa python ppa/run_sky130_ppa.py --pdk-root "$PDK_ROOT" --defer-cec
+  step post_route_cec python ppa/verify_post_route_cec.py
 else
   step sky130_ppa_dry_run python ppa/run_sky130_ppa.py --dry-run --out "$LOGS/ppa_dry_run.json"
 fi

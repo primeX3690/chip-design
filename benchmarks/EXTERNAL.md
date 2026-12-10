@@ -1,8 +1,20 @@
 # Adding real benchmark suites
 
 The default suite (`benchmarks/suite.json`) is small and partly synthetic. Investors/customers expect public designs.
-Network access is needed to fetch them (not available where this repo was written). Check each project's licence before
-redistributing; keep downloaded files OUT of the repo unless the licence allows it (use `benchmarks/external/`, git-ignored).
+`bash benchmarks/fetch_external.sh` fetches the public EPFL, PicoRV32 and Ibex sources into the ignored
+`benchmarks/external/` directory and records their revisions in `SOURCES.txt`.
+
+    python benchmarks/run_real_benchmarks.py --epfl-dir benchmarks/external/benchmarks --epfl-format blif
+    python benchmarks/run_real_benchmarks.py --only picorv32 --yosys-frontend --design picorv32=picorv32:benchmarks/external/picorv32/picorv32.v
+    bash benchmarks/prepare_ibex.sh benchmarks/external/ibex benchmarks/external/ibex-build
+    python benchmarks/run_real_benchmarks.py --only ibex_comb --design ibex_comb=evohdl_comb:benchmarks/external/ibex-build/ibex_comb.blif
+
+The EPFL GitHub checkout provides 20 arithmetic and random/control circuits. The [official EPFL archive](https://zenodo.org/records/2572934)
+also contains the three MtM designs. Extract their BLIF files into one directory and pass it to `--epfl-dir`.
+
+Ibex preparation requires Yosys with `read_slang`. It extracts the full default `ibex_top` combinational partition at
+the state boundaries and saves the sequential wrapper separately. The flat benchmark checks the partition's
+equivalence for every boundary input. The reported area and timing cover that partition.
 
 Suggested sources (verify current locations yourself): ISCAS-85/89 `.bench` files, EPFL combinational benchmarks (arithmetic
 and random/control), OpenCores arithmetic blocks, PicoRV32 and Ibex arithmetic/ALU modules, open-source FPGA/ASIC demo cores.

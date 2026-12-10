@@ -111,3 +111,11 @@ def test_yosys_engine_proves_identical_logic():
 @pytest.mark.skipif(shutil.which("yosys") is None, reason="yosys not installed")
 def test_yosys_engine_never_proves_broken_logic():
     assert verify_equivalence(GOLD, broken("zero_flag = 1'b0;"), "alu_basic", engines=("yosys",)).status != "PASS"
+
+
+@pytest.mark.skipif(not (shutil.which("yosys-abc") or shutil.which("abc")), reason="ABC not installed")
+def test_abc_engine_accepts_equivalence_and_refutes_changed_logic():
+    good = verify_equivalence(GOLD, GOLD, "alu_basic", engines=("abc",))
+    bad = verify_equivalence(GOLD, broken("zero_flag = 1'b0;"), "alu_basic", engines=("abc",))
+    assert good.status == "PASS", good.detail
+    assert bad.status == "FAIL", bad.detail

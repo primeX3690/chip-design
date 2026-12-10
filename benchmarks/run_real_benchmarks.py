@@ -2,7 +2,7 @@
 """Flat (non-tiled, non-deduplicated) benchmarks on public designs: EPFL combinational suite and RISC-V modules/cores.
 
     python benchmarks/run_real_benchmarks.py                                  # bundled EPFL subset + PicoRV32 ALU
-    python benchmarks/run_real_benchmarks.py --epfl-dir benchmarks/external/epfl
+    python benchmarks/run_real_benchmarks.py --epfl-dir benchmarks/external/benchmarks
     python benchmarks/run_real_benchmarks.py --design ibex_alu=ibex_alu:path/a.sv,path/b.sv
 
 baseline  = direct technology mapping of the input logic (no optimisation)
@@ -40,16 +40,17 @@ def top_of(text: str) -> str:
     return re.search(r"^\s*module\s+(\w+)", text, re.M).group(1)
 
 
-def load_design(files, top: str):
+def load_design(files, top: str, yosys_frontend: bool = False):
     """-> (aig, frontend). Native elaborator first; Yosys -> BLIF for what it cannot read (full cores, SystemVerilog)."""
     files = [Path(f) for f in files]
     if len(files) == 1 and files[0].suffix == ".blif":
         return read_blif(files[0].read_text()), "blif"
-    try:
-        return elaborate("\n".join(f.read_text() for f in files), top), "native"
-    except Exception as exc:
-        if not shutil.which("yosys"):
-            raise RuntimeError(f"native elaborator: {exc}; install Yosys for this design") from exc
+    if not yosys_frontend:
+        try:
+            return elaborate("\n".join(f.read_text() for f in files), top), "native"
+        except Exception as exc:
+            if not shutil.which("yosys"):
+                raise RuntimeError(f"native elaborator: {exc}; install Yosys for this design") from exc
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "d.blif"
         reads = "".join(f"read_verilog -sv {f.resolve()}\n" for f in files)
@@ -61,11 +62,17 @@ def load_design(files, top: str):
         return read_blif(out.read_text()), "yosys"
 
 
-def run_one(name: str, suite: str, files, top: str, lib, effort: int, out_dir: Path) -> dict:
-    row = {"name": name, "suite": suite, "files": [str(Path(f).name) for f in files],
-           "sha256": hashlib.sha256(b"".join(Path(f).read_bytes() for f in files)).hexdigest()[:16]}
+def run_one(name: str, suite: str, files, top: str, lib, effort: int, out_dir: Path,
+            yosys_frontend: bool = False) -> dict:
+    row = {"name": name, "suite": suite, "files": [Path(f).name for f in files]}
     try:
-        aig, row["frontend"] = load_design(files, top)
+        digest = hashlib.sha256()
+        for path in files:
+            with Path(path).open("rb") as source:
+                for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        row["sha256"] = digest.hexdigest()[:16]
+        aig, row["frontend"] = load_design(files, top, yosys_frontend)
         gold = aig.cleanup()
         base = techmap(gold, lib, "area", name)
         res = run_flow(gold, lib, name=name, effort=effort)
@@ -106,7 +113,11 @@ def markdown(rows) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--epfl-dir", default=str(ROOT / "benchmarks" / "epfl"))
+    ap.add_argument("--epfl-dir", type=Path, default=ROOT / "benchmarks" / "epfl",
+                    help="an EPFL design directory or the upstream arithmetic/random_control checkout")
+    ap.add_argument("--epfl-format", choices=("verilog", "blif"), default="verilog",
+                    help="preferred upstream representation when both formats are available")
+    ap.add_argument("--yosys-frontend", action="store_true", help="read RTL directly with Yosys")
     ap.add_argument("--design", action="append", default=[], help="name=top:file1,file2 (RISC-V module or core)")
     ap.add_argument("--only", help="comma separated design names")
     ap.add_argument("--effort", type=int, default=2)
@@ -114,7 +125,16 @@ def main(argv=None) -> int:
     ap.add_argument("--netlists", default=str(ROOT / "build" / "real_netlists"))
     a = ap.parse_args(argv)
     lib = load_liberty(str(LIB))
-    jobs = [(f.stem, "EPFL", [f], None) for f in sorted(Path(a.epfl_dir).glob("*")) if f.suffix in (".v", ".blif")]
+    epfl_dirs = [d for d in (a.epfl_dir / "arithmetic", a.epfl_dir / "random_control") if d.is_dir()]
+    epfl_files = {}
+    preferred = ".blif" if a.epfl_format == "blif" else ".v"
+    for directory in epfl_dirs or [a.epfl_dir]:
+        for source in sorted(directory.glob("*")):
+            if source.suffix in {".v", ".blif"} and (source.suffix == preferred or source.stem not in epfl_files):
+                epfl_files[source.stem] = source
+    if not epfl_files:
+        ap.error(f"no EPFL designs found in {a.epfl_dir}")
+    jobs = [(name, "EPFL", [f], None) for name, f in sorted(epfl_files.items())]
     jobs += [(n, "RISC-V", f, t) for n, t, f in RISCV_DEFAULT]
     for spec in a.design:
         name, rest = spec.split("=", 1)
@@ -129,7 +149,7 @@ def main(argv=None) -> int:
     for name, suite, files, top in jobs:
         if top is None:
             top = "blif" if Path(files[0]).suffix == ".blif" else top_of(Path(files[0]).read_text())
-        rows.append(run_one(name, suite, files, top, lib, a.effort, Path(a.netlists)))
+        rows.append(run_one(name, suite, files, top, lib, a.effort, Path(a.netlists), a.yosys_frontend))
         print(f"{name:16s} {rows[-1]['status']}  {rows[-1].get('area_delta_pct', '')} {rows[-1].get('error', '')}", flush=True)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)

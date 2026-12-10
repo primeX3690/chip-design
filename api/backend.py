@@ -63,15 +63,17 @@ class CeleryBackend:
 
     def __init__(self, url: str):
         import redis
-        from api.worker import app, run
-        self.app, self.task, self.redis = app, run, redis.Redis.from_url(url)
+        from api.worker import TASK_NAME, make_celery_app
+        self.app = make_celery_app(url)
+        self.task_name = TASK_NAME
+        self.redis = redis.Redis.from_url(url)
 
     def submit(self, kind: str, kwargs: dict) -> str:
         if self.redis.llen("celery") >= MAX_PENDING:
             raise Busy("too many pending jobs")
         job_id = uuid.uuid4().hex
         self.redis.setex(f"evohdl:job:{job_id}", self.TTL, kind)     # lets us tell "unknown id" from "queued"
-        self.task.apply_async(args=[kind, kwargs], task_id=job_id)
+        self.app.send_task(self.task_name, args=[kind, kwargs], task_id=job_id)
         return job_id
 
     def status(self, job_id: str):
@@ -94,6 +96,7 @@ class CeleryBackend:
 
     def close(self):
         self.redis.close()
+        self.app.close()
 
 
 def make_backend():

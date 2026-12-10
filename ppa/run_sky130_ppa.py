@@ -11,11 +11,13 @@ Metrics are read from LibreLane's final/metrics.json only. If a run did not happ
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +28,8 @@ from evohdl.eda.liberty import load_liberty                                   # 
 from evohdl.eda.netlist_read import read_verilog_netlist                      # noqa: E402
 from evohdl.rl_ppa_agent import PPAEnv, RLAgent                               # noqa: E402
 from ppa import tile_export as T                                              # noqa: E402
-from scripts.make_verified import main as make_verified                       # noqa: E402
+from scripts.make_verified import complete_ppa, main as make_verified         # noqa: E402
+from verification.blif import write_blif                                    # noqa: E402
 from verification.cec_checker import verify_aigs                              # noqa: E402
 
 LIB = ROOT / "libs" / "sky130_hd_usable.lib"
@@ -34,7 +37,8 @@ FULL_LIB = ROOT / "libs" / "sky130_fd_sc_hd__tt_025C_1v80.lib"
 PHYSICAL = re.compile(r"^\s*sky130_\w+__(fill|decap|tapvpwrvgnd|tap|diode)\w*\s.*?;\s*$", re.M | re.S)
 METRICS = {"cell_area_um2": ("design__instance__area__stdcell", "design__instance__area"),
            "wns_ns": ("timing__setup__wns",), "worst_slack_ns": ("timing__setup__ws",),
-           "tns_ns": ("timing__setup__tns",), "power_w": ("power__total",)}
+           "tns_ns": ("timing__setup__tns",), "power_w": ("power__total",),
+           "setup_violations": ("timing__setup_vio__count",), "hold_violations": ("timing__hold_vio__count",)}
 
 
 def parse_metrics(m: dict) -> dict:
@@ -44,7 +48,8 @@ def parse_metrics(m: dict) -> dict:
 def config_for(top: str, clock, period: float, netlist_input: bool) -> dict:
     cfg = {"DESIGN_NAME": top, "VERILOG_FILES": f"dir::{top}.v", "CLOCK_PORT": clock, "CLOCK_PERIOD": period,
            "PDK": "sky130A", "STD_CELL_LIBRARY": "sky130_fd_sc_hd", "FP_SIZING": "relative", "FP_CORE_UTIL": 35,
-           "QUIT_ON_TIMING_VIOLATIONS": False}
+           # Keep measured timing violations in the benchmark instead of aborting the flow.
+           "SETUP_VIOLATION_CORNERS": [""], "HOLD_VIOLATION_CORNERS": [""]}
     if netlist_input:
         cfg["SYNTH_ELABORATE_ONLY"] = True
     return cfg
@@ -128,21 +133,61 @@ def flatten_bus_names(nl) -> None:
         c.pins = {p: flat(n) for p, n in c.pins.items()}
 
 
-def post_route_cec(run_dir: Path, top: str, golden) -> tuple:
+def post_route_cec(run_dir: Path, top: str, golden, *, run_tag: str | None = None,
+                   netlist_sha256: str | None = None, timeout: float = 120) -> tuple:
     """(status, reason): CEC of the final routed netlist against the golden logic."""
-    files = sorted(run_dir.glob("runs/*/final/nl/*.v"), key=lambda p: p.stat().st_mtime)
-    if not files:
+    files = ([run_dir / "runs" / run_tag / "final" / "nl" / f"{top}.nl.v"] if run_tag else
+             sorted(run_dir.glob(f"runs/*/final/nl/{top}.nl.v"), key=lambda p: p.stat().st_mtime))
+    if not files or not files[-1].is_file():
         return "UNKNOWN", "no final netlist"
     try:
+        raw = files[-1].read_bytes()
+        if netlist_sha256 and hashlib.sha256(raw).hexdigest() != netlist_sha256:
+            return "UNKNOWN", "final netlist differs from the measured artifact"
         lib = load_liberty(str(FULL_LIB))
-        text = PHYSICAL.sub("", files[-1].read_text())
+        text = PHYSICAL.sub("", raw.decode())
         text = re.sub(r"\\([A-Za-z_]\w*)\[(\d+)\]\s", r"\1_\2_ ", text)
         nl = read_verilog_netlist(untie(text), lib, top)
         flatten_bus_names(nl)
-        v = verify_aigs(golden, nl.to_aig(lib))
+        flops = [cell for cell in nl.cells if lib.cells[cell.type].is_ff]
+        if any(not cell.type.startswith("sky130_fd_sc_hd__dfxtp_") for cell in flops):
+            return "UNKNOWN", "unsupported routed flip-flop type"
+        output_count = len(nl.outputs)
+        clock_nets = sorted({cell.pins["CLK"] for cell in flops})
+        nl.outputs.extend(clock_nets)
+        routed = nl.to_aig(lib)
+        clock = dict(routed.inputs).get("clk")
+        if any(lit != clock for _, lit in routed.outputs[output_count:]):
+            return "UNKNOWN", "routed flip-flops do not all see the golden clock"
+        del routed.outputs[output_count:]
+        golden_state = {latch["name"]: latch["init"] for latch in golden.latches}
+        routed_state = {latch["name"]: latch["init"] for latch in routed.latches}
+        if golden_state != routed_state:
+            return abc_sequential_cec(golden, routed, timeout)
+        v = verify_aigs(golden, routed)
         return v.status, v.detail
     except Exception as exc:
         return "UNKNOWN", f"{type(exc).__name__}: {exc}"[:300]
+
+
+def abc_sequential_cec(golden, routed, timeout: float) -> tuple[str, str]:
+    for gold_ports, gate_ports in ((golden.inputs, routed.inputs), (golden.outputs, routed.outputs)):
+        if sorted(name for name, _ in gold_ports) != sorted(name for name, _ in gate_ports):
+            return "FAIL", "port mismatch"
+    abc = shutil.which("yosys-abc") or shutil.which("abc")
+    if not abc:
+        return "UNKNOWN", "ABC is required when register names differ"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        (work / "gold.blif").write_text(write_blif(golden))
+        (work / "gate.blif").write_text(write_blif(routed))
+        result = subprocess.run([abc, "-c", f"dsec -T {max(1, int(timeout))} gold.blif gate.blif"],
+                                cwd=work, capture_output=True, text=True, timeout=timeout + 5)
+    if result.returncode == 0 and re.search(r"^Networks are equivalent\.", result.stdout, re.M):
+        return "PASS", "ABC dsec unbounded proof from the modeled initial state"
+    if result.returncode == 0 and re.search(r"^Networks are NOT EQUIVALENT\b", result.stdout, re.M):
+        return "FAIL", "ABC dsec found a difference from the modeled initial state"
+    return "UNKNOWN", (result.stderr or result.stdout).strip()[-300:]
 
 
 def error_summary(stdout: str, stderr: str, limit: int = 1500) -> str:
@@ -159,7 +204,8 @@ def error_summary(stdout: str, stderr: str, limit: int = 1500) -> str:
 
 def run_librelane(run_dir: Path, pdk_root: str, timeout: float) -> dict:
     """Exit code and a NEW final/metrics.json decide the status; text on stderr alone never fails a run."""
-    cmd = [sys.executable, "-m", "librelane", "--docker-no-tty", "--dockerized",   # order matters to LibreLane
+    cmd = [sys.executable, "-m", "librelane", "--docker-no-tty", "--docker-mount", str(run_dir),
+           "--dockerized",   # container options must come before --dockerized
            "--pdk-root", str(Path(pdk_root).expanduser()),
            str(run_dir / "config.json")]
 
@@ -172,10 +218,21 @@ def run_librelane(run_dir: Path, pdk_root: str, timeout: float) -> dict:
     log.write_text(r.stdout + r.stderr)
     after = snapshot()
     fresh = sorted((p for p in after if after[p] != before.get(p)), key=after.get)
-    metrics = parse_metrics(json.loads(fresh[-1].read_text())) if fresh else {}
-    if r.returncode == 0 and fresh:
+    metrics = {}
+    if fresh:
+        final = fresh[-1].parent
+        metrics = parse_metrics(json.loads(fresh[-1].read_text()))
+        metrics["run_tag"] = final.parent.name
+        netlist = final / "nl" / f"{run_dir.parent.name}.nl.v"
+        if netlist.is_file():
+            metrics["netlist_sha256"] = hashlib.sha256(netlist.read_bytes()).hexdigest()
+    if r.returncode == 0 and fresh and complete_ppa(metrics):
         return {"status": "OK", **metrics}
-    reason = f"exit code {r.returncode}" + ("" if fresh else ", no new final/metrics.json")
+    reason = f"exit code {r.returncode}"
+    if not fresh:
+        reason += ", no new final/metrics.json"
+    elif not complete_ppa(metrics):
+        reason += ", missing or invalid PPA measurements"
     return {"status": "FLOW_ERROR" if fresh else "FAILED", **metrics,
             "error": f"{reason}\n{error_summary(r.stdout, r.stderr)}", "log": str(log)}
 
@@ -206,6 +263,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--designs", default="rl_tile,picorv32_alu")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--defer-cec", action="store_true", help="verify the routed rows with verify_post_route_cec.py")
     ap.add_argument("--episodes", type=int, default=6)
     ap.add_argument("--period", type=float, default=10.0)
     ap.add_argument("--pdk-root", default="~/.ciel")
@@ -237,8 +295,10 @@ def main(argv=None) -> int:
                     row.update(run_librelane(work / variant, a.pdk_root, a.timeout))
                 except subprocess.TimeoutExpired:
                     row.update(status="FAILED", error="timeout")
-                if row["status"] == "OK":
-                    row["post_route_cec"], row["cec_detail"] = post_route_cec(work / variant, info["top"], info["golden"])
+                if row["status"] == "OK" and not a.defer_cec:
+                    row["post_route_cec"], row["cec_detail"] = post_route_cec(
+                        work / variant, info["top"], info["golden"], run_tag=row["run_tag"],
+                        netlist_sha256=row.get("netlist_sha256"))
                     print(f"[CEC {row['post_route_cec']}] {design}/{variant}: {row['cec_detail']}")
             if row["status"] in ("FAILED", "FLOW_ERROR"):
                 print(f"[{row['status']}] {design}/{variant}: {row.get('error')}\nfull log: {row.get('log', '-')}",
@@ -249,7 +309,7 @@ def main(argv=None) -> int:
     out.write_text(json.dumps({"dry_run": a.dry_run, "clock_period_ns": a.period, "pdk": "sky130A",
                                "rows": rows}, indent=1) + "\n")
     out.with_suffix(".md").write_text(markdown(rows))
-    if not a.dry_run and out.resolve() == ROOT / "benchmarks" / "sky130_ppa_results.json":
+    if not a.dry_run and not a.defer_cec and out.resolve() == ROOT / "benchmarks" / "sky130_ppa_results.json":
         make_verified()
     return 0 if a.dry_run or all(r["status"] == "OK" for r in rows) else 1
 
