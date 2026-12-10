@@ -14,23 +14,26 @@ Negative slack or reported hold violations indicate unmet timing.
 
 ### Rows without verified PPA
 
-| design | variant | flow | post-route CEC |
-|---|---|---|---|
-| rl_tile | rl_optimized | FLOW_ERROR | PASS |
-| picorv32_alu | rl_optimized | FLOW_ERROR | PASS |
+| design | variant | flow | post-route CEC | OpenSTA recheck |
+|---|---|---|---|---|
+| rl_tile | rl_optimized | FLOW_ERROR | PASS | INTERRUPTED |
+| picorv32_alu | rl_optimized | FLOW_ERROR | PASS | MATCH |
 
-## 2. CEC PASS only (logic equivalence proven; physical metrics NOT verified)
+## 2. Flat logic equivalence
 
-Engine: the in-repo SAT checker (`verification/cec_checker.py`); no third-party proof is recorded here.
-AND-node counts are exact properties of the logic graphs, not silicon area.
+The in-repo SAT checker (`verification/cec_checker.py`) proved equivalence for each row below.
+The AND-node counts describe logic graph size.
 
 | design | suite | input ANDs | optimized ANDs | netlist vs input |
 |---|---|---|---|---|
-| adder | EPFL | 1020 | 892 | CEC PASS |
-| cavlc | EPFL | 693 | 652 | CEC PASS |
-| ctrl | EPFL | 174 | 97 | CEC PASS |
-| dec | EPFL | 304 | 304 | CEC PASS |
-| int2float | EPFL | 260 | 212 | CEC PASS |
+| adder | EPFL | 1020 | 1017 | CEC PASS |
+| bar | EPFL | 3336 | 3141 | CEC PASS |
+| cavlc | EPFL | 693 | 653 | CEC PASS |
+| ctrl | EPFL | 174 | 101 | CEC PASS |
+| dec | EPFL | 304 | 309 | CEC PASS |
+| i2c | EPFL | 1342 | 1146 | CEC PASS |
+| int2float | EPFL | 260 | 218 | CEC PASS |
+| multiplier | EPFL | 27062 | 25191 | CEC PASS |
 | priority | EPFL | 978 | 446 | CEC PASS |
 | router | EPFL | 257 | 190 | CEC PASS |
 | picorv32_alu | RISC-V | 2125 | 1832 | CEC PASS |

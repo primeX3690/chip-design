@@ -17,7 +17,17 @@
    "run_tag": "RUN_2026-12-09_03-19-01",
    "netlist_sha256": "04ae60172a86d5f9e52389c9373f17a33c43244deb2fdf243a4634299879230b",
    "setup_violations": 371,
-   "hold_violations": 0
+   "hold_violations": 0,
+   "sta_recheck": {
+    "status": "MATCH",
+    "run_tag": "STA_RECHECK_20261210T063949Z",
+    "metrics": {
+     "cell_area_um2": 70632.7,
+     "wns_ns": -4.350739447413119,
+     "tns_ns": -252.37986992404632,
+     "power_w": 0.08616477996110916
+    }
+   }
   },
   {
    "design": "rl_tile",
@@ -44,7 +54,11 @@
    "run_tag": "RUN_2026-12-09_03-48-37",
    "netlist_sha256": "79c1956b3bd493608a776ab791a47e0c2e94fd7e7bd25acf34b705bca68f11d5",
    "setup_violations": 627,
-   "hold_violations": 3
+   "hold_violations": 3,
+   "sta_recheck": {
+    "status": "INTERRUPTED",
+    "detail": "WSL I/O failure during the OpenSTA replay."
+   }
   },
   {
    "design": "picorv32_alu",
@@ -60,7 +74,17 @@
    "run_tag": "RUN_2026-12-09_04-27-47",
    "netlist_sha256": "e1e1519c7ebb51f6735acd4fffd91f439855a4043eda4c37a942811668b8ca7c",
    "setup_violations": 96,
-   "hold_violations": 0
+   "hold_violations": 0,
+   "sta_recheck": {
+    "status": "MATCH",
+    "run_tag": "STA_RECHECK_20261210T063949Z",
+    "metrics": {
+     "cell_area_um2": 11577.4,
+     "wns_ns": -1.7640369664309625,
+     "tns_ns": -30.288131970882404,
+     "power_w": 0.0008061385597102344
+    }
+   }
   },
   {
    "design": "picorv32_alu",
@@ -87,10 +111,25 @@
    "run_tag": "RUN_2026-12-09_04-33-17",
    "netlist_sha256": "7983d36c50e7756dffabc0f8aa50639f977635e02c7dfd85c4ee3b1015e2b072",
    "setup_violations": 123,
-   "hold_violations": 0
+   "hold_violations": 0,
+   "sta_recheck": {
+    "status": "MATCH",
+    "run_tag": "STA_RECHECK_20261210T063949Z",
+    "metrics": {
+     "cell_area_um2": 10059.6,
+     "wns_ns": -7.500878352970774,
+     "tns_ns": -117.04056011197265,
+     "power_w": 0.0006644350942224264
+    }
+   }
   }
  ],
  "measurement_date": "2026-12-09",
  "cec_rechecked_date": "2026-12-10",
- "source": "preserved routed LibreLane output"
+ "source": "preserved routed LibreLane output",
+ "sta_recheck": {
+  "date": "2026-12-10",
+  "librelane_version": "3.0.17",
+  "opensta_version": "2.7.0"
+ }
 }

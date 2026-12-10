@@ -33,12 +33,13 @@ def render(real: list, ppa: list) -> str:
         out += ["**None yet.** No run has passed both gates, so no area, timing or power figure is verified."]
     partial = [r for r in ppa if r not in signoff]
     if partial:
-        out += ["", "### Rows without verified PPA", "", "| design | variant | flow | post-route CEC |",
-                "|---|---|---|---|"]
-        out += [f"| {r['design']} | {r['variant']} | {r['status']} | {r.get('post_route_cec', '-')} |" for r in partial]
-    out += ["", "## 2. CEC PASS only (logic equivalence proven; physical metrics NOT verified)", "",
-            "Engine: the in-repo SAT checker (`verification/cec_checker.py`); no third-party proof is recorded here.",
-            "AND-node counts are exact properties of the logic graphs, not silicon area.", "",
+        out += ["", "### Rows without verified PPA", "", "| design | variant | flow | post-route CEC | OpenSTA recheck |",
+                "|---|---|---|---|---|"]
+        out += [f"| {r['design']} | {r['variant']} | {r['status']} | {r.get('post_route_cec', '-')} | "
+                f"{r.get('sta_recheck', {}).get('status', '-')} |" for r in partial]
+    out += ["", "## 2. Flat logic equivalence", "",
+            "The in-repo SAT checker (`verification/cec_checker.py`) proved equivalence for each row below.",
+            "The AND-node counts describe logic graph size.", "",
             "| design | suite | input ANDs | optimized ANDs | netlist vs input |", "|---|---|---|---|---|"]
     out += [f"| {r['name']} | {r['suite']} | {r['ands_input']} | {r['ands_optimized']} | CEC PASS |" for r in cec]
     out += ["", "See [the flat benchmark report](benchmarks/real_results.md) for coverage and failures.", "",
@@ -48,7 +49,8 @@ def render(real: list, ppa: list) -> str:
 
 def main() -> None:
     (ROOT / "VERIFIED_BENCHMARKS.md").write_text(render(load(ROOT / "benchmarks" / "real_results.json"),
-                                                        load(ROOT / "benchmarks" / "sky130_ppa_results.json")))
+                                                        load(ROOT / "benchmarks" / "sky130_ppa_results.json")),
+                                                  encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

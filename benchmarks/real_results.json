@@ -1,102 +1,148 @@
 {
  "library": "sky130_hd_usable.lib",
- "effort": 2,
  "rows": [
   {
    "name": "adder",
    "suite": "EPFL",
    "files": [
-    "adder.v"
+    "adder.blif"
    ],
-   "sha256": "f72c822735b73edd",
-   "frontend": "native",
+   "sha256": "3126ec3f60fa4a37",
+   "frontend": "blif",
    "baseline": {
-    "cells": 670,
-    "area_um2": 3862.45,
-    "min_period_ns": 37.767,
+    "cells": 754,
+    "area_um2": 3982.57,
+    "min_period_ns": 26.768,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "optimized": {
-    "cells": 510,
-    "area_um2": 3348.21,
-    "min_period_ns": 30.44,
+    "cells": 513,
+    "area_um2": 3369.48,
+    "min_period_ns": 36.691,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "ands_input": 1020,
-   "ands_optimized": 892,
+   "ands_optimized": 1017,
    "latches": 0,
-   "seconds": 2.806,
+   "seconds": 10.792,
    "status": "CEC_PASS",
-   "area_delta_pct": -13.31
+   "area_delta_pct": -15.39,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
+  },
+  {
+   "name": "arbiter",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "bar",
+   "suite": "EPFL",
+   "files": [
+    "bar.blif"
+   ],
+   "sha256": "cbda4fc7dffda03a",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 1315,
+    "area_um2": 8630.78,
+    "min_period_ns": 6.145,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 1214,
+    "area_um2": 8490.64,
+    "min_period_ns": 6.87,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 3336,
+   "ands_optimized": 3141,
+   "latches": 0,
+   "seconds": 10.86,
+   "status": "CEC_PASS",
+   "area_delta_pct": -1.62,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
   },
   {
    "name": "cavlc",
    "suite": "EPFL",
    "files": [
-    "cavlc.v"
+    "cavlc.blif"
    ],
-   "sha256": "c4296d85a3b7c9f1",
-   "frontend": "native",
+   "sha256": "4fa57f4dd3064e2e",
+   "frontend": "blif",
    "baseline": {
-    "cells": 371,
-    "area_um2": 1993.16,
-    "min_period_ns": 2.476,
+    "cells": 365,
+    "area_um2": 1984.4,
+    "min_period_ns": 2.289,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "optimized": {
-    "cells": 350,
-    "area_um2": 1858.03,
-    "min_period_ns": 1.865,
+    "cells": 344,
+    "area_um2": 1875.55,
+    "min_period_ns": 2.182,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "ands_input": 693,
-   "ands_optimized": 652,
+   "ands_optimized": 653,
    "latches": 0,
-   "seconds": 5.654,
+   "seconds": 19.012,
    "status": "CEC_PASS",
-   "area_delta_pct": -6.78
+   "area_delta_pct": -5.49,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
   },
   {
    "name": "ctrl",
    "suite": "EPFL",
    "files": [
-    "ctrl.v"
+    "ctrl.blif"
    ],
-   "sha256": "260bec9f6e3e9afa",
-   "frontend": "native",
+   "sha256": "659c64bb6f9d5643",
+   "frontend": "blif",
    "baseline": {
     "cells": 87,
     "area_um2": 449.18,
-    "min_period_ns": 1.133,
+    "min_period_ns": 0.907,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "optimized": {
-    "cells": 70,
-    "area_um2": 329.07,
-    "min_period_ns": 0.864,
+    "cells": 71,
+    "area_um2": 334.07,
+    "min_period_ns": 1.03,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "ands_input": 174,
-   "ands_optimized": 97,
+   "ands_optimized": 101,
    "latches": 0,
-   "seconds": 5.45,
+   "seconds": 22.426,
    "status": "CEC_PASS",
-   "area_delta_pct": -26.74
+   "area_delta_pct": -25.63,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
   },
   {
    "name": "dec",
    "suite": "EPFL",
    "files": [
-    "dec.v"
+    "dec.blif"
    ],
-   "sha256": "88dada3c1291b404",
-   "frontend": "native",
+   "sha256": "47cd7abc0e02c47e",
+   "frontend": "blif",
    "baseline": {
     "cells": 300,
     "area_um2": 1166.12,
@@ -107,45 +153,145 @@
    "optimized": {
     "cells": 300,
     "area_um2": 1166.12,
-    "min_period_ns": 1.119,
+    "min_period_ns": 1.191,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "ands_input": 304,
-   "ands_optimized": 304,
+   "ands_optimized": 309,
    "latches": 0,
-   "seconds": 4.973,
+   "seconds": 38.722,
    "status": "CEC_PASS",
-   "area_delta_pct": 0.0
+   "area_delta_pct": 0.0,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
+  },
+  {
+   "name": "div",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "hyp",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "i2c",
+   "suite": "EPFL",
+   "files": [
+    "i2c.blif"
+   ],
+   "sha256": "9a600ae50bbfd998",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 764,
+    "area_um2": 4036.37,
+    "min_period_ns": 1.796,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 725,
+    "area_um2": 3583.44,
+    "min_period_ns": 2.115,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 1342,
+   "ands_optimized": 1146,
+   "latches": 0,
+   "seconds": 72.379,
+   "status": "CEC_PASS",
+   "area_delta_pct": -11.22,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
   },
   {
    "name": "int2float",
    "suite": "EPFL",
    "files": [
-    "int2float.v"
+    "int2float.blif"
    ],
-   "sha256": "0e150d1dba8628b4",
-   "frontend": "native",
+   "sha256": "efcdc03a007ff142",
+   "frontend": "blif",
    "baseline": {
     "cells": 125,
     "area_um2": 701.92,
-    "min_period_ns": 1.91,
+    "min_period_ns": 1.721,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "optimized": {
-    "cells": 111,
-    "area_um2": 605.58,
-    "min_period_ns": 1.396,
+    "cells": 118,
+    "area_um2": 625.6,
+    "min_period_ns": 1.351,
     "cec": "PASS",
     "cec_detail": "native-sat-sweep"
    },
    "ands_input": 260,
-   "ands_optimized": 212,
+   "ands_optimized": 218,
    "latches": 0,
-   "seconds": 4.102,
+   "seconds": 16.702,
    "status": "CEC_PASS",
-   "area_delta_pct": -13.73
+   "area_delta_pct": -10.87,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
+  },
+  {
+   "name": "log2",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "max",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "mem_ctrl",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "multiplier",
+   "suite": "EPFL",
+   "files": [
+    "multiplier.blif"
+   ],
+   "sha256": "9f66477f16653748",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 13594,
+    "area_um2": 81272.95,
+    "min_period_ns": 33.914,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "optimized": {
+    "cells": 12638,
+    "area_um2": 79817.8,
+    "min_period_ns": 34.795,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep"
+   },
+   "ands_input": 27062,
+   "ands_optimized": 25191,
+   "latches": 0,
+   "seconds": 51.442,
+   "status": "CEC_PASS",
+   "area_delta_pct": -1.79,
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
   },
   {
    "name": "priority",
@@ -174,7 +320,9 @@
    "latches": 0,
    "seconds": 188.273,
    "status": "CEC_PASS",
-   "area_delta_pct": -52.86
+   "area_delta_pct": -52.86,
+   "measurement": "previous run",
+   "effort": 2
   },
   {
    "name": "router",
@@ -203,7 +351,72 @@
    "latches": 0,
    "seconds": 18.286,
    "status": "CEC_PASS",
-   "area_delta_pct": -33.19
+   "area_delta_pct": -33.19,
+   "measurement": "previous run",
+   "effort": 2
+  },
+  {
+   "name": "sin",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "sixteen",
+   "suite": "EPFL",
+   "files": [
+    "sixteen.blif"
+   ],
+   "sha256": "4e5ebca1c8c8ec46",
+   "status": "UNSUPPORTED",
+   "error": "MemoryError at the 1,850,000 KiB address-space limit.",
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
+  },
+  {
+   "name": "sqrt",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "square",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "twenty",
+   "suite": "EPFL",
+   "files": [
+    "twenty.blif"
+   ],
+   "sha256": "5d30296b2329fc5c",
+   "status": "UNSUPPORTED",
+   "error": "MemoryError at the 1,850,000 KiB address-space limit.",
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
+  },
+  {
+   "name": "twentythree",
+   "suite": "EPFL",
+   "files": [
+    "twentythree.blif"
+   ],
+   "sha256": "c83b913a0c016f8a",
+   "status": "UNSUPPORTED",
+   "error": "MemoryError at the 1,850,000 KiB address-space limit.",
+   "measurement": "2026-12-10",
+   "effort": 1,
+   "fast": true
+  },
+  {
+   "name": "voter",
+   "suite": "EPFL",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
   },
   {
    "name": "picorv32_alu",
@@ -232,7 +445,30 @@
    "latches": 0,
    "seconds": 7.105,
    "status": "CEC_PASS",
-   "area_delta_pct": -16.51
+   "area_delta_pct": -16.51,
+   "measurement": "previous run",
+   "effort": 2
+  },
+  {
+   "name": "picorv32",
+   "suite": "RISC-V",
+   "status": "INCOMPLETE",
+   "error": "No completed benchmark row before the WSL storage failure."
+  },
+  {
+   "name": "ibex",
+   "suite": "RISC-V",
+   "status": "UNSUPPORTED",
+   "error": "Full-top Yosys BLIF includes sequential .subckt cells. The state-boundary partition was prepared, and its optimization was interrupted."
   }
- ]
+ ],
+ "run_date": "2026-12-10",
+ "complete": false,
+ "fresh_effort": 1,
+ "fresh_fast": true,
+ "source_revisions": {
+  "benchmarks": "82d8cc6910419298e713a46644ed59fd3df53038",
+  "picorv32": "ef203c2b0a3fb793280f5114941416c425c5b461",
+  "ibex": "3be5223a8d2700b443bdbb37f9f7a11b4ec65646"
+ }
 }
