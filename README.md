@@ -3,7 +3,9 @@
 ## Results
 
 Only verified results are published: **[VERIFIED_BENCHMARKS.md](VERIFIED_BENCHMARKS.md)**.
-As of now there are CEC PASS logic results and **no OpenSTA-verified area, timing or power figure**.
+Sky130 OpenSTA measurements for the RL tile and PicoRV32 ALU baselines include standard-cell area,
+setup WNS, setup TNS and estimated power. Both routed baselines passed equivalence checking.
+The report records timing violations and the status of each optimized variant.
 Current state of every component: [benchmarks/STATUS.md](benchmarks/STATUS.md). Old and invalidated runs: [archive/](archive/README.md).
 
 ## Two kinds of measurement, never mixed

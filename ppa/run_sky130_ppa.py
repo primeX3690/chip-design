@@ -270,14 +270,20 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=float, default=14400)
     ap.add_argument("--work", default=str(ROOT / "build" / "sky130_ppa"))
     ap.add_argument("--out", default=str(ROOT / "benchmarks" / "sky130_ppa_results.json"))
+    ap.add_argument("--checkpoint", type=Path, help="save completed rows after each variant")
     a = ap.parse_args(argv)
+    if a.checkpoint and a.checkpoint.resolve() == Path(a.out).resolve():
+        ap.error("--checkpoint must differ from --out")
     missing = missing_tools()
     if missing and not a.dry_run:
         print("cannot run the flow, missing: " + ", ".join(missing) + " (use --dry-run to validate)", file=sys.stderr)
         return 2
     lib = load_liberty(str(LIB))
     hl = nh.HierLib(lib)
-    rows = []
+    data = {"dry_run": a.dry_run, "clock_period_ns": a.period, "pdk": "sky130A", "rows": []}
+    if a.checkpoint:
+        a.checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    rows = data["rows"]
     for design in a.designs.split(","):
         work = Path(a.work).resolve() / design
         info = prepare(design, hl, lib, work, a.episodes, a.period)
@@ -304,10 +310,13 @@ def main(argv=None) -> int:
                 print(f"[{row['status']}] {design}/{variant}: {row.get('error')}\nfull log: {row.get('log', '-')}",
                       file=sys.stderr)
             rows.append(row)
+            if a.checkpoint:
+                temporary = a.checkpoint.with_suffix(a.checkpoint.suffix + ".tmp")
+                temporary.write_text(json.dumps({**data, "complete": False}, indent=1) + "\n")
+                temporary.replace(a.checkpoint)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"dry_run": a.dry_run, "clock_period_ns": a.period, "pdk": "sky130A",
-                               "rows": rows}, indent=1) + "\n")
+    out.write_text(json.dumps({**data, "complete": True}, indent=1) + "\n")
     out.with_suffix(".md").write_text(markdown(rows))
     if not a.dry_run and not a.defer_cec and out.resolve() == ROOT / "benchmarks" / "sky130_ppa_results.json":
         make_verified()

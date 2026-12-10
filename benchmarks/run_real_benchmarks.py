@@ -63,7 +63,7 @@ def load_design(files, top: str, yosys_frontend: bool = False):
 
 
 def run_one(name: str, suite: str, files, top: str, lib, effort: int, out_dir: Path,
-            yosys_frontend: bool = False) -> dict:
+            yosys_frontend: bool = False, fast: bool = False) -> dict:
     row = {"name": name, "suite": suite, "files": [Path(f).name for f in files]}
     try:
         digest = hashlib.sha256()
@@ -75,7 +75,7 @@ def run_one(name: str, suite: str, files, top: str, lib, effort: int, out_dir: P
         aig, row["frontend"] = load_design(files, top, yosys_frontend)
         gold = aig.cleanup()
         base = techmap(gold, lib, "area", name)
-        res = run_flow(gold, lib, name=name, effort=effort)
+        res = run_flow(gold, lib, name=name, effort=effort, fast=fast)
         for tag, nl in (("baseline", base), ("optimized", res["netlist"])):
             v = verify_aigs(gold, nl.to_aig(lib))                      # independent end-to-end check of the final netlist
             sta = analyze(nl, lib, Constraints(period=10.0, clock_port=nl.clock))
@@ -121,7 +121,9 @@ def main(argv=None) -> int:
     ap.add_argument("--design", action="append", default=[], help="name=top:file1,file2 (RISC-V module or core)")
     ap.add_argument("--only", help="comma separated design names")
     ap.add_argument("--effort", type=int, default=2)
+    ap.add_argument("--fast", action="store_true", help="use the reduced mapping search with the same CEC checks")
     ap.add_argument("--out", default=str(ROOT / "benchmarks" / "real_results.json"))
+    ap.add_argument("--checkpoint", type=Path, help="save completed rows after each design")
     ap.add_argument("--netlists", default=str(ROOT / "build" / "real_netlists"))
     a = ap.parse_args(argv)
     lib = load_liberty(str(LIB))
@@ -141,19 +143,33 @@ def main(argv=None) -> int:
         top, files = rest.split(":", 1)
         jobs.append((name, "RISC-V", [Path(x) for x in files.split(",")], top))
     if a.only:
-        jobs = [j for j in jobs if j[0] in a.only.split(",")]
+        by_name = {job[0]: job for job in jobs}
+        selected = list(dict.fromkeys(a.only.split(",")))
+        missing = [name for name in selected if name not in by_name]
+        if missing:
+            ap.error("unknown designs: " + ", ".join(missing))
+        jobs = [by_name[name] for name in selected]
     if not jobs:
         print("no designs selected", file=sys.stderr)
         return 2
-    rows = []
+    if a.checkpoint and a.checkpoint.resolve() == Path(a.out).resolve():
+        ap.error("--checkpoint must differ from --out")
+    data = {"library": LIB.name, "effort": a.effort, "fast": a.fast, "rows": []}
+    if a.checkpoint:
+        a.checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    rows = data["rows"]
     for name, suite, files, top in jobs:
         if top is None:
             top = "blif" if Path(files[0]).suffix == ".blif" else top_of(Path(files[0]).read_text())
-        rows.append(run_one(name, suite, files, top, lib, a.effort, Path(a.netlists), a.yosys_frontend))
+        rows.append(run_one(name, suite, files, top, lib, a.effort, Path(a.netlists), a.yosys_frontend, a.fast))
+        if a.checkpoint:
+            temporary = a.checkpoint.with_suffix(a.checkpoint.suffix + ".tmp")
+            temporary.write_text(json.dumps({**data, "complete": False}, indent=1) + "\n")
+            temporary.replace(a.checkpoint)
         print(f"{name:16s} {rows[-1]['status']}  {rows[-1].get('area_delta_pct', '')} {rows[-1].get('error', '')}", flush=True)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"library": LIB.name, "effort": a.effort, "rows": rows}, indent=1) + "\n")
+    out.write_text(json.dumps({**data, "complete": True}, indent=1) + "\n")
     out.with_suffix(".md").write_text(markdown(rows))
     return 0 if all(r["status"] == "CEC_PASS" for r in rows) else 1
 

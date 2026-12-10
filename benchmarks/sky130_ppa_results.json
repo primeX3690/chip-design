@@ -12,8 +12,12 @@
    "worst_slack_ns": -4.350739447413119,
    "tns_ns": -252.37986992404632,
    "power_w": 0.08616477996110916,
-   "post_route_cec": "UNKNOWN",
-   "cec_detail": "CEC did not finish within 1200 s"
+   "post_route_cec": "PASS",
+   "cec_detail": "ABC dsec unbounded proof from the modeled initial state",
+   "run_tag": "RUN_2026-12-09_03-19-01",
+   "netlist_sha256": "04ae60172a86d5f9e52389c9373f17a33c43244deb2fdf243a4634299879230b",
+   "setup_violations": 371,
+   "hold_violations": 0
   },
   {
    "design": "rl_tile",
@@ -35,8 +39,12 @@
    },
    "rl_proxy_edap_improvement_pct": 14.39,
    "error": "exit code 2\n                    running the flow:\n                    One or more deferred errors were\n                    encountered:\n                    Hold violations found in the following\n                    corners:\n                    * max_ss_100C_1v60\n[04:27:25] ERROR    LibreLane will now quit.                     __main__.py:190",
-   "log": "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/sky130_ppa/rl_tile/rl_optimized/librelane.log",
-   "cec_detail": "latch-matched proof (assumes identical state encoding)"
+   "log": "build/sky130_ppa/rl_tile/rl_optimized/librelane.log",
+   "cec_detail": "latch-matched proof (assumes identical state encoding)",
+   "run_tag": "RUN_2026-12-09_03-48-37",
+   "netlist_sha256": "79c1956b3bd493608a776ab791a47e0c2e94fd7e7bd25acf34b705bca68f11d5",
+   "setup_violations": 627,
+   "hold_violations": 3
   },
   {
    "design": "picorv32_alu",
@@ -48,7 +56,11 @@
    "tns_ns": -30.288131970882404,
    "power_w": 0.0008061385597102344,
    "post_route_cec": "PASS",
-   "cec_detail": "native-sat-sweep"
+   "cec_detail": "native-sat-sweep",
+   "run_tag": "RUN_2026-12-09_04-27-47",
+   "netlist_sha256": "e1e1519c7ebb51f6735acd4fffd91f439855a4043eda4c37a942811668b8ca7c",
+   "setup_violations": 96,
+   "hold_violations": 0
   },
   {
    "design": "picorv32_alu",
@@ -70,8 +82,15 @@
    },
    "rl_proxy_edap_improvement_pct": 24.35,
    "error": "exit code 2\n                    running the flow:\n                    One or more deferred errors were\n                    encountered:\n                    Setup violations found in the following\n                    corners:\n                    * max_tt_025C_1v80\n                    * min_tt_025C_1v80\n                    * nom_tt_025C_1v80\n[04:43:57] ERROR    LibreLane will now quit.                     __main__.py:190",
-   "log": "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/sky130_ppa/picorv32_alu/rl_optimized/librelane.log",
-   "cec_detail": "native-sat-sweep"
+   "log": "build/sky130_ppa/picorv32_alu/rl_optimized/librelane.log",
+   "cec_detail": "native-sat-sweep",
+   "run_tag": "RUN_2026-12-09_04-33-17",
+   "netlist_sha256": "7983d36c50e7756dffabc0f8aa50639f977635e02c7dfd85c4ee3b1015e2b072",
+   "setup_violations": 123,
+   "hold_violations": 0
   }
- ]
+ ],
+ "measurement_date": "2026-12-09",
+ "cec_rechecked_date": "2026-12-10",
+ "source": "preserved routed LibreLane output"
 }

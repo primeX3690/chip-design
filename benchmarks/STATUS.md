@@ -2,9 +2,9 @@
 
 | item | state |
 |---|---|
-| Equivalence gate (`verification/cec_checker.py`) | native engine tested; Yosys and ABC engines written, run them where those tools are installed |
-| Flat benchmarks (bundled EPFL subset, PicoRV32 ALU) | run, CEC PASS (native) |
-| Full PicoRV32 core, Ibex, full EPFL suite | NOT run (sources not bundled; see `benchmarks/fetch_external.sh`) |
-| Sky130 place/route + OpenSTA (`ppa/`) | dry run only; NOT run |
-| FastAPI HTTP layer, Celery/Redis, Docker images, real multi-host | NOT run unless you ran them; local multi-process path tested |
+| Equivalence gate (`verification/cec_checker.py`) | Native, Yosys and ABC tests passed in Ubuntu/WSL. |
+| Flat benchmarks | Published CEC results and coverage are in [the flat benchmark report](real_results.md). |
+| Full PicoRV32, Ibex and EPFL sources | Fetched upstream. Ibex synthesis and the state-preserving partition were checked. See [external benchmark setup](EXTERNAL.md). |
+| Sky130 place/route and OpenSTA (`ppa/`) | Routed baseline measurements passed CEC. See [verified measurements](../VERIFIED_BENCHMARKS.md) and [per-variant flow status](sky130_ppa_results.md). |
+| FastAPI and Celery/Redis | HTTP and concurrent worker tests passed with a live Redis broker on one WSL host. |
 | 1B-node capacity run (`report.md`) | deduplicated synthetic design, in-kernel LEC only |

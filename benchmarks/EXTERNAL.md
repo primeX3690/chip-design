@@ -9,8 +9,11 @@ The default suite (`benchmarks/suite.json`) is small and partly synthetic. Inves
     bash benchmarks/prepare_ibex.sh benchmarks/external/ibex benchmarks/external/ibex-build
     python benchmarks/run_real_benchmarks.py --only ibex_comb --design ibex_comb=evohdl_comb:benchmarks/external/ibex-build/ibex_comb.blif
 
-The EPFL GitHub checkout provides 20 arithmetic and random/control circuits. The [official EPFL archive](https://zenodo.org/records/2572934)
-also contains the three MtM designs. Extract their BLIF files into one directory and pass it to `--epfl-dir`.
+The EPFL GitHub checkout provides 20 arithmetic and random/control circuits. Extract the three MtM BLIF files from the
+archive into one directory and pass it to `--epfl-dir`. [Official EPFL archive](https://zenodo.org/records/2572934)
+
+Use `--fast --effort 1` for a reduced mapping search with the same equivalence checks. Pass `--checkpoint FILE` to
+retain each completed row during a longer run.
 
 Ibex preparation requires Yosys with `read_slang`. It extracts the full default `ibex_top` combinational partition at
 the state boundaries and saves the sequential wrapper separately. The flat benchmark checks the partition's

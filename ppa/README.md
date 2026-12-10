@@ -14,5 +14,6 @@ The verifier binds CEC to the reported run tag and a SHA-256 digest of its route
 connectivity and uses ABC sequential equivalence from the modeled initial state when synthesis changes register matching.
 Pass the same `--work` directory to both commands if overriding it, and pass the runner's `--out` path as the verifier's
 `--results` path. The default verifier command also refreshes `VERIFIED_BENCHMARKS.md`.
+Use a persistent `--work` directory and `--checkpoint FILE` to retain completed rows across an interruption.
 
 Full RISC-V cores are handled by the flat benchmark entry point. The physical flow here covers the RL tile and PicoRV32 ALU.
