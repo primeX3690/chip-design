@@ -21,22 +21,32 @@ Negative slack or reported hold violations indicate unmet timing.
 
 ## 2. Flat logic equivalence
 
-The in-repo SAT checker (`verification/cec_checker.py`) proved equivalence for each row below.
-The AND-node counts describe logic graph size.
+Both mapped netlists passed equivalence against the input design for each row below.
+Area and minimum period are pre-layout estimates using the Sky130 liberty library.
 
-| design | suite | input ANDs | optimized ANDs | netlist vs input |
-|---|---|---|---|---|
-| adder | EPFL | 1020 | 1017 | CEC PASS |
-| bar | EPFL | 3336 | 3141 | CEC PASS |
-| cavlc | EPFL | 693 | 653 | CEC PASS |
-| ctrl | EPFL | 174 | 101 | CEC PASS |
-| dec | EPFL | 304 | 309 | CEC PASS |
-| i2c | EPFL | 1342 | 1146 | CEC PASS |
-| int2float | EPFL | 260 | 218 | CEC PASS |
-| multiplier | EPFL | 27062 | 25191 | CEC PASS |
-| priority | EPFL | 978 | 446 | CEC PASS |
-| router | EPFL | 257 | 190 | CEC PASS |
-| picorv32_alu | RISC-V | 2125 | 1832 | CEC PASS |
+| design | suite | input ANDs | optimized ANDs | area baseline → optimized (µm²) | minimum period baseline → optimized (ns) | search | CEC |
+|---|---|---:|---:|---|---|---|---|
+| adder | EPFL | 1020 | 1017 | 3982.57 → 3369.48 | 26.768 → 36.691 | flow | PASS (native SAT) |
+| arbiter | EPFL | 11839 | 11839 | 32319.75 → 32319.75 | 7.749 → 7.749 | rewrite + balance | PASS (ABC) |
+| bar | EPFL | 3336 | 3141 | 8630.78 → 8490.64 | 6.145 → 6.87 | flow | PASS (native SAT) |
+| cavlc | EPFL | 693 | 653 | 1984.4 → 1875.55 | 2.289 → 2.182 | flow | PASS (native SAT) |
+| ctrl | EPFL | 174 | 101 | 449.18 → 334.07 | 0.907 → 1.03 | flow | PASS (native SAT) |
+| dec | EPFL | 304 | 309 | 1166.12 → 1166.12 | 1.119 → 1.191 | flow | PASS (native SAT) |
+| div | EPFL | 57247 | 41562 | 196611.07 → 162729.82 | 621.407 → 568.559 | rewrite + balance | PASS (ABC) |
+| hyp | EPFL | 214335 | 213952 | 2114800.76 → 2111082.2 | 4882.198 → 4882.198 | rewrite + balance, AND/inverter cells | PASS (ABC) |
+| i2c | EPFL | 1342 | 1146 | 4036.37 → 3583.44 | 1.796 → 2.115 | flow | PASS (native SAT) |
+| int2float | EPFL | 260 | 218 | 701.92 → 625.6 | 1.721 → 1.351 | flow | PASS (native SAT) |
+| log2 | EPFL | 32060 | 29705 | 94713.34 → 94012.67 | 60.329 → 54.258 | rewrite + balance | PASS (ABC) |
+| max | EPFL | 2865 | 2862 | 8829.72 → 8827.22 | 55.313 → 50.071 | flow | PASS (native SAT) |
+| mem_ctrl | EPFL | 46836 | 46766 | 138330.17 → 138265.11 | 27.138 → 24.297 | rewrite + balance | PASS (ABC) |
+| multiplier | EPFL | 27062 | 25191 | 81272.95 → 79817.8 | 33.914 → 34.795 | flow | PASS (native SAT) |
+| priority | EPFL | 978 | 855 | 3286.9 → 2930.31 | 25.756 → 26.947 | rewrite + balance | PASS (ABC) |
+| router | EPFL | 257 | 178 | 877.09 → 528.01 | 5.377 → 2.639 | flow | PASS (native SAT) |
+| sin | EPFL | 5416 | 5192 | 17733.26 → 17375.41 | 26.738 → 25.489 | rewrite + balance | PASS (ABC) |
+| sqrt | EPFL | 24616 | 20033 | 78629.16 → 66606.38 | 831.278 → 605.337 | rewrite + balance | PASS (ABC) |
+| square | EPFL | 18484 | 17607 | 66184.73 → 65551.62 | 28.171 → 29.017 | rewrite + balance | PASS (ABC) |
+| voter | EPFL | 13758 | 11750 | 49839.05 → 42331.85 | 8.308 → 8.633 | rewrite + balance | PASS (ABC) |
+| picorv32_alu | RISC-V | 2125 | 1832 | 6660.14 → 5560.33 | 9.933 → 11.94 | flow | PASS (native SAT) |
 
 See [the flat benchmark report](benchmarks/real_results.md) for coverage and failures.
 

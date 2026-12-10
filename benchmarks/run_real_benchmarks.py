@@ -14,12 +14,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from time import perf_counter
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -27,10 +29,11 @@ sys.path.insert(0, str(ROOT))
 from evohdl.eda.elaborate import elaborate                       # noqa: E402
 from evohdl.eda.flow import run_flow                             # noqa: E402
 from evohdl.eda.liberty import load_liberty                      # noqa: E402
+from evohdl.eda.opt import balance, rewrite                      # noqa: E402
 from evohdl.eda.sta import Constraints, analyze                  # noqa: E402
-from evohdl.eda.techmap import techmap                           # noqa: E402
-from verification.blif import read_blif                          # noqa: E402
-from verification.cec_checker import verify_aigs                 # noqa: E402
+from evohdl.eda.techmap import TechMapper, techmap                # noqa: E402
+from verification.blif import read_blif, write_blif              # noqa: E402
+from verification.cec_checker import verify_aigs, verify_equivalence  # noqa: E402
 
 LIB = ROOT / "libs" / "sky130_hd_usable.lib"
 RISCV_DEFAULT = [("picorv32_alu", "picorv32_alu", [ROOT / "designs" / "seed" / "picorv32_alu.v"])]
@@ -62,8 +65,19 @@ def load_design(files, top: str, yosys_frontend: bool = False):
         return read_blif(out.read_text()), "yosys"
 
 
+def map_design(aig, lib, name: str, and_inverter_map: bool):
+    if not and_inverter_map:
+        return techmap(aig, lib, "area", name)
+    cells = {"sky130_fd_sc_hd__and2_1", "sky130_fd_sc_hd__inv_1"}
+    if not cells <= lib.cells.keys():
+        raise ValueError("AND/inverter mapping requires the Sky130 and2_1 and inv_1 cells")
+    limited = lib.without(lib.cells.keys() - cells)
+    return TechMapper(limited, objective="area", k=2, max_cuts=1, recovery_passes=0).map(aig, name)
+
+
 def run_one(name: str, suite: str, files, top: str, lib, effort: int, out_dir: Path,
-            yosys_frontend: bool = False, fast: bool = False) -> dict:
+            yosys_frontend: bool = False, fast: bool = False, rewrite_balance: bool = False,
+            cec_engine: str = "native", cec_timeout: float = 120.0, and_inverter_map: bool = False) -> dict:
     row = {"name": name, "suite": suite, "files": [Path(f).name for f in files]}
     try:
         digest = hashlib.sha256()
@@ -74,13 +88,27 @@ def run_one(name: str, suite: str, files, top: str, lib, effort: int, out_dir: P
         row["sha256"] = digest.hexdigest()[:16]
         aig, row["frontend"] = load_design(files, top, yosys_frontend)
         gold = aig.cleanup()
-        base = techmap(gold, lib, "area", name)
-        res = run_flow(gold, lib, name=name, effort=effort, fast=fast)
+        base = map_design(gold, lib, name, and_inverter_map)
+        if rewrite_balance:
+            start = perf_counter()
+            optimized = balance(rewrite(gold))
+            netlist = map_design(optimized, lib, name, and_inverter_map)
+            res = {"netlist": netlist, "ands_after": optimized.num_ands(),
+                   "seconds": round(perf_counter() - start, 3)}
+        else:
+            res = run_flow(gold, lib, name=name, effort=effort, fast=fast)
+        golden_blif = write_blif(gold) if cec_engine == "abc" else None
         for tag, nl in (("baseline", base), ("optimized", res["netlist"])):
-            v = verify_aigs(gold, nl.to_aig(lib))                      # independent end-to-end check of the final netlist
+            mapped = nl.to_aig(lib)
+            if golden_blif is None:
+                v = verify_aigs(gold, mapped)
+            else:
+                v = verify_equivalence(golden_blif, write_blif(mapped), "top", fmt="blif", engines=("abc",),
+                                       timeout=cec_timeout)
             sta = analyze(nl, lib, Constraints(period=10.0, clock_port=nl.clock))
             row[tag] = {"cells": len(nl.cells), "area_um2": round(nl.area(lib), 2),
-                        "min_period_ns": round(sta.min_period, 3), "cec": v.status, "cec_detail": v.detail}
+                        "min_period_ns": round(sta.min_period, 3), "cec": v.status, "cec_detail": v.detail,
+                        "cec_engine": v.engine}
         row.update(ands_input=gold.num_ands(), ands_optimized=res["ands_after"], latches=len(gold.latches),
                    seconds=res["seconds"])
         ok = row["baseline"]["cec"] == row["optimized"]["cec"] == "PASS"
@@ -122,10 +150,19 @@ def main(argv=None) -> int:
     ap.add_argument("--only", help="comma separated design names")
     ap.add_argument("--effort", type=int, default=2)
     ap.add_argument("--fast", action="store_true", help="use the reduced mapping search with the same CEC checks")
+    ap.add_argument("--rewrite-balance", action="store_true", help="rewrite and balance once before mapping")
+    ap.add_argument("--and-inverter-map", action="store_true", help="use only Sky130 AND and inverter cells for both mappings")
+    ap.add_argument("--cec-engine", choices=("native", "abc"), default="native",
+                    help="prove both mapped netlists with the selected equivalence checker")
+    ap.add_argument("--cec-timeout", type=float, default=120.0, help="wall time in seconds per ABC proof")
     ap.add_argument("--out", default=str(ROOT / "benchmarks" / "real_results.json"))
     ap.add_argument("--checkpoint", type=Path, help="save completed rows after each design")
     ap.add_argument("--netlists", default=str(ROOT / "build" / "real_netlists"))
     a = ap.parse_args(argv)
+    if a.and_inverter_map and not a.rewrite_balance:
+        ap.error("--and-inverter-map requires --rewrite-balance")
+    if not math.isfinite(a.cec_timeout) or a.cec_timeout <= 0:
+        ap.error("--cec-timeout must be positive and finite")
     lib = load_liberty(str(LIB))
     epfl_dirs = [d for d in (a.epfl_dir / "arithmetic", a.epfl_dir / "random_control") if d.is_dir()]
     epfl_files = {}
@@ -154,14 +191,20 @@ def main(argv=None) -> int:
         return 2
     if a.checkpoint and a.checkpoint.resolve() == Path(a.out).resolve():
         ap.error("--checkpoint must differ from --out")
-    data = {"library": LIB.name, "effort": a.effort, "fast": a.fast, "rows": []}
+    data = {"library": LIB.name, "effort": a.effort, "fast": a.fast,
+            "search": "rewrite-balance" if a.rewrite_balance else "flow", "cec_engine": a.cec_engine, "rows": []}
+    if a.and_inverter_map:
+        data["mapping"] = "and-inverter"
+    if a.cec_engine == "abc":
+        data["cec_timeout"] = a.cec_timeout
     if a.checkpoint:
         a.checkpoint.parent.mkdir(parents=True, exist_ok=True)
     rows = data["rows"]
     for name, suite, files, top in jobs:
         if top is None:
             top = "blif" if Path(files[0]).suffix == ".blif" else top_of(Path(files[0]).read_text())
-        rows.append(run_one(name, suite, files, top, lib, a.effort, Path(a.netlists), a.yosys_frontend, a.fast))
+        rows.append(run_one(name, suite, files, top, lib, a.effort, Path(a.netlists), a.yosys_frontend, a.fast,
+                            a.rewrite_balance, a.cec_engine, a.cec_timeout, a.and_inverter_map))
         if a.checkpoint:
             temporary = a.checkpoint.with_suffix(a.checkpoint.suffix + ".tmp")
             temporary.write_text(json.dumps({**data, "complete": False}, indent=1) + "\n")

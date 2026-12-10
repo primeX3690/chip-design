@@ -14,14 +14,16 @@
     "area_um2": 3982.57,
     "min_period_ns": 26.768,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 513,
     "area_um2": 3369.48,
     "min_period_ns": 36.691,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 1020,
    "ands_optimized": 1017,
@@ -31,13 +33,42 @@
    "area_delta_pct": -15.39,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "arbiter",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "arbiter.blif"
+   ],
+   "sha256": "bf808364cacf4ccf",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 6485,
+    "area_um2": 32319.75,
+    "min_period_ns": 7.749,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 6485,
+    "area_um2": 32319.75,
+    "min_period_ns": 7.749,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 11839,
+   "ands_optimized": 11839,
+   "latches": 0,
+   "seconds": 6.381,
+   "status": "CEC_PASS",
+   "area_delta_pct": 0.0,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "bar",
@@ -52,14 +83,16 @@
     "area_um2": 8630.78,
     "min_period_ns": 6.145,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 1214,
     "area_um2": 8490.64,
     "min_period_ns": 6.87,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 3336,
    "ands_optimized": 3141,
@@ -69,7 +102,8 @@
    "area_delta_pct": -1.62,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "cavlc",
@@ -84,14 +118,16 @@
     "area_um2": 1984.4,
     "min_period_ns": 2.289,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 344,
     "area_um2": 1875.55,
     "min_period_ns": 2.182,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 693,
    "ands_optimized": 653,
@@ -101,7 +137,8 @@
    "area_delta_pct": -5.49,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "ctrl",
@@ -116,14 +153,16 @@
     "area_um2": 449.18,
     "min_period_ns": 0.907,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 71,
     "area_um2": 334.07,
     "min_period_ns": 1.03,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 174,
    "ands_optimized": 101,
@@ -133,7 +172,8 @@
    "area_delta_pct": -25.63,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "dec",
@@ -148,14 +188,16 @@
     "area_um2": 1166.12,
     "min_period_ns": 1.119,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 300,
     "area_um2": 1166.12,
     "min_period_ns": 1.191,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 304,
    "ands_optimized": 309,
@@ -165,19 +207,77 @@
    "area_delta_pct": 0.0,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "div",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "div.blif"
+   ],
+   "sha256": "4c19702b927f23fd",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 44386,
+    "area_um2": 196611.07,
+    "min_period_ns": 621.407,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 32019,
+    "area_um2": 162729.82,
+    "min_period_ns": 568.559,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 57247,
+   "ands_optimized": 41562,
+   "latches": 0,
+   "seconds": 18.99,
+   "status": "CEC_PASS",
+   "area_delta_pct": -17.23,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "hyp",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "hyp.blif"
+   ],
+   "sha256": "23796b2510dcf020",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 420516,
+    "area_um2": 2114800.76,
+    "min_period_ns": 4882.198,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 419794,
+    "area_um2": 2111082.2,
+    "min_period_ns": 4882.198,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 214335,
+   "ands_optimized": 213952,
+   "latches": 0,
+   "seconds": 82.906,
+   "status": "CEC_PASS",
+   "area_delta_pct": -0.18,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 240.0,
+   "mapping": "and-inverter"
   },
   {
    "name": "i2c",
@@ -192,14 +292,16 @@
     "area_um2": 4036.37,
     "min_period_ns": 1.796,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 725,
     "area_um2": 3583.44,
     "min_period_ns": 2.115,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 1342,
    "ands_optimized": 1146,
@@ -209,7 +311,8 @@
    "area_delta_pct": -11.22,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "int2float",
@@ -224,14 +327,16 @@
     "area_um2": 701.92,
     "min_period_ns": 1.721,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 118,
     "area_um2": 625.6,
     "min_period_ns": 1.351,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 260,
    "ands_optimized": 218,
@@ -241,25 +346,111 @@
    "area_delta_pct": -10.87,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "log2",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "log2.blif"
+   ],
+   "sha256": "c0d052af4e95de4c",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 15150,
+    "area_um2": 94713.34,
+    "min_period_ns": 60.329,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 15306,
+    "area_um2": 94012.67,
+    "min_period_ns": 54.258,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 32060,
+   "ands_optimized": 29705,
+   "latches": 0,
+   "seconds": 11.879,
+   "status": "CEC_PASS",
+   "area_delta_pct": -0.74,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "max",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "max.blif"
+   ],
+   "sha256": "9b64a56c5cc23a71",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 1710,
+    "area_um2": 8829.72,
+    "min_period_ns": 55.313,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
+   },
+   "optimized": {
+    "cells": 1732,
+    "area_um2": 8827.22,
+    "min_period_ns": 50.071,
+    "cec": "PASS",
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
+   },
+   "ands_input": 2865,
+   "ands_optimized": 2862,
+   "latches": 0,
+   "seconds": 17.282,
+   "status": "CEC_PASS",
+   "area_delta_pct": -0.03,
+   "measurement": "2026-12-10",
+   "search": "flow",
+   "effort": 1,
+   "fast": true
   },
   {
    "name": "mem_ctrl",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "mem_ctrl.blif"
+   ],
+   "sha256": "ff6958b708e6a36e",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 26790,
+    "area_um2": 138330.17,
+    "min_period_ns": 27.138,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 26849,
+    "area_um2": 138265.11,
+    "min_period_ns": 24.297,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 46836,
+   "ands_optimized": 46766,
+   "latches": 0,
+   "seconds": 16.687,
+   "status": "CEC_PASS",
+   "area_delta_pct": -0.05,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "multiplier",
@@ -274,14 +465,16 @@
     "area_um2": 81272.95,
     "min_period_ns": 33.914,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
     "cells": 12638,
     "area_um2": 79817.8,
     "min_period_ns": 34.795,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 27062,
    "ands_optimized": 25191,
@@ -291,75 +484,111 @@
    "area_delta_pct": -1.79,
    "measurement": "2026-12-10",
    "effort": 1,
-   "fast": true
+   "fast": true,
+   "search": "flow"
   },
   {
    "name": "priority",
    "suite": "EPFL",
    "files": [
-    "priority.v"
+    "priority.blif"
    ],
-   "sha256": "2b29f270d3f6db4c",
-   "frontend": "native",
+   "sha256": "23a1d6777c9c6d08",
+   "frontend": "blif",
    "baseline": {
-    "cells": 678,
-    "area_um2": 3261.88,
-    "min_period_ns": 24.72,
+    "cells": 672,
+    "area_um2": 3286.9,
+    "min_period_ns": 25.756,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "cec",
+    "cec_engine": "abc"
    },
    "optimized": {
-    "cells": 299,
-    "area_um2": 1537.72,
-    "min_period_ns": 5.921,
+    "cells": 612,
+    "area_um2": 2930.31,
+    "min_period_ns": 26.947,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "cec",
+    "cec_engine": "abc"
    },
    "ands_input": 978,
-   "ands_optimized": 446,
+   "ands_optimized": 855,
    "latches": 0,
-   "seconds": 188.273,
+   "seconds": 0.351,
    "status": "CEC_PASS",
-   "area_delta_pct": -52.86,
-   "measurement": "previous run",
-   "effort": 2
+   "area_delta_pct": -10.85,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "router",
    "suite": "EPFL",
    "files": [
-    "router.v"
+    "router.blif"
    ],
-   "sha256": "a1f59949ea3077a2",
-   "frontend": "native",
+   "sha256": "eabb05688bbb01fc",
+   "frontend": "blif",
    "baseline": {
-    "cells": 168,
-    "area_um2": 897.11,
-    "min_period_ns": 5.287,
+    "cells": 165,
+    "area_um2": 877.09,
+    "min_period_ns": 5.377,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "optimized": {
-    "cells": 112,
-    "area_um2": 599.32,
-    "min_period_ns": 2.919,
+    "cells": 95,
+    "area_um2": 528.01,
+    "min_period_ns": 2.639,
     "cec": "PASS",
-    "cec_detail": "native-sat-sweep"
+    "cec_detail": "native-sat-sweep",
+    "cec_engine": "native"
    },
    "ands_input": 257,
-   "ands_optimized": 190,
+   "ands_optimized": 178,
    "latches": 0,
-   "seconds": 18.286,
+   "seconds": 46.505,
    "status": "CEC_PASS",
-   "area_delta_pct": -33.19,
-   "measurement": "previous run",
-   "effort": 2
+   "area_delta_pct": -39.8,
+   "measurement": "2026-12-10",
+   "search": "flow",
+   "effort": 1,
+   "fast": true
   },
   {
    "name": "sin",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "sin.blif"
+   ],
+   "sha256": "872bf88733e99ca7",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 3255,
+    "area_um2": 17733.26,
+    "min_period_ns": 26.738,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 3157,
+    "area_um2": 17375.41,
+    "min_period_ns": 25.489,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 5416,
+   "ands_optimized": 5192,
+   "latches": 0,
+   "seconds": 2.37,
+   "status": "CEC_PASS",
+   "area_delta_pct": -2.02,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "sixteen",
@@ -377,14 +606,70 @@
   {
    "name": "sqrt",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "sqrt.blif"
+   ],
+   "sha256": "7c5a28925fb2a6b3",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 13743,
+    "area_um2": 78629.16,
+    "min_period_ns": 831.278,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 11159,
+    "area_um2": 66606.38,
+    "min_period_ns": 605.337,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 24616,
+   "ands_optimized": 20033,
+   "latches": 0,
+   "seconds": 10.951,
+   "status": "CEC_PASS",
+   "area_delta_pct": -15.29,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "square",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "square.blif"
+   ],
+   "sha256": "a5ffcd4b148c6908",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 12113,
+    "area_um2": 66184.73,
+    "min_period_ns": 28.171,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 12195,
+    "area_um2": 65551.62,
+    "min_period_ns": 29.017,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 18484,
+   "ands_optimized": 17607,
+   "latches": 0,
+   "seconds": 5.458,
+   "status": "CEC_PASS",
+   "area_delta_pct": -0.96,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "twenty",
@@ -415,8 +700,36 @@
   {
    "name": "voter",
    "suite": "EPFL",
-   "status": "INCOMPLETE",
-   "error": "No completed benchmark row before the WSL storage failure."
+   "files": [
+    "voter.blif"
+   ],
+   "sha256": "542214e933efbcd5",
+   "frontend": "blif",
+   "baseline": {
+    "cells": 7801,
+    "area_um2": 49839.05,
+    "min_period_ns": 8.308,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "optimized": {
+    "cells": 7606,
+    "area_um2": 42331.85,
+    "min_period_ns": 8.633,
+    "cec": "PASS",
+    "cec_detail": "cec",
+    "cec_engine": "abc"
+   },
+   "ands_input": 13758,
+   "ands_optimized": 11750,
+   "latches": 0,
+   "seconds": 4.315,
+   "status": "CEC_PASS",
+   "area_delta_pct": -15.06,
+   "measurement": "2026-12-10",
+   "search": "rewrite-balance",
+   "cec_timeout": 420.0
   },
   {
    "name": "picorv32_alu",
@@ -470,5 +783,6 @@
   "benchmarks": "82d8cc6910419298e713a46644ed59fd3df53038",
   "picorv32": "ef203c2b0a3fb793280f5114941416c425c5b461",
   "ibex": "3be5223a8d2700b443bdbb37f9f7a11b4ec65646"
- }
+ },
+ "regular_epfl_complete": true
 }

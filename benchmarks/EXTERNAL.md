@@ -14,6 +14,10 @@ archive into one directory and pass it to `--epfl-dir`. [Official EPFL archive](
 
 Use `--fast --effort 1` for a reduced mapping search with the same equivalence checks. Pass `--checkpoint FILE` to
 retain each completed row during a longer run.
+Use `--rewrite-balance --cec-engine abc --cec-timeout 420` to run one rewrite and balance pass, map the result and
+allow up to 420 seconds for each ABC equivalence proof.
+Adding `--and-inverter-map` limits both mappings to Sky130 AND and inverter cells with two-input cuts. The `hyp` row
+uses this configuration.
 
 Ibex preparation requires Yosys with `read_slang`. It extracts the full default `ibex_top` combinational partition at
 the state boundaries and saves the sequential wrapper separately. The flat benchmark checks the partition's

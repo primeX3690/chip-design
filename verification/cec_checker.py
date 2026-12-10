@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -111,7 +112,7 @@ def _abc(gold: str, cand: str, top: str, fmt: str, timeout: float, binary: str) 
         d = Path(td)
         (d / "a.blif").write_text(gold if fmt == "blif" else write_blif(a, top))
         (d / "b.blif").write_text(cand if fmt == "blif" else write_blif(b, top))
-        r = _run([binary, "-c", f"cec {d / 'a.blif'} {d / 'b.blif'}"], timeout)
+        r = _run([binary, "-c", f"cec -T {math.ceil(timeout)} {d / 'a.blif'} {d / 'b.blif'}"], timeout)
     if "Networks are NOT EQUIVALENT" in r.stdout:
         return Verdict(FAIL, "abc", r.stdout[-400:])
     if "Networks are equivalent" in r.stdout:

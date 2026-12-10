@@ -38,10 +38,20 @@ def render(real: list, ppa: list) -> str:
         out += [f"| {r['design']} | {r['variant']} | {r['status']} | {r.get('post_route_cec', '-')} | "
                 f"{r.get('sta_recheck', {}).get('status', '-')} |" for r in partial]
     out += ["", "## 2. Flat logic equivalence", "",
-            "The in-repo SAT checker (`verification/cec_checker.py`) proved equivalence for each row below.",
-            "The AND-node counts describe logic graph size.", "",
-            "| design | suite | input ANDs | optimized ANDs | netlist vs input |", "|---|---|---|---|---|"]
-    out += [f"| {r['name']} | {r['suite']} | {r['ands_input']} | {r['ands_optimized']} | CEC PASS |" for r in cec]
+            "Both mapped netlists passed equivalence against the input design for each row below.",
+            "Area and minimum period are pre-layout estimates using the Sky130 liberty library.", "",
+            "| design | suite | input ANDs | optimized ANDs | area baseline → optimized (µm²) | "
+            "minimum period baseline → optimized (ns) | search | CEC |",
+            "|---|---|---:|---:|---|---|---|---|"]
+    for row in cec:
+        baseline, optimized = row["baseline"], row["optimized"]
+        search = "rewrite + balance" if row.get("search") == "rewrite-balance" else "flow"
+        if row.get("mapping") == "and-inverter":
+            search += ", AND/inverter cells"
+        engine = "ABC" if optimized.get("cec_engine") == "abc" else "native SAT"
+        out.append(f"| {row['name']} | {row['suite']} | {row['ands_input']} | {row['ands_optimized']} | "
+                   f"{baseline['area_um2']} → {optimized['area_um2']} | "
+                   f"{baseline['min_period_ns']} → {optimized['min_period_ns']} | {search} | PASS ({engine}) |")
     out += ["", "See [the flat benchmark report](benchmarks/real_results.md) for coverage and failures.", "",
             "See [the Sky130 pipeline](ppa/README.md) for the place-and-route and parallel CEC commands."]
     return "\n".join(out) + "\n"
