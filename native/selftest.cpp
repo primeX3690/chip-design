@@ -70,6 +70,11 @@ static void test_memory(int N) {
     double bpn = g.bytes_per_node();
     std::printf("memory: %d nodes -> %.2f bytes/node (f0+f1 8.00, strash table %.2f)  [limit 16.00]\n", g.size(), bpn, (g.tab.capacity() * 4.0) / g.size());
     CHECK(bpn <= 16.0, "bytes per node %.2f exceeds 16", bpn);
+    int last = g.size() - 1;
+    g.release_strash();
+    CHECK(g.mem_bytes() == (size_t)g.size() * 8, "frozen graph uses exactly two fanins per node");
+    CHECK(g.AND(g.f0[last], g.f1[last]) == last * 2 && g.size() == last + 1,
+          "rebuilding the strash index preserves literal identity");
 }
 
 

@@ -28,7 +28,7 @@ enum : uint8_t { K_C = 0, K_I = 1, K_L = 2, K_A = 3 };
 struct Aig {
     std::vector<int32_t> f0{0}, f1{0};
     std::vector<int32_t> tab;                 // strash slots: node id or -1
-    uint32_t tcount = 0;                      // AND nodes currently in the table
+    uint32_t tcount = 0;                      // AND count, retained when the hash index is released
     int ni = 0, nl = 0;
     std::vector<int32_t> latch_init;          // per latch
     std::vector<int32_t> outs;                // output literals
@@ -47,14 +47,19 @@ struct Aig {
     inline uint32_t slot_of(uint32_t h) const { return (uint32_t)(((uint64_t)h * (uint64_t)tab.size()) >> 32); }
     inline uint32_t next_slot(uint32_t s) const { return s + 1 == (uint32_t)tab.size() ? 0 : s + 1; }
     void reserve(size_t n) { f0.reserve(n); f1.reserve(n); }
+    size_t node_bytes() const { return (f0.capacity() + f1.capacity()) * sizeof(int32_t); }
     // bytes really held by this graph's node storage + strash table (capacity based, honest)
-    size_t mem_bytes() const { return (f0.capacity() + f1.capacity() + tab.capacity()) * 4; }
+    size_t mem_bytes() const { return node_bytes() + tab.capacity() * sizeof(int32_t); }
     double bytes_per_node() const { return size() ? (double)mem_bytes() / size() : 0.0; }
-    // release slack: exact-size node vectors and a strash table at ~70% load (never smaller than the 80% growth bound allows)
+    // Release slack in the node vectors and, when present, shrink the strash table to ~70% load.
     void compact() {
         f0.shrink_to_fit(); f1.shrink_to_fit();
         size_t want = std::max<size_t>(1021, (size_t)tcount * 10 / 7 + 1);
         if (want < tab.size()) { rehash(want); tab.shrink_to_fit(); }
+    }
+    void release_strash() { std::vector<int32_t>().swap(tab); }
+    void ensure_strash() {
+        if (tab.empty()) rehash(std::max<size_t>(1021, (size_t)tcount * 10 / 7 + 1));
     }
 
     int new_input() { f0.push_back(0); f1.push_back(0); ni++; return ((int)f0.size() - 1) << 1; }
@@ -94,6 +99,7 @@ struct Aig {
                 }
             }
         }
+        ensure_strash();
         uint32_t s = slot_of(hsh(a, b));
         for (int v = tab[s]; v >= 0; v = tab[s]) {
             if (f0[v] == a && f1[v] == b) return v * 2;
@@ -130,6 +136,7 @@ struct Aig {
     }
     int checkpoint() const { return size(); }
     void rollback(int mark) {
+        if (mark < size()) ensure_strash();
         for (int v = size() - 1; v >= mark; v--) {
             if (f0[v] != 0) { table_remove(v); tcount--; }
             else if (f1[v] == 0) ni--; else { nl--; latch_init.pop_back(); nexts.pop_back(); }

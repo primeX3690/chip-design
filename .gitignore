@@ -11,13 +11,16 @@ obj_dir*/
 benchmarks/baseline_result*.json
 benchmarks/baseline_result*.md
 benchmarks/external/
-benchmarks/reports/
+benchmarks/reports/*
+!benchmarks/reports/industry_ppa_comparison.csv
+!benchmarks/reports/INDUSTRY_PPA_REPORT.md
 
 # C++ kernel build output (rebuilt by native/build.sh or automatically on first use)
 native/*.so
 logs/
 build/real_netlists/
 build/sky130_ppa/
+build/industry_ppa/
 benchmarks/scale_10m_results.json
 
 # PDK and place-and-route output (large, regenerated)

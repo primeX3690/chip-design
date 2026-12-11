@@ -1,0 +1,56 @@
+{
+  "design": "v15_irregular_100000000",
+  "requested_ands": 100000000,
+  "and_nodes": 102075980,
+  "checks": {
+    "gates": true,
+    "master_rss": true,
+    "worker_rss": true,
+    "l2_cells": true,
+    "lec": true,
+    "unique_tiles": true
+  },
+  "tiles": 1419,
+  "unique_tiles": 1419,
+  "regions": 45,
+  "unique_regions": 45,
+  "master_peak_rss_mb": 111.265625,
+  "worker_peak_rss_mb": {
+    "w0": 233.62109375,
+    "w2": 234.21484375,
+    "w1": 234.0859375,
+    "w3": 233.78515625
+  },
+  "seconds": 4869.887181997299,
+  "l1_cells": 1425696,
+  "l1_reduction_pct": 98.61671936802459,
+  "l2_cells": 45262,
+  "l2_reduction_pct": 96.82526990326127,
+  "lec": {
+    "leaf": {
+      "status": "EQUIVALENT",
+      "certificates": 1419
+    },
+    "local": {
+      "status": "EQUIVALENT",
+      "macro_types": 1419,
+      "region_types": 45,
+      "region_pairs": 184512
+    },
+    "inter_region": {
+      "status": "EQUIVALENT",
+      "pairs": 5824
+    }
+  },
+  "lec_status": "EQUIVALENT",
+  "catalog_bytes": 2200768,
+  "global_wns_ns": -1.816443,
+  "dirty_macro_tiles": 848,
+  "dirty_macro_cells": 74314,
+  "tile_seconds": 4823.387388467789,
+  "finish_seconds": 45.7432644367218,
+  "profile": "fast",
+  "global_size": true,
+  "local_workers": 4,
+  "ilm_only": true
+}

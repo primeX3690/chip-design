@@ -49,14 +49,26 @@ struct Ser {
     uint8_t* p = nullptr; size_t n = 0;
     template <class T> void pod(const T& v) { raw(&v, sizeof(T)); }
     template <class T> void vec(const std::vector<T>& v) { uint64_t c = v.size(); pod(c); raw(v.data(), c * sizeof(T)); }
-    void raw(const void* d, size_t len) { if (p && len) std::memcpy(p + n, d, len); n += (len + 7) & ~(size_t)7; }
+    void raw(const void* d, size_t len) {
+        size_t aligned = (len + 7) & ~(size_t)7;
+        if (p && len) {
+            std::memcpy(p + n, d, len);
+            if (aligned != len) std::memset(p + n + len, 0, aligned - len);
+        }
+        n += aligned;
+    }
 };
 struct Des {
     const uint8_t* p; size_t n = 0, cap; bool ok = true;
     Des(const uint8_t* q, size_t c) : p(q), cap(c) {}
     template <class T> void pod(T& v) { raw(&v, sizeof(T)); }
-    template <class T> void vec(std::vector<T>& v) { uint64_t c = 0; pod(c); if (!ok || c * sizeof(T) > cap) { ok = false; return; } v.resize(c); raw(v.data(), c * sizeof(T)); }
-    void raw(void* d, size_t len) { if (n + len > cap) { ok = false; return; } if (len) std::memcpy(d, p + n, len); n += (len + 7) & ~(size_t)7; }
+    template <class T> void vec(std::vector<T>& v) { uint64_t c = 0; pod(c); if (!ok || c > (cap - n) / sizeof(T)) { ok = false; return; } v.resize(c); raw(v.data(), c * sizeof(T)); }
+    void raw(void* d, size_t len) {
+        size_t pad = (8 - len % 8) % 8;
+        if (!ok || len > cap - n || pad > cap - n - len) { ok = false; return; }
+        if (len) std::memcpy(d, p + n, len);
+        n += len + pad;
+    }
 };
 void ser_tnl(Ser& s, const TNl& N);
 void des_tnl(Des& d, TNl& N);
@@ -66,7 +78,7 @@ size_t shell_bytes(const IlmShell& S);
 
 // full-tile STA (run + backward already executed on `type`) -> shell
 void extract_ilm(const TLib& L, const TNl& N, const std::vector<int>& type, const Sta& S, const std::vector<float>& alpha, double k_dyn, double leak_scale,
-                 IlmShell& out);
+                 IlmShell& out, int boundary_inputs = -1, int boundary_outputs = -1);
 // power of the shell's own nets (pseudo-input nets excluded) + lump = power of the full tile
 PowerRep shell_power(const TLib& L, const IlmShell& S, double k_dyn, double leak_scale);
 
@@ -77,6 +89,7 @@ struct TopDesign {
     std::vector<uint32_t> inst_off;                   // per instance: offset into pnets; layout [in nets..., out nets...]
     std::vector<int32_t> pnets;
     std::vector<int32_t> pi_nets; std::vector<double> pi_arr;
+    std::vector<double> pi_slew;
     std::vector<int32_t> po_nets; std::vector<double> po_out_delay, po_load;
     std::unordered_map<uint64_t, std::pair<int, int>> ports;     // module id -> (n_in, n_out), filled by the caller
 };
@@ -89,7 +102,7 @@ struct GlobalResult {
     long boundary_cells = 0;                           // sum over instances of shell cells (what the global STA actually walked)
     size_t table_bytes = 0;
 };
-struct GlobalCfg { double period = 10, unc = 0, in_slew = 0.05, wire_cap = 0.0015; int size_iters = 12; bool do_size = true; double w_power = 0, k_dyn = 0, leak_scale = 1e-3; size_t cache_bytes = (size_t)96 << 20; double lr_W = 100, lr_eta = 6; };
+struct GlobalCfg { double period = 10, unc = 0, in_slew = 0.05, wire_cap = 0.0015; int size_iters = 12; bool do_size = true, greedy_polish = true; double w_power = 0, k_dyn = 0, leak_scale = 1e-3; size_t cache_bytes = (size_t)96 << 20; double lr_W = 100, lr_eta = 6; };
 bool global_sta(const TLib& L, TileStore& store, const TopDesign& T, const GlobalCfg& cfg, GlobalResult& R, std::string* err);
 
 }  // namespace evo

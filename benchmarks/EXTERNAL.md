@@ -1,5 +1,64 @@
 # Adding real benchmark suites
 
+## Industry PPA runner
+
+`run_industry_ppa.py` discovers EPFL arithmetic and random/control Verilog or BLIF,
+ISCAS-89 Verilog, BENCH, or BLIF, full PicoRV32, SERV, and Ibex, and OpenCores UART
+and SPI blocks. `--bench-dir` points to the root containing the checkouts.
+Use `--fetch` to load public sources and the OpenROAD Flow Scripts Liberty and
+LEF assets into the local input directories.
+
+    python benchmarks/run_industry_ppa.py --fetch --bench-dir benchmarks/external --pdk-dir pdk --out-dir build/industry_ppa/reports
+    python benchmarks/run_industry_ppa.py --only adder ctrl s27 s298 uart spi serv picorv32 ibex --timeout 1200 --openroad-image ghcr.io/librelane/librelane:3.0.17 --out-dir build/industry_ppa/reports
+
+Use an ORFS checkout, an ORFS platform directory, or a directory containing
+`sky130hd` and `asap7` for `--pdk-dir`. SKY130 HD uses TT 25 °C at 1.80 V.
+ASAP7 uses the RVT TT NLDM files and 1x LEFs. The runner materializes the
+Liberty and LEF files in the run directory, merges compatible Liberty groups
+for ABC when a corner is split across files, and measures cell area from LEF
+dimensions. The bundled SKY130 Liberty also supports a mapping and formal-only run.
+[SKY130 HD platform](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/flow/platforms/sky130hd/config.mk) ·
+[ASAP7 platform](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/flow/platforms/asap7/config.mk)
+
+Ibex source elaboration uses Yosys `read_slang`. Use `--slang-plugin slang` if the
+plugin needs to be loaded explicitly, or put an elaborated `ibex_top.v` under
+`ibex-build/` in the benchmark directory. When using the checkout, the runner
+stages the unused `unused_scramble_inputs` lint sink as a net assignment for
+Slang, following `prepare_ibex.sh`. The runner can also take a
+`--manifest` with source paths relative to the manifest directory. For example,
+`{"designs":[{"name":"my_uart","suite":"riscv","top":"uart_top","files":["uart_top.v","uart_regs.v"],"includes":["rtl"],"clocks":["wb_clk_i"]}]}`.
+Clock names can be specified for generated-clock designs and other cases where
+the flop clock pin is not wired directly to a top-level port. The default
+timing setup uses one common period and ideal clocks.
+
+Yosys normalizes the RTL and maps the flops and supported transparent latches
+identically for both arms.
+It chooses zero for explicit undefined bits in the shared reference. The
+cut-point proof checks the synthesized reference against the emitted gate-level
+Verilog with matching state cells. ABC is the primary proof engine, with EvoHDL's
+SAT-equivalence engine as a fallback. Explicit power-up register values require
+a physical initialization model. At default effort, EvoHDL balances and maps
+large cut partitions in one pass. Timing and power use OpenROAD before
+placement with estimated activity. Each comparison records mapping wall time
+and sampled peak RSS. The Markdown uses decimal MB and the CSV includes both
+MB and MiB. The runner writes the CSV and Markdown under `benchmarks/reports/`
+by default. Use `--out-dir` to keep a local run alongside the published reports.
+Tool logs, HDL, proof records, input hashes, and the command line go under
+`build/industry_ppa/`.
+
+Yosys supplies the shared frontend. If it is missing, each selected comparison
+is skipped. If only ABC is missing, EvoHDL still maps and proves its netlist and
+the selected ABC rows are skipped. These skips allow an offline run to exit
+successfully when the available stages pass.
+
+Benchmark sources follow their upstream licenses. [EPFL](https://github.com/lsils/benchmarks) ·
+[ISCAS-89 Verilog mirror](https://github.com/zeroasiccorp/logikbench/tree/main/logikbench/benchmarks/iscas89) ·
+[PicoRV32](https://github.com/YosysHQ/picorv32) · [SERV](https://github.com/olofk/serv) ·
+[Ibex](https://github.com/lowRISC/ibex) · [UART16550](https://github.com/freecores/uart16550) ·
+[Tiny SPI](https://github.com/freecores/tiny_spi)
+
+## Flat benchmark runner
+
 The default suite (`benchmarks/suite.json`) is small and partly synthetic. Investors/customers expect public designs.
 `bash benchmarks/fetch_external.sh` fetches the public EPFL, PicoRV32 and Ibex sources into the ignored
 `benchmarks/external/` directory and records their revisions in `SOURCES.txt`.

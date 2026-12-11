@@ -7,6 +7,12 @@
 
 namespace evo {
 
+inline void digest_certificate(Certificate& c) {
+    Sha256 d; d.update(&c, offsetof(Certificate, digest));
+    d.update(&c.verdict, offsetof(Certificate, seconds) - offsetof(Certificate, verdict));
+    d.final(c.digest);
+}
+
 inline void hash_aig(const Aig& g, uint8_t out[32]) {
     Sha256 s; s.put(g.ni); s.put(g.nl); int n = g.size(); s.put(n);
     s.update(g.f0.data(), g.f0.size() * 4); s.update(g.f1.data(), g.f1.size() * 4);
@@ -53,10 +59,10 @@ inline Certificate prove_tile(const TLib& L, const uint64_t* cell_tt, const Aig&
     }
     c.verdict = verdict; c.sat_checks = st[0]; c.sat_calls = st[1]; c.conflict_limit = (uint64_t)conflict_limit;
     c.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    Sha256 d; d.update(&c, offsetof(Certificate, digest)); d.update(&c.verdict, sizeof(Certificate) - offsetof(Certificate, verdict)); d.final(c.digest);
+    digest_certificate(c);
     {
         std::lock_guard<std::mutex> g(cache.mu); cache.map[k] = c;
-        if (cache.store && verdict == 1) { uint64_t id; std::memcpy(&id, c.key, 8); cache.store->put(TK_CERT, id, &c, sizeof c); }
+        if (cache.store) { uint64_t id; std::memcpy(&id, c.key, 8); cache.store->put(TK_CERT, id, &c, sizeof c); }
     }
     return c;
 }
@@ -97,10 +103,13 @@ inline MiterResult boundary_miter(const TopDesign& G, const TopDesign& I, const 
     for (size_t j = 0; j < G.po_nets.size(); j++) cmp(G.po_nets[j], I.po_nets[j], -1, (long)j);
     if (R.mismatches == 0) { R.verdict = 1; R.detail = "boundary miter reduced to constant 0 by structural hashing over " + std::to_string(R.pairs) + " cut-point pairs"; return R; }
     // residual: SAT over the mismatching pairs (free cut variables -> distinct variables are never equal, the engine returns a counterexample)
-    Aig m; for (int64_t k = 0; k < std::min<int64_t>(ncut, 1 << 22); k++) m.new_input();
-    Aig z; for (int64_t k = 0; k < std::min<int64_t>(ncut, 1 << 22); k++) z.new_input();
-    for (auto& pr : bad) { int a = pr.first >= 0 ? (1 + pr.first) * 2 : 0, b = pr.second >= 0 ? (1 + pr.second) * 2 : 1; m.outs.push_back(m.XOR(a, b)); z.outs.push_back(0); }
+    Aig m, z; std::map<int32_t, int> cuts;
+    for (const auto& pr : bad) for (int32_t k : {pr.first, pr.second}) {
+        if (k >= 0 && !cuts.count(k)) { cuts[k] = m.new_input(); z.new_input(); }
+    }
+    for (auto& pr : bad) { int a = pr.first >= 0 ? cuts.at(pr.first) : 0, b = pr.second >= 0 ? cuts.at(pr.second) : 1; m.outs.push_back(m.XOR(a, b)); z.outs.push_back(0); }
     std::vector<int> cex; long st[2]; int v = cec(m, z, 20000, cex, st);
+    R.sat_calls = st[1];
     R.verdict = v == 0 ? 0 : 2; R.detail = std::to_string(R.mismatches) + " of " + std::to_string(R.pairs) + " boundary pairs differ (first: instance " + std::to_string(R.first_inst) + ", port " + std::to_string(R.first_port) + ")";
     return R;
 }

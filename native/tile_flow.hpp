@@ -54,7 +54,8 @@ struct HierResult {
     double tile_peak_rss_mb = 0; long arena_grows = 0;
 };
 
-bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileStore& store, CertCache& certs, TileRes& R, uint64_t* id_out);
+bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileStore& store, CertCache& certs, TileRes& R, uint64_t* id_out,
+              bool greedy_polish = true);
 bool run_hier(const HierLib& HL, const double* P, const std::string& store_path, HierResult& R, std::string* err);
 struct PartSpec;
 

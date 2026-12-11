@@ -46,6 +46,7 @@ Certificate prove_tile(const TLib& L, const uint64_t* cell_tt, const Aig& spec, 
 struct MiterResult {
     int verdict = 1;                       // 1 equivalent, 0 different, 2 error / unknown
     long pairs = 0, mismatches = 0, cut_vars = 0; long first_inst = -1, first_port = -1;
+    long sat_calls = 0;
     std::string detail;
 };
 // golden vs implementation top-level hierarchy; modules_proved: module id -> verdict of its tile certificate

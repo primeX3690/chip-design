@@ -183,6 +183,7 @@ inline void prepare(uint64_t tt, int m, bool shannon, Prep& P) {
 
 inline void finish_pass(const Aig& old, Aig& n, const std::vector<int>& m, Aig& out) {
     n.finish_map(old, m);
+    n.release_strash();
     out = n.cleanup();
 }
 

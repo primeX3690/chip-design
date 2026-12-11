@@ -202,6 +202,7 @@ inline int cec(const Aig& a, const Aig& b, long conflict_limit, std::vector<int>
 
 inline Aig optimize(const Aig& in, int effort = 2, int rounds = 3, double min_gain = 0.003) {
     Aig best = in.cleanup();
+    best.release_strash();
     Aig cur = best;
     auto better = [&](const Aig& c, const Aig& b) {
         int ca = c.num_ands_all(), ba = b.num_ands_all();
@@ -223,6 +224,7 @@ inline Aig optimize(const Aig& in, int effort = 2, int rounds = 3, double min_ga
                 case RF6Z: cur = rewrite(cur, 6, 5, false, true); break;
                 case FRAIG: cur = fraig(cur); break;
             }
+            cur.release_strash();
             if (better(cur, best)) best = cur;
         }
         int ca = cur.num_ands_all(), cd = cur.depth();

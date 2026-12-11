@@ -52,6 +52,9 @@ def _bind():
     L.evo_hier_run.argtypes = [vp, vp, c_char_p, c_char_p, i32, c_char_p, i32]
     L.evo_tile_run.restype = i32
     L.evo_tile_run.argtypes = [vp, vp, vp, c_char_p, c_char_p, i32]
+    if hasattr(L, "evo_tile_run_lr"):
+        L.evo_tile_run_lr.restype = i32
+        L.evo_tile_run_lr.argtypes = L.evo_tile_run.argtypes
     L.evo_hier_nparams.restype = i32
     L.evo_hier_default_params.argtypes = [vp]
     L.evo_gen_mac_pipe.restype = vp
@@ -74,7 +77,7 @@ def _bind():
     L.evo_store_open.restype = vp
     L.evo_store_open.argtypes = [c_char_p, i32]
     L.evo_store_put.restype = i32
-    L.evo_store_put.argtypes = [vp, i32, C.c_uint64, c_char_p, C.c_size_t]
+    L.evo_store_put.argtypes = [vp, i32, C.c_uint64, vp, C.c_size_t]
     L.evo_store_close.restype = i32
     L.evo_store_close.argtypes = [vp]
     L.evo_store_get.restype = C.c_long
@@ -97,6 +100,13 @@ def _bind():
         L.evo_hier_finish_seq.restype = i32
         L.evo_hier_finish_seq.argtypes = [vp, vp, c_char_p, i32, vp, vp, vp, i32, vp, vp, c_char_p, i32, c_char_p, i32]
         L.evo_sizeof_certificate.restype = i32
+    if hasattr(L, "evo_hier_finish_regions"):
+        L.evo_macro_compose_open.restype = i32
+        L.evo_macro_compose_open.argtypes = [vp, *L.evo_macro_compose.argtypes[1:]]
+        L.evo_store_extents.restype = C.c_long
+        L.evo_store_extents.argtypes = [c_char_p, vp, C.c_long]
+        L.evo_hier_finish_regions.restype = i32
+        L.evo_hier_finish_regions.argtypes = [vp, vp, c_char_p, c_char_p, i32, i32, vp, vp, vp, i32, vp, vp, vp, c_char_p, i32, c_char_p, i32]
     L.evo_rss_now.restype = C.c_size_t
     L.evo_rss_peak.restype = C.c_size_t
     _bound = True
@@ -206,11 +216,12 @@ def run_hier(hl: HierLib, params: Optional[dict], store_path: str) -> dict:
     return json.loads(js.value.decode())
 
 
-def run_tile(hl: HierLib, nat: NativeAig, params: Optional[dict], store_path: str) -> dict:
+def run_tile(hl: HierLib, nat: NativeAig, params: Optional[dict], store_path: str, *, greedy_polish: bool = True) -> dict:
     L = _bind()
     P = _vec(params)
     js = C.create_string_buffer(4096)
-    rc = L.evo_tile_run(hl.h, nat.h, _p(P), str(store_path).encode(), js, len(js))
+    call = L.evo_tile_run if greedy_polish else L.evo_tile_run_lr
+    rc = call(hl.h, nat.h, _p(P), str(store_path).encode(), js, len(js))
     out = json.loads(js.value.decode()) if js.value else {}
     out["rc"] = rc
     return out
@@ -285,13 +296,18 @@ class TileStoreW:
         if not self.h:
             raise OSError(f"cannot open tile store {path}")
 
-    def put(self, kind: int, rec_id: int, data: bytes) -> None:
-        if self._L.evo_store_put(self.h, kind, rec_id, data, len(data)):
-            raise OSError("tile store write failed")
+    def put(self, kind: int, rec_id: int, data) -> None:
+        with memoryview(data).cast("B") as view:
+            buf = C.c_char_p(data) if isinstance(data, bytes) else (C.c_char * len(view)).from_buffer(view)
+            if self._L.evo_store_put(self.h, kind, rec_id, buf, len(view)):
+                raise OSError("tile store write failed")
 
     def close(self) -> None:
         if self.h:
-            self._L.evo_store_close(self.h); self.h = None
+            rc = self._L.evo_store_close(self.h)
+            self.h = None
+            if rc:
+                raise OSError("tile store close failed")
 
     def __enter__(self):
         return self
@@ -339,6 +355,18 @@ def store_list(path: str) -> list:
     return [(int(k[j]), int(i[j]), int(z[j])) for j in range(n)]
 
 
+def store_extents(path: str) -> list:
+    """Return (kind, id, offset, length) for mmap access to a closed tile file."""
+    L = _bind()
+    n = L.evo_store_extents(str(path).encode(), None, 0)
+    if n < 0:
+        raise OSError(f"cannot read tile store {path}")
+    records = np.empty((n, 4), dtype=np.uint64)
+    if n and L.evo_store_extents(str(path).encode(), _p(records), n) != n:
+        raise OSError(f"tile store changed while reading {path}")
+    return [tuple(map(int, row)) for row in records]
+
+
 # ---------------------------------------------------------------------------------------------------------------- v14: GlobalNetId (top-level boundary stitching only)
 GID_PI_TILE = 0xFFFFFFFF
 
@@ -376,7 +404,12 @@ def macro_available() -> bool:
     return lib is not None and hasattr(lib, "evo_macro_compose")
 
 
-def compose_macro(hl: HierLib, store_path: str, members: list, lec: list, digests: list) -> dict:
+def regions_available() -> bool:
+    lib = native.load()
+    return lib is not None and hasattr(lib, "evo_hier_finish_regions")
+
+
+def compose_macro(hl: HierLib, store_path, members: list, lec: list, digests: list) -> dict:
     """Compose the stored member records (ids in chain order) into one macro-tile record: ILM shell = series composition, certificate = member
     certificates + intra-tile boundary miter.  digests: the 32-byte digest of each member certificate.  Returns the macro id (int), cert (bytes), stats."""
     L = _bind()
@@ -384,7 +417,11 @@ def compose_macro(hl: HierLib, store_path: str, members: list, lec: list, digest
     m = np.asarray(members, dtype=np.uint64); lc = np.asarray(lec, dtype=np.int32); dg = np.frombuffer(b"".join(digests), dtype=np.uint8).copy()
     idv = np.zeros(1, dtype=np.uint64); st = np.zeros(10); cert = np.zeros(L.evo_sizeof_certificate(), dtype=np.uint8)
     det = C.create_string_buffer(512); er = C.create_string_buffer(1024)
-    rc = L.evo_macro_compose(str(store_path).encode(), _p(hl.lib_hash), k, _p(m), _p(lc), _p(dg), _p(idv), _p(st), _p(cert), det, len(det), er, len(er))
+    if isinstance(store_path, TileStoreW):
+        call, store = L.evo_macro_compose_open, store_path.h
+    else:
+        call, store = L.evo_macro_compose, str(store_path).encode()
+    rc = call(store, _p(hl.lib_hash), k, _p(m), _p(lc), _p(dg), _p(idv), _p(st), _p(cert), det, len(det), er, len(er))
     if rc:
         raise RuntimeError("macro-tile composition failed: " + er.value.decode(errors="replace"))
     names = ["cells_full", "ffs_full", "cells_kept", "ffs_kept", "n_in", "n_out", "miter_verdict", "miter_pairs", "shell_bytes", "ilm_reduction_pct"]
@@ -403,4 +440,26 @@ def finish_seq(hl: HierLib, params: Optional[dict], store_path: str, ids, ni, no
     rc = L.evo_hier_finish_seq(hl.h, _p(P), str(store_path).encode(), len(ids), _p(ids), _p(ni), _p(no), len(uids), _p(uids), _p(ulec), js, len(js), er, len(er))
     if rc:
         raise RuntimeError("stitched finish failed: " + er.value.decode(errors="replace"))
+    return json.loads(js.value.decode())
+
+
+def finish_regions(hl: HierLib, params: Optional[dict], store_path: str, catalog: str, width: int,
+                   ids, ni, no, uids, ulec, digests) -> dict:
+    L = _bind()
+    if not hasattr(L, "evo_hier_finish_regions"):
+        raise native.Unsupported("rebuild the native kernel for region STA and LEC")
+    P = _vec(params)
+    ids = np.ascontiguousarray(ids, dtype=np.uint64)
+    ni, no = (np.ascontiguousarray(v, dtype=np.int32) for v in (ni, no))
+    uids = np.ascontiguousarray(uids, dtype=np.uint64)
+    ulec = np.ascontiguousarray(ulec, dtype=np.int32)
+    dg = np.frombuffer(b"".join(digests), dtype=np.uint8)
+    if not len(ids) or len(ids) != len(ni) or len(ids) != len(no) or len(dg) != 32 * len(uids) or len(ulec) != len(uids):
+        raise ValueError("invalid region descriptors")
+    js = C.create_string_buffer(8192); er = C.create_string_buffer(1024)
+    rc = L.evo_hier_finish_regions(hl.h, _p(P), str(store_path).encode(), str(catalog).encode(), width,
+                                   len(ids), _p(ids), _p(ni), _p(no), len(uids), _p(uids), _p(ulec), _p(dg),
+                                   js, len(js), er, len(er))
+    if rc:
+        raise RuntimeError("region finish failed: " + er.value.decode(errors="replace"))
     return json.loads(js.value.decode())

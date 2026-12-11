@@ -114,7 +114,8 @@ inline Aig gen_irregular(uint64_t seed, int target, int ni, int nout, int reg_ev
     GenCtx R; R.g = &g; std::vector<int> outs; irregular_build(R, seed, target, in, nout, reg_every, regs_per_rank, outs);
     for (int x : outs) g.outs.push_back(x);
     // the generator may leave dangling logic: keep it honest by cleaning (dead nodes would never be synthesised anyway)
-    Aig c = g.cleanup(); c.compact(); return c;
+    g.release_strash();
+    Aig c = g.cleanup(); c.release_strash(); c.compact(); return c;
 }
 
 }  // namespace evo

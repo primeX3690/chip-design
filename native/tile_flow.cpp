@@ -45,7 +45,8 @@ inline void return_memory() {
 }  // namespace flow_detail
 using namespace flow_detail;
 
-inline bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileStore& store, CertCache& certs, TileRes& R, uint64_t* id_out) {
+inline bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileStore& store, CertCache& certs, TileRes& R, uint64_t* id_out,
+                     bool greedy_polish) {
     Tm tm, tt0; R = TileRes();
     const TLib& TL = *HL.TL; const MapLib& ML = *HL.ML;
     const double vdd = P[P_VDD], k_dyn = 0.5 * vdd * vdd * P[P_FREQ_MHZ], leak_scale = P[P_LEAK_SCALE], wc = P[P_WIRE_CAP];
@@ -57,7 +58,7 @@ inline bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileSt
     reset_peak_rss();
     {
         Aig og = P[P_EFFORT] > 0 ? optimize(spec, (int)P[P_EFFORT], (int)P[P_ROUNDS], P[P_MIN_GAIN]) : spec.cleanup();
-        og.compact(); R.ands_opt = og.num_ands_all(); R.depth = og.depth(); R.t_opt = tm.lap(); pk(R.pk_opt);
+        og.release_strash(); og.compact(); R.ands_opt = og.num_ands_all(); R.depth = og.depth(); R.t_opt = tm.lap(); pk(R.pk_opt);
         compute_activity(og, (int)P[P_ACT_WORDS], P[P_ACT_BETA], (int)P[P_ACT_SETTLE], 0x5EED0000ull + (uint64_t)P[P_SEED], alpha); R.t_act = tm.lap();
         PowerCtx pw; pw.alpha = alpha.data(); pw.k_dyn = k_dyn; pw.wire_cap = wc; pw.w_power = P[P_W_POWER]; pw.cut_w_delay = P[P_CUT_W_DELAY];
         R.rss_pre_map = current_rss_bytes() / 1048576.0;
@@ -77,7 +78,7 @@ inline bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileSt
         if (P[P_SZ_W_POWER] != 0.0) { Z.pw.alpha = nl.alpha.data(); Z.pw.k_dyn = k_dyn; Z.pw.leak_scale = leak_scale; Z.pw.w_power = P[P_SZ_W_POWER]; }
         if (!Z.S.loop_free) { R.status = 2; return false; }
         double target = P[P_SIZE_TARGET] > 0 ? P[P_SIZE_TARGET] : P[P_PERIOD];
-        Z.run(target, (int)P[P_SIZE_ITERS], P[P_AREA_PER_DELAY], 1);
+        Z.run(target, (int)P[P_SIZE_ITERS], P[P_AREA_PER_DELAY], greedy_polish);
         type = Z.type; for (int c = 0; c < nl.nc; c++) if (type[c] != nl.type[c]) R.sizing_swaps++;
         nl.type = type; Z.sta(); Z.S.backward(type);
         R.wns = Z.S.wns; R.min_period = C.period - Z.S.wns; R.area = Z.area();
@@ -101,9 +102,13 @@ inline bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileSt
         {
             Ser d; ser_tnl(d, nl); d.vec(type); d.pod(R.area); d.pod(R.dyn_uw); d.pod(R.leak_uw); d.pod(R.wns);
             TileStore::Writer w; if (!store.begin(TK_MAPPED, R.id, d.n, w)) { R.status = 2; return false; }
-            Ser s; s.p = w.data; ser_tnl(s, nl); s.vec(type); s.pod(R.area); s.pod(R.dyn_uw); s.pod(R.leak_uw); s.pod(R.wns); store.commit(w); R.mapped_bytes = d.n;
+            Ser s; s.p = w.data; ser_tnl(s, nl); s.vec(type); s.pod(R.area); s.pod(R.dyn_uw); s.pod(R.leak_uw); s.pod(R.wns);
+            if (!store.commit(w)) { R.status = 2; return false; }
+            R.mapped_bytes = d.n;
             Ser e; ser_shell(e, sh); TileStore::Writer w2; if (!store.begin(TK_ILM, R.id, e.n, w2)) { R.status = 2; return false; }
-            Ser s2; s2.p = w2.data; ser_shell(s2, sh); store.commit(w2); R.shell_bytes = e.n;
+            Ser s2; s2.p = w2.data; ser_shell(s2, sh);
+            if (!store.commit(w2)) { R.status = 2; return false; }
+            R.shell_bytes = e.n;
         }
         R.t_store = tm.lap();
     }
@@ -182,7 +187,7 @@ inline bool finish_common(const HierLib& HL, const double* P, TileStore& store, 
     return true;
 }
 
-struct PartSpec { uint64_t id; int ni, no, chain_off; long count; int lec; };
+struct PartSpec { uint64_t id; int ni, no, chain_off; int64_t count; int lec; };
 
 namespace flow_detail3 {
 // Partitioned SoC: every partition is one module instantiated `count` times in a chain (instance k+1's inputs [chain_off, chain_off+no) come from instance k's outputs);

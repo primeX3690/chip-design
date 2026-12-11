@@ -21,7 +21,8 @@
 namespace evo {
 
 // ---------------------------------------------------------------------------------------------------------------- ILM composition
-inline bool compose_shells(const std::vector<IlmShell>& M, IlmShell& out, std::string* err) {
+inline bool compose_shells(const std::vector<IlmShell>& M, IlmShell& out, std::string* err,
+                           std::vector<int32_t>* input_sources = nullptr) {
     out = IlmShell(); const int K = (int)M.size();
     auto fail = [&](const std::string& s) { if (err) *err = s; return false; };
     if (K == 0) return fail("empty macro-tile");
@@ -31,7 +32,11 @@ inline bool compose_shells(const std::vector<IlmShell>& M, IlmShell& out, std::s
         const IlmShell& S = M[j]; const TNl& N = S.nl; mp[j].assign(N.nnets, -1); mp[j][0] = 0; mp[j][1] = 1;
         if (j > 0) {                                                   // member input ports are driven by the previous member's output ports
             const IlmShell& P = M[j - 1]; int no = P.n_out_ports; if (no <= 0) return fail("member without output ports");
-            for (int p = 0; p < S.n_in_ports; p++) mp[j][N.in_ids[p]] = mp[j - 1][P.nl.out_ids[p % no]];
+            for (int p = 0; p < S.n_in_ports; p++) {
+                const int source = p % no;
+                mp[j][N.in_ids[p]] = mp[j - 1][P.nl.out_ids[source]];
+                if (input_sources) input_sources->push_back(source);
+            }
         }
         for (int n = 2; n < N.nnets; n++) if (mp[j][n] < 0) {
             int s = R.nnets++; mp[j][n] = s; R.alpha.push_back(n < (int)N.alpha.size() ? N.alpha[n] : 0.f); out.pseudo_in_net.push_back(n < (int)S.pseudo_in_net.size() ? S.pseudo_in_net[n] : 0);
@@ -64,10 +69,13 @@ inline bool compose_shells(const std::vector<IlmShell>& M, IlmShell& out, std::s
 inline bool mk_seq_top(const std::vector<uint64_t>& ids, const std::vector<int>& ni, const std::vector<int>& no, int variant, TopDesign& T, std::string* err) {
     const size_t K = ids.size(); T = TopDesign();
     auto fail = [&](const std::string& s) { if (err) *err = s; return false; };
-    if (K == 0) return fail("no placements");
+    if (K == 0 || K != ni.size() || K != no.size()) return fail("missing placement descriptors");
     if (K >= (size_t)GID_PI_TILE) return fail("more placements than tile ids");
     std::vector<uint64_t> out_base(K + 1, 0); uint64_t npi = (uint64_t)ni[0], pins = 0;
-    for (size_t i = 0; i < K; i++) { out_base[i + 1] = out_base[i] + (uint64_t)no[i]; pins += (uint64_t)(ni[i] + no[i]); }
+    for (size_t i = 0; i < K; i++) {
+        if (ni[i] < 0 || no[i] < 0 || (!no[i] && i + 1 < K)) return fail("invalid placement port signature");
+        out_base[i + 1] = out_base[i] + (uint64_t)no[i]; pins += (uint64_t)ni[i] + (uint64_t)no[i];
+    }
     const uint64_t total = npi + out_base[K];
     if (total > 0x7FFFFFFFull) return fail("more than 2^31 dense nets: use a deeper hierarchy level");
     if (pins > 0xFFFFFFFFull) return fail("more than 2^32 pin slots");

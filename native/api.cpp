@@ -21,6 +21,7 @@
 #include "tilegen.hpp"
 #include "macro.hpp"
 #include "macro_flow.hpp"
+#include "region_flow.hpp"
 
 using namespace evo;
 
@@ -362,7 +363,9 @@ void evo_tt_and_pol(int n, const uint64_t* a, const uint64_t* b, const uint64_t*
 }
 
 // ---- tile generators
-void* evo_gen_mac_pipe(int w, int rows_per_stage) { Aig* g = new Aig(gen_mac_pipe(w, rows_per_stage)); return g; }
+void* evo_gen_mac_pipe(int w, int rows_per_stage) {
+    Aig* g = new Aig(gen_mac_pipe(w, rows_per_stage)); g->release_strash(); return g;
+}
 void* evo_gen_irregular(uint64_t seed, int target, int ni, int nout, int reg_every, int regs_per_rank) { return new Aig(gen_irregular(seed, target, ni, nout, reg_every, regs_per_rank)); }
 
 // ---- hierarchical flow
@@ -380,16 +383,22 @@ int evo_hier_run(void* hlib, const double* P, const char* store_path, char* json
     copy_out(hier_json(R), json, jcap); return 0;
 }
 // one tile through the whole pipeline (tests / the AI tuner's inner loop): result as JSON
-int evo_tile_run(void* hlib, void* aig, const double* P, const char* store_path, char* json, int jcap) {
+static int tile_run(void* hlib, void* aig, const double* P, const char* store_path, char* json, int jcap, bool greedy_polish) {
     TileStore st; std::string e; if (!st.create(store_path, &e)) return 2;
-    CertCache certs; certs.store = &st; TileRes r; uint64_t id = 0; bool ok = run_tile(*(HierLib*)hlib, *(const Aig*)aig, P, st, certs, r, &id);
+    CertCache certs; certs.store = &st; TileRes r; uint64_t id = 0; bool ok = run_tile(*(HierLib*)hlib, *(const Aig*)aig, P, st, certs, r, &id, greedy_polish);
     char b[2048];
     std::snprintf(b, sizeof b, "{\"ok\":%d,\"status\":%d,\"id\":\"%016llx\",\"ands_spec\":%ld,\"ands_opt\":%ld,\"cells\":%ld,\"ffs\":%ld,\"area_um2\":%.3f,\"wns_ns\":%.6f,\"min_period_ns\":%.6f,"
         "\"dyn_uw\":%.6f,\"leak_uw\":%.6f,\"swaps\":%d,\"lec\":%d,\"lec_hit\":%d,\"ilm_cells\":%d,\"ilm_ffs\":%d,\"ilm_reduction_pct\":%.3f,\"mapped_bytes\":%zu,\"shell_bytes\":%zu,"
         "\"pk_opt\":%.0f,\"pk_map\":%.0f,\"pk_size\":%.0f,\"pk_lec\":%.0f,\"rss_pre_map\":%.0f,\"ilm_power_err\":%.3e,\"t_total\":%.3f,\"t_opt\":%.3f,\"t_map\":%.3f,\"t_size\":%.3f,\"t_lec\":%.3f,\"rss_peak_mb\":%.1f}",
         ok ? 1 : 0, r.status, (unsigned long long)id, r.ands_spec, r.ands_opt, r.cells, r.ffs, r.area, r.wns, r.min_period, r.dyn_uw, r.leak_uw, r.sizing_swaps, r.lec, r.lec_hit ? 1 : 0,
         r.ilm_cells, r.ilm_ffs, r.ilm_reduction, r.mapped_bytes, r.shell_bytes, r.pk_opt, r.pk_map, r.pk_size, r.pk_lec, r.rss_pre_map, r.ilm_power_err, r.t_total, r.t_opt, r.t_map, r.t_size, r.t_lec, r.rss_peak_bytes / 1048576.0);
-    copy_out(b, json, jcap); st.close(); return ok ? 0 : 1;
+    copy_out(b, json, jcap); return st.close() && ok ? 0 : 1;
+}
+int evo_tile_run(void* hlib, void* aig, const double* P, const char* store_path, char* json, int jcap) {
+    return tile_run(hlib, aig, P, store_path, json, jcap, true);
+}
+int evo_tile_run_lr(void* hlib, void* aig, const double* P, const char* store_path, char* json, int jcap) {
+    return tile_run(hlib, aig, P, store_path, json, jcap, false);
 }
 // verify every record of a store against its SHA-256; returns the record count (or -1 when a record is corrupt)
 long evo_store_verify(const char* path) {
@@ -410,7 +419,7 @@ long evo_store_get(const char* path, int kind, uint64_t id, void* buf, size_t ca
     TileStore::Reader r; if (!st.map((uint32_t)kind, id, r)) return -1;
     long n = (long)r.size; if (buf && cap >= r.size && r.size) std::memcpy(buf, r.data, r.size); st.release(r); return n;
 }
-int evo_hier_finish(void* hlib, const double* P, const char* store_path, int nparts, const uint64_t* ids, const int* ni, const int* no, const int* chain_off, const long* count, const int* lec,
+int evo_hier_finish(void* hlib, const double* P, const char* store_path, int nparts, const uint64_t* ids, const int* ni, const int* no, const int* chain_off, const int64_t* count, const int* lec,
                     char* json, int jcap, char* err, int ecap) {
     std::vector<PartSpec> parts; for (int i = 0; i < nparts; i++) parts.push_back({ids[i], ni[i], no[i], chain_off[i], count[i], lec[i]});
     HierResult R; std::string e; if (!finish_hier(*(HierLib*)hlib, P, store_path, parts, R, &e)) { copy_out(e, err, ecap); return 1; }
@@ -423,6 +432,15 @@ long evo_store_list(const char* path, int* kinds, uint64_t* ids, uint64_t* sizes
     TileStore st; std::string e; if (!st.open_existing(path, false, &e)) return -2;
     auto ix = st.index(); long n = 0; for (auto& ent : ix) { if (n < cap) { kinds[n] = (int)ent.kind; ids[n] = ent.id; sizes[n] = ent.size; } n++; } return n;
 }
+long evo_store_extents(const char* path, uint64_t* records, long cap) {
+    TileStore st; if (!st.open_existing(path, false)) return -1;
+    auto index = st.index();
+    for (size_t i = 0; i < index.size() && i < (size_t)cap; ++i) {
+        records[4*i] = index[i].kind; records[4*i+1] = index[i].id;
+        records[4*i+2] = index[i].off; records[4*i+3] = index[i].size;
+    }
+    return (long)index.size();
+}
 
 // ---- v14: GlobalNetId hook, macro-tile composition, SoC-order stitched finish
 uint64_t evo_gid_make(uint32_t tile_id, uint32_t local_id) { return make_global_net_id(tile_id, local_id); }
@@ -432,12 +450,24 @@ void evo_gid_make_batch(long n, const uint32_t* tile, const uint32_t* local, uin
 void evo_gid_split_batch(long n, const uint64_t* g, uint32_t* tile, uint32_t* local) { for (long i = 0; i < n; i++) { tile[i] = gid_tile(g[i]); local[i] = gid_local(g[i]); } }
 
 // compose one macro-tile from stored member records. stats[0..9] = cells_full, ffs_full, cells_kept, ffs_kept, n_in, n_out, miter_verdict, miter_pairs, shell_bytes, reduction_pct; cert_out: 200 bytes
-int evo_macro_compose(const char* store_path, const uint8_t* lib_hash, int k, const uint64_t* members, const int* lec, const uint8_t* digests, uint64_t* id_out, double* stats, uint8_t* cert_out,
-                      char* detail, int dcap, char* err, int ecap) {
+static int macro_compose(TileStore& store, const uint8_t* lib_hash, int k, const uint64_t* members, const int* lec, const uint8_t* digests,
+                         uint64_t* id_out, double* stats, uint8_t* cert_out, char* detail, int dcap, char* err, int ecap) {
     MacroOut O; std::string e; std::vector<uint64_t> m(members, members + k); std::vector<int> l(lec, lec + k);
-    if (!compose_macro(store_path, lib_hash, m, l, digests, O, &e)) { copy_out(e, err, ecap); return 1; }
+    if (!compose_macro(store, lib_hash, m, l, digests, O, &e)) { copy_out(e, err, ecap); return 1; }
     *id_out = O.id; stats[0] = O.cells_full; stats[1] = O.ffs_full; stats[2] = O.cells_kept; stats[3] = O.ffs_kept; stats[4] = O.n_in; stats[5] = O.n_out; stats[6] = O.miter_verdict; stats[7] = (double)O.miter_pairs;
     stats[8] = (double)O.shell_bytes; stats[9] = O.reduction; std::memcpy(cert_out, &O.cert, sizeof(Certificate)); copy_out(O.miter_detail, detail, dcap); return 0;
+}
+int evo_macro_compose(const char* path, const uint8_t* lib_hash, int k, const uint64_t* members, const int* lec, const uint8_t* digests,
+                       uint64_t* id, double* stats, uint8_t* cert, char* detail, int dcap, char* err, int ecap) {
+    TileStore store; std::string e;
+    if (!store.open_existing(path, true, &e)) { copy_out(e, err, ecap); return 1; }
+    if (macro_compose(store, lib_hash, k, members, lec, digests, id, stats, cert, detail, dcap, err, ecap)) return 1;
+    if (!store.close()) { copy_out("cannot close macro tile store", err, ecap); return 1; }
+    return 0;
+}
+int evo_macro_compose_open(void* store, const uint8_t* lib_hash, int k, const uint64_t* members, const int* lec, const uint8_t* digests,
+                            uint64_t* id, double* stats, uint8_t* cert, char* detail, int dcap, char* err, int ecap) {
+    return macro_compose(*(TileStore*)store, lib_hash, k, members, lec, digests, id, stats, cert, detail, dcap, err, ecap);
 }
 int evo_hier_finish_seq(void* hlib, const double* P, const char* store_path, int n, const uint64_t* ids, const int* ni, const int* no, int nu, const uint64_t* uids, const int* ulec,
                         char* json, int jcap, char* err, int ecap) {
@@ -446,6 +476,25 @@ int evo_hier_finish_seq(void* hlib, const double* P, const char* store_path, int
     copy_out(hier_json(R), json, jcap); return 0;
 }
 int evo_sizeof_certificate() { return (int)sizeof(Certificate); }
+
+int evo_hier_finish_regions(void* hlib, const double* P, const char* path, const char* catalog, int width,
+                            int n, const uint64_t* ids, const int* ni, const int* no, int nu, const uint64_t* uids, const int* ulec,
+                            const uint8_t* digests, char* json, int jcap, char* err, int ecap) {
+    SeqPart S{{ids, ids + n}, {ni, ni + n}, {no, no + n}};
+    std::unordered_map<uint64_t, int> proved;
+    std::unordered_map<uint64_t, const uint8_t*> child_digests;
+    for (int j = 0; j < nu; ++j) { proved.emplace(uids[j], ulec[j]); child_digests.emplace(uids[j], digests + (size_t)j * 32); }
+    HierResult R; RegionStats stats; std::string e;
+    if (!finish_regions(*(HierLib*)hlib, P, path, catalog, S, width, proved, child_digests, R, stats, &e)) {
+        copy_out(e, err, ecap); return 1;
+    }
+    std::string out = hier_json(R); out.pop_back();
+    out += ",\"l1_cells\":" + std::to_string(stats.l1_cells) + ",\"l2_cells\":" + std::to_string(stats.l2_cells)
+        + ",\"region_local_verdict\":" + std::to_string(stats.local_verdict) + ",\"region_local_types\":" + std::to_string(stats.local_types)
+        + ",\"region_local_pairs\":" + std::to_string(stats.local_pairs) + ",\"region_local_sat_calls\":" + std::to_string(stats.local_sat_calls)
+        + ",\"catalog_bytes\":" + std::to_string(stats.catalog_bytes) + "}";
+    copy_out(out, json, jcap); return 0;
+}
 
 
 }  // extern "C"

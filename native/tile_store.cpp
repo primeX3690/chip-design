@@ -75,7 +75,7 @@ static inline size_t page_size() {
 static inline void evict_range(void* p, size_t len) {
     if (!p || !len) return;
 #ifdef _WIN32
-    DiscardVirtualMemory(p, len);
+    VirtualAlloc(p, len, MEM_RESET, PAGE_READWRITE);
 #else
     posix_madvise(p, len, POSIX_MADV_DONTNEED);
 #  ifdef __linux__
@@ -147,7 +147,7 @@ inline bool TileStore::read_all(void* p, size_t n, uint64_t off) {
 #endif
 }
 inline bool TileStore::create(const std::string& path, std::string* err) {
-    path_ = path; page_ = page_size(); writable_ = true; closed_ = false; idx_.clear(); end_ = 4096; evictions_ = 0;
+    path_ = path; page_ = page_size(); writable_ = true; closed_ = false; idx_.clear(); latest_.clear(); end_ = 4096; evictions_ = 0;
 #ifdef _WIN32
     HANDLE h = CreateFileA(path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) { if (err) *err = "CreateFile failed"; closed_ = true; return false; }
@@ -160,7 +160,7 @@ inline bool TileStore::create(const std::string& path, std::string* err) {
     return write_all(hdr, sizeof hdr, 0);
 }
 inline bool TileStore::open_existing(const std::string& path, bool writable, std::string* err) {
-    path_ = path; page_ = page_size(); writable_ = writable; closed_ = false; idx_.clear(); evictions_ = 0;
+    path_ = path; page_ = page_size(); writable_ = writable; closed_ = false; idx_.clear(); latest_.clear(); evictions_ = 0;
 #ifdef _WIN32
     HANDLE h = CreateFileA(path.c_str(), writable ? (GENERIC_READ | GENERIC_WRITE) : GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) { if (err) *err = "CreateFile failed"; closed_ = true; return false; }
@@ -168,14 +168,15 @@ inline bool TileStore::open_existing(const std::string& path, bool writable, std
 #else
     fd_ = ::open(path.c_str(), writable ? O_RDWR : O_RDONLY);
     if (fd_ < 0) { if (err) *err = std::string("open: ") + std::strerror(errno); closed_ = true; return false; }
-    struct stat st; if (fstat(fd_, &st) != 0) { closed_ = true; return false; } uint64_t fsz = (uint64_t)st.st_size;
+    struct stat st; if (fstat(fd_, &st) != 0) { ::close(fd_); fd_ = -1; closed_ = true; return false; } uint64_t fsz = (uint64_t)st.st_size;
 #endif
-    uint64_t magic = 0; if (fsz < 4096 || !read_all(&magic, 8, 0) || magic != FILE_MAGIC) { if (err) *err = "not an EvoHDL tile store"; close(); return false; }
+    uint64_t magic = 0; if (fsz < 4096 || !read_all(&magic, 8, 0) || magic != FILE_MAGIC) { if (err) *err = "not an EvoHDL tile store"; writable_ = false; close(); return false; }
     Footer ft{}; bool ok = false;
     if (fsz >= 4096 + sizeof ft && read_all(&ft, sizeof ft, fsz - sizeof ft) && ft.magic == FOOT_MAGIC && ft.index_off + ft.n * sizeof(TileIndexEnt) + sizeof ft <= fsz) {
         idx_.resize((size_t)ft.n); ok = ft.n == 0 || read_all(idx_.data(), (size_t)ft.n * sizeof(TileIndexEnt), ft.index_off); end_ = ft.end;
     }
     if (!ok) { idx_.clear(); end_ = fsz; if (!scan_records()) { if (err) *err = "corrupt store"; close(); return false; } }
+    for (size_t i = 0; i < idx_.size(); ++i) latest_[idx_[i].kind][idx_[i].id] = i;
     return true;
 }
 inline bool TileStore::scan_records() {      // crash recovery: walk the record headers
@@ -197,13 +198,14 @@ inline bool TileStore::scan_records() {      // crash recovery: walk the record 
 inline bool TileStore::unmap_evict(void* map, size_t len, bool dirty) {
     if (!map) return true;
 #ifdef _WIN32
-    if (dirty) FlushViewOfFile(map, len);
-    UnmapViewOfFile(map); evictions_++; return true;
+    bool ok = !dirty || FlushViewOfFile(map, len);
+    evictions_++;
+    return UnmapViewOfFile(map) && ok;
 #else
-    if (dirty) msync(map, len, MS_SYNC);
+    bool ok = !dirty || msync(map, len, MS_SYNC) == 0;
     evict_range(map, len);
     evictions_++;
-    return munmap(map, len) == 0;
+    return munmap(map, len) == 0 && ok;
 #endif
 }
 inline bool TileStore::begin(uint32_t kind, uint64_t id, size_t size, Writer& w) {
@@ -238,7 +240,7 @@ inline bool TileStore::commit(Writer& w) {
     std::memcpy((uint8_t*)w.map + w.map_off, &rh, sizeof rh);
     TileIndexEnt e{}; e.id = w.id; e.off = w.file_off + sizeof rh; e.size = w.size; e.kind = w.kind; std::memcpy(e.sha, rh.sha, 32);
     bool ok = unmap_evict(w.map, w.map_len, true);
-    { std::lock_guard<std::mutex> g(mu_); idx_.push_back(e); }
+    if (ok) { std::lock_guard<std::mutex> g(mu_); latest_[e.kind][e.id] = idx_.size(); idx_.push_back(e); }
     w.open = false; w.map = nullptr; w.data = nullptr;
     return ok;
 }
@@ -246,12 +248,18 @@ inline bool TileStore::put(uint32_t kind, uint64_t id, const void* data, size_t 
     Writer w; if (!begin(kind, id, size, w)) return false; if (size) std::memcpy(w.data, data, size); return commit(w);
 }
 inline bool TileStore::has(uint32_t kind, uint64_t id) const {
-    std::lock_guard<std::mutex> g(mu_); for (const auto& e : idx_) if (e.id == id && e.kind == kind) return true; return false;
+    std::lock_guard<std::mutex> g(mu_);
+    auto records = latest_.find(kind);
+    return records != latest_.end() && records->second.count(id);
 }
 inline bool TileStore::map(uint32_t kind, uint64_t id, Reader& r) {
-    TileIndexEnt e{}; bool found = false;
-    { std::lock_guard<std::mutex> g(mu_); for (size_t i = idx_.size(); i-- > 0;) if (idx_[i].id == id && idx_[i].kind == kind) { e = idx_[i]; found = true; break; } }
-    if (!found) return false;
+    TileIndexEnt e{};
+    {
+        std::lock_guard<std::mutex> g(mu_);
+        auto records = latest_.find(kind); if (records == latest_.end()) return false;
+        auto it = records->second.find(id); if (it == records->second.end()) return false;
+        e = idx_[it->second];
+    }
     uint64_t aligned = e.off & ~(uint64_t)(page_ - 1); size_t delta = (size_t)(e.off - aligned), len = delta + (size_t)e.size;
     if (e.size == 0) { r.data = nullptr; r.size = 0; r.open = true; r.map = nullptr; std::memcpy(r.sha, e.sha, 32); return true; }
 #ifdef _WIN32
@@ -281,7 +289,7 @@ inline bool TileStore::close() {
 #ifdef _WIN32
     if (hnd_) CloseHandle((HANDLE)hnd_); hnd_ = nullptr;
 #else
-    if (fd_ >= 0) { if (writable_) fsync(fd_); ::close(fd_); fd_ = -1; }
+    if (fd_ >= 0) { if (writable_ && fsync(fd_) != 0) ok = false; ::close(fd_); fd_ = -1; }
 #endif
     closed_ = true; return ok;
 }

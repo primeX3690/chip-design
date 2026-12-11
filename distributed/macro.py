@@ -78,10 +78,13 @@ class SocStream:
             a, b = member_ports(g); self.ni.append(a); self.no.append(b); self.ands.append(int(sizes[n])); self.key.append(member_key(g, lib_hash))
         self.inst_mod = array("I"); self.unit_start = array("B")
         for blk in soc["blocks"]:
-            pat = [self.idx[m] for m in blk["pattern"]]
+            units = [[self.idx[m] for m in pat] for pat in (blk["units"] if "units" in blk else [blk["pattern"]])]
             for _ in range(int(blk["repeat"])):
-                for k, m in enumerate(pat):
-                    self.inst_mod.append(m); self.unit_start.append(1 if k == 0 else 0)
+                for pat in units:
+                    self.inst_mod.extend(pat)
+                    if pat:
+                        self.unit_start.append(1)
+                        self.unit_start.extend(bytes(len(pat) - 1))
 
     @property
     def instances(self) -> int:
@@ -118,7 +121,7 @@ class Grouping:
         return tot + sum(a.itemsize * len(a) for a in self.type_port_ptr + self.type_port_net)
 
 
-def group_macros(st: SocStream, lo: int = 200_000, target: int = 300_000, hi: int = 500_000) -> Grouping:
+def group_macros(st: SocStream, lo: int = 200_000, target: int = 300_000, hi: int = 500_000, *, disk_catalog: bool = False) -> Grouping:
     """Cluster adjacent instances into macro-tiles of `lo..hi` ANDs (tail macro-tiles may be smaller, a single oversized repeat unit may be larger; both are counted).
     Cuts happen only at repeat-unit boundaries, so repeated units give repeated (identical) macro-tiles.  target <= 0 disables clustering: every instance is its own tile."""
     g = Grouping(); g.instances = st.instances
@@ -166,14 +169,18 @@ def group_macros(st: SocStream, lo: int = 200_000, target: int = 300_000, hi: in
         key = h.digest(); t = type_of.get(key)
         if t is None:
             t = len(type_of); type_of[key] = t; g.type_key.append(key)
-            g.type_member.extend(mem); g.type_ptr.append(len(g.type_member)); g.type_port_ptr.append(ptr); g.type_port_net.append(net)
+            g.type_member.extend(mem); g.type_ptr.append(len(g.type_member))
+            if not disk_catalog:
+                g.type_port_ptr.append(ptr); g.type_port_net.append(net)
             g.type_ands.append(size); g.type_ni.append(ni[0]); g.type_no.append(no[-1]); g.type_count.append(0)
             if target > 0:
                 if size < lo:
                     g.undersized += 1
                 if size > hi:
                     g.oversized += 1
-        g.type_count[t] += 1; g.pl_type.append(t); ni_pl.append(ni[0]); no_pl.append(no[-1])
+        g.type_count[t] += 1; g.pl_type.append(t)
+        if not disk_catalog:
+            ni_pl.append(ni[0]); no_pl.append(no[-1])
     # ---- boundary CSR with GlobalNetIds: inputs of placement i  <-  outputs (p mod no) of placement i-1; primary inputs for placement 0
     for i in range(len(ni_pl)):
         for p in range(ni_pl[i]):
@@ -182,6 +189,24 @@ def group_macros(st: SocStream, lo: int = 200_000, target: int = 300_000, hi: in
             g.pl_bnd_gid.append(gid_make(i, o))
         g.pl_bnd_ptr.append(len(g.pl_bnd_gid))
     return g
+
+
+def write_boundary_catalog(path, ni, no, width):
+    """Write one mapped CSR record per region. Rows use design-wide 64-bit net IDs."""
+    from evohdl.eda import native_hier as nh
+
+    with nh.TileStoreW(path) as store:
+        for shard, first in enumerate(range(0, len(ni), width)):
+            ptr, gids = array("Q", [0]), array("Q")
+            for tile in range(first, min(first + width, len(ni))):
+                source = tile - 1 if tile else GID_PI_TILE
+                for port in range(int(ni[tile])):
+                    gids.append(gid_make(source, port % int(no[tile - 1]) if tile else port))
+                for port in range(int(no[tile])):
+                    gids.append(gid_make(tile, port))
+                ptr.append(len(gids))
+            ptr.extend(gids)
+            store.put(nh.TK_BLOB, shard, ptr)
 
 
 # ---------------------------------------------------------------------------------------------------------------- stock SoC descriptions

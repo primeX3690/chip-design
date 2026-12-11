@@ -16,8 +16,10 @@
 #pragma once
 #include <cstdint>
 #include <cstring>
+#include <atomic>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace evo {
@@ -68,8 +70,9 @@ public:
 private:
     int fd_ = -1; void* hnd_ = nullptr; void* map_hnd_ = nullptr;                // fd (POSIX) / file + mapping handles (Windows)
     std::string path_; bool writable_ = false, closed_ = true;
-    uint64_t end_ = 4096, evictions_ = 0; size_t page_ = 4096;
+    uint64_t end_ = 4096; std::atomic<uint64_t> evictions_{0}; size_t page_ = 4096;
     mutable std::mutex mu_; std::vector<TileIndexEnt> idx_;
+    std::unordered_map<uint32_t, std::unordered_map<uint64_t, size_t>> latest_;
     bool unmap_evict(void* map, size_t len, bool dirty);
     bool scan_records();
     bool write_all(const void* p, size_t n, uint64_t off);

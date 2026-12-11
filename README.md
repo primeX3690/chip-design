@@ -67,6 +67,75 @@ Manual setup:
     python run_self_learner.py --check-tools && python run_self_learner.py
     python -m pytest -q tests
 
+### Industry PPA benchmarking
+
+Run EPFL, ISCAS-89, and public RISC-V and OpenCores workloads through EvoHDL and
+Yosys/ABC on SKY130 and ASAP7. Both flows share a normalized design, PDK corner,
+and clock period. OpenROAD reads the staged Liberty and LEF files and the emitted
+structural Verilog to check physical compatibility and measure pre-placement timing
+and estimated power. The comparison also checks each emitted netlist for
+undriven inputs, cell and pin binding errors, hierarchy, and cut-point equivalence.
+
+    python benchmarks/run_industry_ppa.py --bench-dir benchmarks/external --pdk-dir pdk --out-dir build/industry_ppa/reports
+
+Use `--fetch` to obtain public inputs, `--only` to select specific designs, and
+`--openroad-image` to use OpenROAD from a locally installed Docker image.
+An offline run records a skipped row for each unavailable comparison. With Yosys
+available and ABC missing, the rows retain EvoHDL's measurements and cut-point proof.
+[Industry PPA report](benchmarks/reports/INDUSTRY_PPA_REPORT.md) ·
+[Comparison CSV](benchmarks/reports/industry_ppa_comparison.csv) ·
+[Input layouts and reproduction](benchmarks/EXTERNAL.md#industry-ppa-runner)
+
+### Distributed SoC capacity
+
+Build the native kernel from this checkout, then run either synthetic v15 workload.
+The hierarchical benchmark defaults to 64 distinct Macro-Tiles and groups up to 32 Macro-Tiles per region.
+The irregular benchmark gives every tile its own topology and checks that the measured deduplication rate is zero.
+Both commands report the measured AIG AND count, worker and master peak RSS, L1 and L2 cell counts,
+wall time, and the verdict at each proof tier.
+The default `fast` profile uses Lagrangian sizing. The `balanced` and `quality` profiles also use
+greedy sizing on leaves.
+
+    sh native/build.sh
+    python scripts/scale_10b.py --gates 10000000000 --workers 4 --json build/v15-hier-10b.json
+    python scripts/scale_10b.py --gates 100000000 --irregular --workers 4 --ilm-only --json build/v15-irregular-100m.json
+    python -m pytest -q tests/test_100m_scale.py
+    python -m pytest -q tests/unit/test_v12_scale100m.py tests/unit/test_v15_regions.py
+
+`tests/test_100m_scale.py` checks the recorded 100M acceptance gates and runs a separate worker
+over loopback TCP with a mock AWS CLI. It verifies the staged mapped netlist, ILM, and certificate
+records and checks that the worker clears its staging cache.
+
+The top-level STA uses L2 region interfaces. The master maps one region's 64-bit GlobalNetId CSR at a time.
+A second timing pass propagates worst-case arrival, slew,
+required time, and load budgets into L1 Macro-Tiles for Lagrangian sizing. Duplicate region instances
+share worst-case budgets, so regional WNS and TNS reflect those conservative budgets. The two
+benchmarks use sequential synthetic SoC chains. Combinational feed-through paths stay in the models,
+so L2 compression depends on the design. The 8-byte AIG figure counts the two packed fanins.
+Active strashing also uses a temporary hash index, which is released before mapping.
+
+For external workers, set the same hex `EVOHDL_CLUSTER_KEY` in every process and use the same Liberty library.
+The first command runs on the master. The second runs on each worker host with a distinct worker ID.
+
+    python scripts/scale_10b.py --gates 1000000000 --irregular --workers 0 --master-bind 0.0.0.0:9000 --store /nvme/master.evt
+    python -m distributed.worker --connect MASTER_HOST:9000 --cache-dir /nvme/evohdl --id worker-01
+
+Use `--shared-dir /shared/evohdl` on both sides to hand off complete mmap-ready files through an existing
+NFS or Lustre mount. The local-NVMe path uses authenticated binary streaming. A worker can additionally
+use `--s3-sync s3://BUCKET/PREFIX` with the AWS CLI available to upload completed local tile files
+asynchronously. Files are mapped through local or POSIX paths. The optional benchmark flag
+`--ilm-only` retains ILMs and certificates in the master store and reduces disk consumption.
+The full mapped worker artifact can be retained through S3 upload when using this flag.
+
+The benchmark exits nonzero if the measured gate count or tile uniqueness misses its target, master RSS
+reaches 500 MiB, worker RSS reaches 300 MiB, L2 reaches 20 million cells, or a proof tier fails.
+With four local workers, the 100M irregular run synthesized 102,075,980 ANDs across 1,419 unique tiles.
+Peak RSS was 111.3 MiB on the master, and the highest worker peak was 234.2 MiB. The L2 graph contained
+45,262 cells, and all three LEC tiers returned `EQUIVALENT`.
+The concurrent 10B hierarchical rerun reproduced 10,000,031,965 ANDs and 964,816 L2 cells, with
+peak RSS of 268.3 MiB on the master and a highest worker peak of 158.8 MiB. All three LEC tiers returned
+`EQUIVALENT` in that run as well. [Verified benchmarks](VERIFIED_BENCHMARKS.md#3-distributed-soc-capacity)
+
 Service (see `docker-compose.yml`):
 
     pip install -r api/requirements.txt && uvicorn api.main:app --host 127.0.0.1 --port 8000
