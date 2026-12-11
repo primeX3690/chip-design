@@ -2,18 +2,45 @@
 
 ## Results
 
-Only verified results are published: **[VERIFIED_BENCHMARKS.md](VERIFIED_BENCHMARKS.md)**.
+### Verified v15 scaling
+
+EvoHDL verified **10,000,031,965 AIG AND nodes** on a hierarchical synthetic SoC
+and **102,075,980 AIG AND nodes** on an irregular synthetic SoC with zero tile
+deduplication. Both runs used four local workers and passed all three cut-point
+LEC tiers.
+
+| Workload | AIG AND nodes | Unique / placed Macro-Tiles | Top-level L2 cells | Master / max worker peak RSS (MiB) | Wall time | Three-tier LEC |
+|---|---:|---:|---:|---:|---:|---|
+| [10B hierarchical](benchmarks/scale_v15_hier_10b.json) | 10,000,031,965 | 64 / 30,695 | 964,816 | 270.0 / 158.9 | 124.7 s | EQUIVALENT |
+| [100M irregular](benchmarks/scale_v15_irregular_100m.json) | 102,075,980 | 1,419 / 1,419 | 45,262 | 111.3 / 234.2 | 4,869.9 s | EQUIVALENT |
+
+The hierarchical count includes repeated tile instances. The irregular run gives
+every tile a distinct topology and uses `--ilm-only`. The concurrent 10B rerun
+reproduced the AND count, L2 cell count and proof verdict.
+[Full results and rerun](VERIFIED_BENCHMARKS.md#3-distributed-soc-capacity) ·
+[Reproduce the runs](#distributed-soc-capacity) ·
+[Historical v14 capacity report](report.md)
+
+### Public-design PPA results
+
+All 54 industry comparisons passed OpenROAD linking and cut-point equivalence.
+The comparisons cover nine public designs, SKY130 and ASAP7, and three Yosys/ABC
+recipes. They report pre-placement PPA.
+[Industry PPA report](benchmarks/reports/INDUSTRY_PPA_REPORT.md) ·
+[Comparison CSV](benchmarks/reports/industry_ppa_comparison.csv)
+
 Sky130 OpenSTA measurements for the RL tile and PicoRV32 ALU baselines include standard-cell area,
 setup WNS, setup TNS and estimated power. Both routed baselines passed equivalence checking.
-The report records timing violations and the status of each optimized variant.
-Current state of every component: [benchmarks/STATUS.md](benchmarks/STATUS.md). Old and invalidated runs: [archive/](archive/README.md).
+The benchmark index records timing violations and the status of each optimized variant.
+[Verified benchmarks](VERIFIED_BENCHMARKS.md) · [Project status](benchmarks/STATUS.md) · [Archive](archive/README.md)
 
 ### EPFL arithmetic and random/control
 
 Each of the 20 designs passed equivalence for both mapped netlists. Area and minimum period are
 pre-layout estimates using the Sky130 liberty library. The `hyp` case uses an AND/inverter cell subset.
 Search settings and proof engines are recorded with each result.
-[Verified benchmark details](VERIFIED_BENCHMARKS.md#2-flat-logic-equivalence)
+[Verified benchmark details](VERIFIED_BENCHMARKS.md#2-flat-logic-equivalence) ·
+[Flat benchmark report](benchmarks/real_results.md)
 
 | Circuit | ANDs input → optimized | Area baseline → optimized (µm²) | Minimum period baseline → optimized (ns) |
 |---|---:|---:|---:|
@@ -37,13 +64,6 @@ Search settings and proof engines are recorded with each result.
 | sqrt | 24616 → 20033 | 78629.16 → 66606.38 | 831.278 → 605.337 |
 | square | 18484 → 17607 | 66184.73 → 65551.62 | 28.171 → 29.017 |
 | voter | 13758 → 11750 | 49839.05 → 42331.85 | 8.308 → 8.633 |
-
-## Two kinds of measurement, never mixed
-
-- **Hierarchical Tiled Scaling Capacity (1B nodes with deduplication)**: a memory/runtime test on a synthetic, highly
-  repeated design. It is not 1B unique logic gates. Details: `report.md`.
-- **Flat Real-World RTL Optimization Benchmarks**: public designs, no tiling or deduplication
-  (`benchmarks/real_results.md`; its area and period columns report pre-layout estimates).
 
 ## Setup
 
@@ -109,15 +129,16 @@ records and checks that the worker clears its staging cache.
 The top-level STA uses L2 region interfaces. The master maps one region's 64-bit GlobalNetId CSR at a time.
 A second timing pass propagates worst-case arrival, slew,
 required time, and load budgets into L1 Macro-Tiles for Lagrangian sizing. Duplicate region instances
-share worst-case budgets, so regional WNS and TNS reflect those conservative budgets. The two
-benchmarks use sequential synthetic SoC chains. Combinational feed-through paths stay in the models,
-so L2 compression depends on the design. The 8-byte AIG figure counts the two packed fanins.
+share worst-case budgets, so regional WNS and TNS reflect those conservative budgets. The v15
+capacity path groups consecutive Macro-Tiles in synthetic SoC chains. The irregular generator
+varies each tile's internal topology. Combinational feed-through paths stay in the models, so L2
+compression depends on the design. The 8-byte AIG figure counts the two packed fanins.
 Active strashing also uses a temporary hash index, which is released before mapping.
 
 For external workers, set the same hex `EVOHDL_CLUSTER_KEY` in every process and use the same Liberty library.
 The first command runs on the master. The second runs on each worker host with a distinct worker ID.
 
-    python scripts/scale_10b.py --gates 1000000000 --irregular --workers 0 --master-bind 0.0.0.0:9000 --store /nvme/master.evt
+    python scripts/scale_10b.py --gates 100000000 --irregular --ilm-only --workers 0 --master-bind 0.0.0.0:9000 --store /nvme/master.evt
     python -m distributed.worker --connect MASTER_HOST:9000 --cache-dir /nvme/evohdl --id worker-01
 
 Use `--shared-dir /shared/evohdl` on both sides to hand off complete mmap-ready files through an existing
@@ -129,12 +150,9 @@ The full mapped worker artifact can be retained through S3 upload when using thi
 
 The benchmark exits nonzero if the measured gate count or tile uniqueness misses its target, master RSS
 reaches 500 MiB, worker RSS reaches 300 MiB, L2 reaches 20 million cells, or a proof tier fails.
-With four local workers, the 100M irregular run synthesized 102,075,980 ANDs across 1,419 unique tiles.
-Peak RSS was 111.3 MiB on the master, and the highest worker peak was 234.2 MiB. The L2 graph contained
-45,262 cells, and all three LEC tiers returned `EQUIVALENT`.
-The concurrent 10B hierarchical rerun reproduced 10,000,031,965 ANDs and 964,816 L2 cells, with
-peak RSS of 268.3 MiB on the master and a highest worker peak of 158.8 MiB. All three LEC tiers returned
-`EQUIVALENT` in that run as well. [Verified benchmarks](VERIFIED_BENCHMARKS.md#3-distributed-soc-capacity)
+External worker and S3 staging validation used local TCP loopback and a mock AWS CLI.
+The 1B zero-dedup target, physical multi-host scaling and live S3 are outside the
+verified results. [Verified benchmarks](VERIFIED_BENCHMARKS.md#3-distributed-soc-capacity)
 
 Service (see `docker-compose.yml`):
 
@@ -146,7 +164,7 @@ The evolutionary loop and the RL loop reject any candidate shown to differ from 
 
 ## Limits
 
-- The Verilog front end is a subset (no generate, packages, most SystemVerilog). `$signed` is supported only in
+- The native Verilog front end is a subset (no generate, packages, most SystemVerilog). `$signed` is supported only in
   comparisons and in `$signed(x) >>> n` as a whole right-hand side.
 - Sequential proofs assume identical state encoding; otherwise the result is UNKNOWN, which is not a pass.
 - No placement or routing of its own.
