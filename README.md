@@ -34,6 +34,31 @@ setup WNS, setup TNS and estimated power. Both routed baselines passed equivalen
 The benchmark index records timing violations and the status of each optimized variant.
 [Verified benchmarks](VERIFIED_BENCHMARKS.md) · [Project status](benchmarks/STATUS.md) · [Archive](archive/README.md)
 
+### Full PicoRV32 on SKY130A
+
+The full upstream PicoRV32 core reached GDSII in OpenLane with both EvoHDL and
+Yosys + ABC. Both netlists passed formal cut-point equivalence. Both layouts
+passed Magic DRC, KLayout DRC, Netgen LVS, and the Magic/KLayout stream-out XOR.
+At a 50 ns clock, EvoHDL and Yosys + ABC both had 0 ns routed setup WNS and
+estimated power of 2.966 mW and 3.138 mW, respectively. OpenROAD flagged 13 EvoHDL
+nets and 16 baseline nets for antenna violations.
+[Tape-out report and GDSII files](tapeout_picorv32/TAPEOUT_REPORT.md)
+
+### Competitive synthesis suite
+
+The SKY130 HD suite covers 20 EPFL circuits and the PicoRV32, SERV, and FemtoRV
+cores. Both arms passed equivalence on 19 designs with the default ABC recipe,
+and three more with the ABC fast recipe. Across the 19 default-recipe pairs,
+EvoHDL used 13.59% less peak RSS on average, with 19.89% higher cell area and
+23.61% higher estimated power.
+
+The repeated MAC16 sweep streamed 9,999,162 AIG AND nodes at 192.89 MB peak
+RSS. At the largest point completed by both arms, the flat run used 7.18× the
+peak RSS and 13.59× the wall time of the streaming run. The 100× claim remains
+unverified. The Synopsys and Cadence comparison uses hypothetical scenarios.
+[Competitive report](benchmarks/competitive_suite/SYNOPSYS_CHALLENGER_REPORT.md) ·
+[Raw measurements](benchmarks/competitive_suite/results.csv)
+
 ### EPFL arithmetic and random/control
 
 Each of the 20 designs passed equivalence for both mapped netlists. Area and minimum period are

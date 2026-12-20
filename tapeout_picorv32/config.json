@@ -1,0 +1,20 @@
+{
+  "meta": {"version": 2, "flow": "Classic"},
+  "DESIGN_NAME": "picorv32",
+  "PDK": "sky130A",
+  "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+  "VERILOG_FILES": ["dir::rtl/picorv32.v"],
+  "EXTERNAL_NETLIST": "dir::netlist/picorv32_evohdl.v",
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 50,
+  "STA_CORNERS": ["nom_tt_025C_1v80"],
+  "FP_CORE_UTIL": 35,
+  "FP_PPL_MODE": "matching",
+  "DRT_THREADS": 2,
+  "RUN_LINTER": false,
+  "RUN_MAGIC_STREAMOUT": true,
+  "RUN_KLAYOUT_STREAMOUT": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_LVS": true
+}

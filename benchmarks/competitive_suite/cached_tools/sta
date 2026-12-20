@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(realpath "$(dirname "$0")/../../..")
+case_dir=$(pwd -P)
+parent=$(dirname "$case_dir")
+case_name=$(basename "$case_dir")
+exec docker run --rm --pull=never --network=none --memory=1024m --cpus=1 \
+    --user "$(id -u):$(id -g)" \
+    --mount "type=bind,src=$repo,dst=$repo,readonly" \
+    --mount "type=bind,src=$parent,dst=/design,readonly" \
+    --workdir "/design/$case_name" ghcr.io/librelane/librelane:3.0.17 sta "$@"

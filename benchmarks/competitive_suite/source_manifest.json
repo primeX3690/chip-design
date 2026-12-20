@@ -1,0 +1,187 @@
+{
+  "pico_revision": "ef203c2b0a3fb793280f5114941416c425c5b461",
+  "serv_revision": "f200eb2ed7b69ac1c6b8eddd47654522aeee5ce8",
+  "femto_revision": "f5ada24ae6cca67d99889daec2c4ee44a6e59417",
+  "epfl_git_revision_for_download": "82d8cc6910419298e713a46644ed59fd3df53038",
+  "epfl_archive_sha256": "2d3b8907019d6e64a967421f83b3741c5a0256d0fa9f750d8de20bc6f278ba5b",
+  "designs": {
+    "adder": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "adder.v": "f72c822735b73eddb017c4ed2483c91afda3facda61a00776e7580062c184deb"
+      }
+    },
+    "bar": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "bar.v": "4e791833d89833dc8cd6ebe81eb63b4cfa64df8dbb231bd9ace09d0159d2bc11"
+      }
+    },
+    "div": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "div.v": "7fd2e122a9fb8ccaec1a33647ebc5105e33e8eaa5222291620308d2c93c9dd88"
+      }
+    },
+    "hyp": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "hyp.v": "ca578a27ce121d7f4ae9f56b02f071661118871534d314e187635b1b2309e653"
+      }
+    },
+    "log2": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "log2.v": "70b019251decad4e1f20c1b261e6264ab892fa879c88fff57d723356d2f4a29f"
+      }
+    },
+    "max": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "max.v": "67066e0f3bacb7f38f00d88f982495fc1cad88b6b3a940cd832afd3da13f480e"
+      }
+    },
+    "multiplier": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "multiplier.v": "d38b07e2c9cd2e1ee6ea463c9800301226fb9aa94fb071dcfc54cc2e7185f75f"
+      }
+    },
+    "sin": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "sin.v": "1acea65cda75e391e96453068980f30125af5640103e12195211df0263cfa263"
+      }
+    },
+    "sqrt": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "sqrt.v": "e94f218d3bb46255bb0f0392966eab4903ffb42ec925682c9a92f8f81a2a9f90"
+      }
+    },
+    "square": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "square.v": "e8d461564853213725dce0606af96119e6ed01fee01bb079644be88edba71cac"
+      }
+    },
+    "arbiter": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "arbiter.v": "8154309e62fd8fd2a6cc1369ffc24a4426b9fa050e5047e5f1d148a057ac6975"
+      }
+    },
+    "cavlc": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "cavlc.v": "c4296d85a3b7c9f119c2692c2bcd1a791727bc6521cb4828ef4682b286211f93"
+      }
+    },
+    "ctrl": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "ctrl.v": "260bec9f6e3e9afac87aa31fc99624d36a115a09371c874eebdff4e4754eccae"
+      }
+    },
+    "dec": {
+      "top": "dec",
+      "clock": "",
+      "sources": {
+        "dec.v": "88dada3c1291b404ac3e9ba622dd53892c02120ae359a83df782ee9d0751bdf0"
+      }
+    },
+    "i2c": {
+      "top": "i2c",
+      "clock": "",
+      "sources": {
+        "i2c.v": "4bf3c3de5441e8f90aa485d9cd7e7f62cd60f06a17959249c4a69abdafbefce9"
+      }
+    },
+    "int2float": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "int2float.v": "0e150d1dba8628b42f44206f74a4d45138da50e7e4f4c384b4530ff5f1ec5151"
+      }
+    },
+    "mem_ctrl": {
+      "top": "mem_ctrl",
+      "clock": "",
+      "sources": {
+        "mem_ctrl.v": "4c54dec9cc97abe1c25a488a4ad1ddcc424f8825a02cdf59c063a5dd984e749b"
+      }
+    },
+    "priority": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "priority.v": "2b29f270d3f6db4cbf6307cb29d1a1192c82dd9ea08d9a8c7f8d02ef469b32f5"
+      }
+    },
+    "router": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "router.v": "a1f59949ea3077a2e04a75a5c7379a5936e6290703be642ae38b09b11871fa35"
+      }
+    },
+    "voter": {
+      "top": "top",
+      "clock": "",
+      "sources": {
+        "voter.v": "c756193f03a87ee4911d86ddb2a78f4d5a422cf5c891fa07363feccc0d0ee1b9"
+      }
+    },
+    "picorv32": {
+      "top": "picorv32",
+      "clock": "clk",
+      "sources": {
+        "picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+      }
+    },
+    "serv": {
+      "top": "serv_rf_top",
+      "clock": "clk",
+      "sources": {
+        "serv_aligner.v": "adeff8f442db6c93f48e551721146b40c398ab14dcb5b22339746329e7a24f3b",
+        "serv_alu.v": "2e0c31b5b992618e514083aacf10cb38c2229b68b3b1e93d6663104f32143332",
+        "serv_bufreg.v": "76404174ec92c6cf68e0042798dede84d77c5e454c7f428afc7b9f612a3c52d4",
+        "serv_bufreg2.v": "6586c95a64a064ff6f4d001996d33f15e0f6d452e01ebb4da6120db06ddd0a51",
+        "serv_compdec.v": "b1799ad9c5f10756fc336788d4bf871c5a6d4181c2f62568fad1b3bbe86504ae",
+        "serv_csr.v": "2dd7167ed44817d921318a5d463281b43820c25e476039a604e95948be567e62",
+        "serv_ctrl.v": "eb198ba7594f918da2784f9b6f8c82de1b95e3ffdd3383f2f533872999e9dab5",
+        "serv_debug.v": "815a6b0da1a49d41faa72edd8f397f89ec79334b292b94991f60002b0776082f",
+        "serv_decode.v": "eac5b2097ebd1f4587d2aa27aba130897d057dd8a28ba678edce0f2a3c9f640a",
+        "serv_immdec.v": "80ec5a265194eb40f3413742fc9da0a23ed78f8bdf5add3e58b45fa1850b2bd5",
+        "serv_mem_if.v": "a4fbd74579447710ed43e81dd80b4ea9415da0a3425a447f29446f9bd7a9aa6f",
+        "serv_rf_if.v": "63fd0d2ec2f89201b20690c467ebbcae964a85b4570254a95154f832cf0dcb2e",
+        "serv_rf_ram.v": "779ad3243dfa648f276240d260ff4ac1a1e83cc1364afb93d40c586905ce4338",
+        "serv_rf_ram_if.v": "abb39b6bdf4d335bd2f90f75ddb1a410500a1a51a3e9f170453cb491d98d8697",
+        "serv_rf_top.v": "89faedf7530c34305bfbffd261732d95016bf5627f10b7bbafaa8e1fd6cd49c9",
+        "serv_state.v": "f7f981a28ed92243d812b3e6d723a77ec9278c7690eb4a530edc136aed5319b3",
+        "serv_synth_wrapper.v": "ca429e8f6867acb12d702c9c7d1b592dbb81982c7915b75b6eed2962833ccdff",
+        "serv_top.v": "c35b88bed5732309069203b2d04421622eaae108d5bf5daef3de273daf43388e"
+      }
+    },
+    "femtorv_quark": {
+      "top": "FemtoRV32",
+      "clock": "clk",
+      "sources": {
+        "femtorv32_quark.v": "182e6d13bf5ab165b6eefaa22ae8d6a24ea45db6dd2dbd57dcfc5e81932097b7"
+      }
+    }
+  }
+}
