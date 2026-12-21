@@ -1,0 +1,175 @@
+{
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 3 5300U with Radeon Graphics",
+  "guest_total_bytes": 3755610112,
+  "guest_swap_total_bytes": 1073741824,
+  "rss_limit_bytes": 5500000000,
+  "guest_reserve_bytes": 536870912,
+  "rss_sample_interval_s": 0.025,
+  "timeouts_s": {
+    "evohdl": 600,
+    "yosys_abc": 120
+  },
+  "yosys": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)",
+  "abc": "ABC command line: \"version\".\n\nUC Berkeley, ABC 1.01 (compiled May  4 2025 16:37:33)",
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "compiler_flags": [
+    "-std=c++17",
+    "-O3",
+    "-shared",
+    "-fPIC",
+    "-pthread",
+    "-ffp-contract=off",
+    "-mavx2",
+    "-mpopcnt"
+  ],
+  "native_sources_git_tree": "754c31e7588da9875e1ea77082aeee6abbabc48b",
+  "mapper": {
+    "k": 3,
+    "max_cuts": 1,
+    "area_recovery_passes": 1
+  },
+  "liberty": "sky130_fd_sc_hd__tt_025C_1v80.lib",
+  "source_liberty_sha256": "ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9",
+  "liberty_sha256": "6cfcc1e678438d5fe8e27709396536f9de43480a831838460f2891bd3e39ec1b",
+  "liberty_cells": [
+    "sky130_fd_sc_hd__buf_1",
+    "sky130_fd_sc_hd__inv_1",
+    "sky130_fd_sc_hd__mux2_1",
+    "sky130_fd_sc_hd__nand2_1",
+    "sky130_fd_sc_hd__xor2_1"
+  ],
+  "cases": [
+    {
+      "and_nodes": 1000000,
+      "live_and_nodes": 1000000,
+      "depth": 613,
+      "inputs": 8192,
+      "outputs": 8192,
+      "modules": 1,
+      "instances": 0,
+      "seed": 1851936439,
+      "xor_feedback_ops": 77239,
+      "crossbar_mux_ops": 76903,
+      "full_adders": 76796,
+      "tail_ands": 2,
+      "input_sha256": "daf754cc0c913b4bb774d3bb74319b3730ecf2c6283629a17915a2d12d790283",
+      "arms": {
+        "evohdl": {
+          "status": "PASS",
+          "wall_s": 5.976,
+          "sampled_peak_rss_bytes": 371650560,
+          "peak_rss_bytes": 371650560,
+          "guest_min_available_bytes": 2829197312,
+          "returncode": 0,
+          "and_nodes": 1000000,
+          "graph_nodes": 1008193,
+          "aig_storage_bytes": 8065544,
+          "mapped_cells": 779165,
+          "mapper_wall_s": 4.857,
+          "cover_vectors": 64,
+          "kernel_peak_rss_bytes": 371240960
+        },
+        "yosys_abc": {
+          "status": "OOM (guest RAM guard)",
+          "wall_s": 36.319,
+          "sampled_peak_rss_bytes": 2638635008,
+          "peak_rss_bytes": 2638635008,
+          "guest_min_available_bytes": 533852160,
+          "returncode": -9,
+          "abc_pass_started": false,
+          "abc_extraction_finished": false,
+          "abc_process_started": false
+        }
+      }
+    },
+    {
+      "and_nodes": 5000000,
+      "live_and_nodes": 5000000,
+      "depth": 3037,
+      "inputs": 8192,
+      "outputs": 8192,
+      "modules": 1,
+      "instances": 0,
+      "seed": 1851936439,
+      "xor_feedback_ops": 384575,
+      "crossbar_mux_ops": 383427,
+      "full_adders": 385142,
+      "tail_ands": 0,
+      "input_sha256": "8ae4e2749fb4611e3b2d1d594e97a1a21570d9c5f89d087ae335e6b1e49e8a85",
+      "arms": {
+        "evohdl": {
+          "status": "PASS",
+          "wall_s": 30.038,
+          "sampled_peak_rss_bytes": 1762541568,
+          "peak_rss_bytes": 1762541568,
+          "guest_min_available_bytes": 1446207488,
+          "returncode": 0,
+          "and_nodes": 5000000,
+          "graph_nodes": 5008193,
+          "aig_storage_bytes": 40065544,
+          "mapped_cells": 3899617,
+          "mapper_wall_s": 23.236,
+          "cover_vectors": 64,
+          "kernel_peak_rss_bytes": 1762074624
+        },
+        "yosys_abc": {
+          "status": "OOM (guest RAM guard)",
+          "wall_s": 31.058,
+          "sampled_peak_rss_bytes": 2659426304,
+          "peak_rss_bytes": 2659426304,
+          "guest_min_available_bytes": 536559616,
+          "returncode": -9,
+          "abc_pass_started": false,
+          "abc_extraction_finished": false,
+          "abc_process_started": false
+        }
+      }
+    }
+  ],
+  "smoke_check": {
+    "and_nodes": 12000,
+    "live_and_nodes": 12000,
+    "depth": 18,
+    "inputs": 8192,
+    "outputs": 8192,
+    "modules": 1,
+    "instances": 0,
+    "seed": 1851936439,
+    "xor_feedback_ops": 907,
+    "crossbar_mux_ops": 916,
+    "full_adders": 933,
+    "tail_ands": 0,
+    "input_sha256": "a5e39ae694718ddfe09970752a6248315972357c7ed3bb080a4889b84095500f",
+    "arms": {
+      "evohdl": {
+        "status": "PASS",
+        "wall_s": 0.87,
+        "sampled_peak_rss_bytes": 50384896,
+        "peak_rss_bytes": 63283200,
+        "guest_min_available_bytes": 3065688064,
+        "returncode": 0,
+        "and_nodes": 12000,
+        "graph_nodes": 20193,
+        "aig_storage_bytes": 161544,
+        "mapped_cells": 8999,
+        "mapper_wall_s": 0.05,
+        "cover_vectors": 64,
+        "kernel_peak_rss_bytes": 63283200
+      },
+      "yosys_abc": {
+        "status": "PASS",
+        "wall_s": 5.432,
+        "sampled_peak_rss_bytes": 98217984,
+        "peak_rss_bytes": 98217984,
+        "guest_min_available_bytes": 3116871680,
+        "returncode": 0,
+        "abc_pass_started": true,
+        "abc_extraction_finished": true,
+        "abc_process_started": true,
+        "mapped_cells": 8259
+      }
+    }
+  },
+  "input_verification": "Independent binary AIGER decode, duplicate-fanin-pair check, reverse output reachability and SHA-256"
+}

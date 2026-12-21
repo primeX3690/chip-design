@@ -115,3 +115,20 @@ python3 tapeout_picorv32/synthesize.py --arm evohdl --work tapeout_picorv32/.wor
   --check-netlist tapeout_picorv32/netlist/picorv32_evohdl.v
 ```
 
+## Irregular scaling
+
+Each workload is a single combinational AIG with 8,192 inputs, 8,192 outputs, zero module instances, and exactly the stated number of structurally unique, output-reachable AND nodes. A fixed-seed LFSR drives XOR feedback taps, crossbar muxes, full-adder sum and carry logic, and occasional long-range fan-ins. Both arms read the same binary AIGER and map to the same 5-cell subset of SKY130 HD TT.
+
+| Live AIG ANDs | EvoHDL peak RSS (MiB) | EvoHDL wall (s) | EvoHDL result | Yosys + ABC peak RSS (MiB) | Yosys + ABC wall (s) | Yosys + ABC result |
+|---:|---:|---:|---|---:|---:|---|
+| 1,000,000 | 354.4 | 5.976 | PASS | 2,516.4 | 36.319 | OOM (guest RAM guard) |
+| 5,000,000 | 1,680.9 | 30.038 | PASS | 2,536.2 | 31.058 | OOM (guest RAM guard) |
+
+Yosys stopped in the AIGER frontend before the ABC pass at 1,000,000 and 5,000,000 live ANDs.
+
+The arms ran serially in an Ubuntu WSL2 guest with 3.50 GiB of usable RAM. The host CPU was the AMD Ryzen 3 5300U with Radeon Graphics. The monitor used a 5.5 GB process-tree RSS ceiling, a 120 s Yosys wall-time ceiling, and a 512 MiB guest-memory reserve. OOM (guest RAM guard) means the monitor stopped the arm to protect that reserve. RSS and time from stopped runs are observations through termination.
+
+EvoHDL used one native packed SoA graph and its area mapper with 3-input cuts, a per-node budget of 1 matched cut, and 1 recovery pass. The Yosys flow runs `read_aiger` and the default `abc -liberty` recipe. Wall time includes input loading, library setup, mapping, and result checks or statistics. Peak RSS is the sampled process-tree total, with the EvoHDL worker's kernel high-water mark also captured. EvoHDL validates the realized cover against the input AIG on 64 deterministic vectors. This is a capacity benchmark without formal equivalence, PPA measurement, or mapped netlist file export.
+
+[Raw irregular measurements and input hashes](irregular_scaling_results.json) · [Reproduction](README.md#irregular-scaling)
+

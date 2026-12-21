@@ -28,6 +28,58 @@ def verified(row):
     return row.get("lec") == "PASS" and row.get("status") == "PASS"
 
 
+def irregular_scaling_section(path):
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    lines = [
+        "## Irregular scaling",
+        "",
+        f"Each workload is a single combinational AIG with {data['cases'][0]['inputs']:,} inputs, "
+        f"{data['cases'][0]['outputs']:,} outputs, "
+        "zero module instances, and exactly the stated number of structurally unique, output-reachable AND nodes. "
+        "A fixed-seed LFSR drives XOR feedback taps, crossbar muxes, full-adder sum and carry logic, and "
+        f"occasional long-range fan-ins. Both arms read the same binary AIGER and map to the same "
+        f"{len(data['liberty_cells'])}-cell subset of SKY130 HD TT.",
+        "",
+        "| Live AIG ANDs | EvoHDL peak RSS (MiB) | EvoHDL wall (s) | EvoHDL result | Yosys + ABC peak RSS (MiB) | Yosys + ABC wall (s) | Yosys + ABC result |",
+        "|---:|---:|---:|---|---:|---:|---|",
+    ]
+    for case in data["cases"]:
+        evo, yosys = (case["arms"][arm] for arm in ("evohdl", "yosys_abc"))
+        lines.append(f"| {case['and_nodes']:,} | {evo['peak_rss_bytes'] / 2**20:,.1f} | {evo['wall_s']:.3f} "
+                     f"| {evo['status']} | {yosys['peak_rss_bytes'] / 2**20:,.1f} | {yosys['wall_s']:.3f} | {yosys['status']} |")
+    early_stops = [f"{case['and_nodes']:,}" for case in data["cases"]
+                   if not case["arms"]["yosys_abc"]["abc_pass_started"]]
+    if early_stops:
+        lines.extend(["", "Yosys stopped in the AIGER frontend before the ABC pass at "
+                          f"{' and '.join(early_stops)} live ANDs."])
+    guest_gib = data["guest_total_bytes"] / 2**30
+    mapper = data["mapper"]
+    lines.extend([
+        "",
+        f"The arms ran serially in an Ubuntu WSL2 guest with {guest_gib:.2f} GiB of usable RAM. "
+        f"The host CPU was the {data['cpu']}. "
+        f"The monitor used a {data['rss_limit_bytes'] / 10**9:g} GB process-tree RSS ceiling, a "
+        f"{data['timeouts_s']['yosys_abc']} s Yosys wall-time ceiling, and a "
+        f"{data['guest_reserve_bytes'] // 2**20} MiB guest-memory reserve. OOM (guest RAM guard) means the monitor "
+        "stopped the arm to protect that reserve. RSS and time from stopped runs are observations through termination.",
+        "",
+        f"EvoHDL used one native packed SoA graph and its area mapper with {mapper['k']}-input cuts, "
+        f"a per-node budget of {mapper['max_cuts']} matched cut, and {mapper['area_recovery_passes']} recovery pass. "
+        "The Yosys flow runs `read_aiger` and the default `abc -liberty` recipe. Wall time includes input loading, "
+        "library setup, mapping, and result checks or statistics. Peak RSS is the sampled process-tree total, with "
+        "the EvoHDL worker's kernel high-water mark also captured. EvoHDL validates the realized cover against the "
+        "input AIG on 64 deterministic vectors. This is a capacity benchmark without formal equivalence, "
+        "PPA measurement, or mapped netlist file export.",
+        "",
+        "[Raw irregular measurements and input hashes](irregular_scaling_results.json) · "
+        "[Reproduction](README.md#irregular-scaling)",
+        "",
+    ])
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", type=Path, default=HERE / ".work",
@@ -246,6 +298,7 @@ def main():
     lines.extend(["To reprove the published PicoRV32 netlist against RTL, run", "", "```sh",
                   "python3 tapeout_picorv32/synthesize.py --arm evohdl --work tapeout_picorv32/.work/rtl-check \\",
                   "  --check-netlist tapeout_picorv32/netlist/picorv32_evohdl.v", "```", ""])
+    lines.extend(irregular_scaling_section(HERE / "irregular_scaling_results.json"))
     (HERE / "SYNOPSYS_CHALLENGER_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
