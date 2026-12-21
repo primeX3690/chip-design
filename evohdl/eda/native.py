@@ -384,7 +384,7 @@ _MAPLIBS: Dict[tuple, "NativeMapLib"] = {}
 
 
 class NativeMapLib:
-    def __init__(self, tm):
+    def __init__(self, tm, power_aware=False):
         lib = tm.lib
         self.cells = lib.combinational_cells()
         self.cidx = {c.name: i for i, c in enumerate(self.cells)}
@@ -400,6 +400,11 @@ class NativeMapLib:
         gn, gf, gnp, gp = [], [], [], []
         for (n, f), cs in groups.items():
             picks = {min(cs, key=lambda c: (c.area, c.name)).name, min(cs, key=lambda c: (tm._delay[c.name], c.area, c.name)).name}
+            if power_aware:
+                def input_cap(cell):
+                    return sum(cell.pins[pin].capacitance for pin in cell.input_pins)
+
+                picks.add(min(cs, key=lambda c: (input_cap(c), c.area, c.leakage, c.name)).name)
             gn.append(n)
             gf.append(f)
             gnp.append(len(picks))
@@ -409,6 +414,10 @@ class NativeMapLib:
         self.k = tm.k
         self.inv = self.cidx[tm.inv.name]
         self.h = load().evo_maplib_new(len(self.cells), _ptr(area), _ptr(delay), self.inv, tm.k, len(gn), _ptr(gn), _ptr(gf), _ptr(gnp), _ptr(gp))
+        if power_aware and hasattr(load(), "evo_maplib_enable_power_priority"):
+            load().evo_maplib_enable_power_priority.argtypes = [C.c_void_p]
+            load().evo_maplib_enable_power_priority.restype = None
+            load().evo_maplib_enable_power_priority(self.h)
         self.delay = delay
 
     def __del__(self):
@@ -419,7 +428,7 @@ class NativeMapLib:
             pass
 
 
-def _maplib_key(tm) -> tuple:
+def _maplib_key(tm, power_aware=False) -> tuple:
     """Content key of a mapping library. It MUST cover everything NativeMapLib bakes in: the cell set, the areas (they decide the
     per-function-group `picks`), the nominal delays, K and the inverter. (v8 keyed on names only, so a jittered-area copy of the
     library silently reused the picks of whichever library was built first -> the result depended on call history, which differed
@@ -429,17 +438,20 @@ def _maplib_key(tm) -> tuple:
     h = hashlib.blake2b(digest_size=16)
     for c in cells:
         h.update(f"{c.name}|{c.area!r}|{tm._delay[c.name]!r};".encode())
-    return (tm.lib.name, h.hexdigest(), tm.k, tm.inv.name)
+        if power_aware:
+            caps = tuple(c.pins[pin].capacitance for pin in c.input_pins)
+            h.update(f"{caps!r}|{c.leakage!r};".encode())
+    return (tm.lib.name, h.hexdigest(), tm.k, tm.inv.name, power_aware)
 
 
 _MAPLIB_LRU = 24          # bounded: every jittered library is a different key
 
 
-def _maplib_for(tm) -> NativeMapLib:
-    key = _maplib_key(tm)
+def _maplib_for(tm, *, power_aware=False) -> NativeMapLib:
+    key = _maplib_key(tm, power_aware)
     ml = _MAPLIBS.pop(key, None)
     if ml is None:
-        ml = NativeMapLib(tm)
+        ml = NativeMapLib(tm, power_aware)
         while len(_MAPLIBS) >= _MAPLIB_LRU:
             _MAPLIBS.pop(next(iter(_MAPLIBS)))      # dict preserves insertion order -> oldest first (deterministic eviction)
     _MAPLIBS[key] = ml                              # (re)insert as most recently used

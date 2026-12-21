@@ -313,7 +313,7 @@ struct TTCtx {
     bool sub(const TT& a, const TT& b) const { for (int j = 0; j < nw; j++) if (a.w[j] & ~b.w[j]) return false; return true; }   // a subset of b
 };
 
-inline Aig resub(const Aig& old, int K = 8, int max_div = 48, bool zero_only = false) {
+inline Aig resub(const Aig& old, int K = 8, int max_div = 48, bool zero_only = false, bool extended = false) {
     Aig n; std::vector<int> m; n.copy_interface(old, m);
     int N = old.size();
     std::vector<int> fan(N, 0), fo_start(N + 1, 0), fo_list;
@@ -372,7 +372,7 @@ inline Aig resub(const Aig& old, int K = 8, int max_div = 48, bool zero_only = f
                 }
             }
             int Sz = 1 + (int)dead.size();
-            if (Sz >= 2) {
+            if (Sz >= 2 || extended) {
                 std::vector<int> ll = leaves; std::sort(ll.begin(), ll.end());
                 int nv = (int)ll.size();
                 TTCtx C; C.init(nv);
@@ -398,9 +398,11 @@ inline Aig resub(const Aig& old, int K = 8, int max_div = 48, bool zero_only = f
                 for (int x : cone) if (x != v && deadstamp[x] != cur) divs.push_back(x);
                 for (int x : divs) dstamp[x] = cur;
                 dstamp[v] = cur;
-                std::vector<int> frontier = divs;
-                for (int x : frontier) {
+                size_t frontier = divs.size();
+                for (size_t i = 0; i < (extended ? divs.size() : frontier); i++) {
+                    int x = divs[i];
                     for (int q = fo_start[x]; q < fo_start[x + 1]; q++) {
+                        if (extended && (int)divs.size() >= max_div * 2) break;
                         int y = fo_list[q];
                         if (dstamp[y] == cur || deadstamp[y] == cur || y >= v || (int)divs.size() >= max_div * 2) continue;
                         if (dstamp[old.f0[y] >> 1] == cur && dstamp[old.f1[y] >> 1] == cur && y != v) {
@@ -425,14 +427,16 @@ inline Aig resub(const Aig& old, int K = 8, int max_div = 48, bool zero_only = f
                 };
                 for (int side = 0; side < 2; side++) {
                     TT target = side ? C.cmp(tv) : tv; int flip = side;
+                    if (extended && C.eq(target, TT{})) consider(0, 3, flip, 0, 0, 0, 0, 0, 0);
                     for (const L& l : lits) if (C.eq(l.t, target)) consider(0, 0, flip, l.x, l.ph, 0, 0, 0, 0);
-                    if (zero_only) continue;
+                    if (zero_only || Sz == 1 || (extended && hasb && bcost == 0)) continue;
                     std::vector<const L*> cover;
                     for (const L& l : lits) if (C.sub(target, l.t)) cover.push_back(&l);
                     for (size_t i = 0; i < cover.size(); i++)
                         for (size_t j = i + 1; j < cover.size(); j++)
                             if (cover[i]->x != cover[j]->x && C.eq(C.land(cover[i]->t, cover[j]->t), target))
                                 consider(1, 1, flip, cover[i]->x, cover[i]->ph, cover[j]->x, cover[j]->ph, 0, 0);
+                    if (extended && (Sz == 2 || (hasb && bcost <= 1))) continue;
                     for (const L* c1 : cover) {
                         const TT& care = c1->t;
                         std::vector<const L*> xs;
@@ -454,7 +458,8 @@ inline Aig resub(const Aig& old, int K = 8, int max_div = 48, bool zero_only = f
                     auto img = [&](int x, int ph) { return m[x] ^ ph; };
                     if (bkind == 0) m[v] = img(bx[0], bp[0]) ^ bflip;
                     else if (bkind == 1) m[v] = n.AND(img(bx[0], bp[0]), img(bx[1], bp[1])) ^ bflip;
-                    else { int o = n.OR(img(bx[1], bp[1]), img(bx[2], bp[2])); m[v] = n.AND(img(bx[0], bp[0]), o) ^ bflip; }
+                    else if (bkind == 2) { int o = n.OR(img(bx[1], bp[1]), img(bx[2], bp[2])); m[v] = n.AND(img(bx[0], bp[0]), o) ^ bflip; }
+                    else m[v] = bflip;
                     done = true;
                 }
             }

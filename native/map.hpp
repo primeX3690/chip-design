@@ -20,7 +20,7 @@ namespace evo {
 
 static const double INF = std::numeric_limits<double>::infinity();
 
-struct Match { int cell; uint8_t perm[6]; uint8_t neg[6]; };
+struct Match { int cell; uint8_t perm[6]; uint8_t neg[6]; size_t group; };
 struct MKey { int n; uint64_t tt; bool operator==(const MKey& o) const { return n == o.n && tt == o.tt; } };
 struct MKeyHash { size_t operator()(const MKey& k) const { return (size_t)((k.tt * 0x9E3779B97F4A7C15ull) ^ ((uint64_t)k.n * 0xC2B2AE3D27D4EB4Full)); } };
 
@@ -32,7 +32,10 @@ struct MapLib {
     int k = 6;
     std::vector<MapGroup> groups;
     std::unordered_map<MKey, std::vector<Match>, MKeyHash> table;
+    struct PinTransform { std::array<uint8_t, 6> perm, neg; };
+    std::vector<std::vector<PinTransform>> pin_symmetries;
     bool has2 = false;
+    bool power_priority = false;
     // v12: NPN-signature bitset over every key of `table` (exact pre-filter: a signature miss proves there is no library match)
     static const int SIGBITS = 22;
     std::vector<uint64_t> sigbits;
@@ -81,15 +84,51 @@ struct MapLib {
     }
     void build() {
         table.clear(); has2 = false;
+        pin_symmetries.assign(groups.size(), {});
         sigbits.assign((size_t)1 << (SIGBITS - 6), 0);
         std::vector<std::pair<uint64_t, std::pair<std::array<uint8_t, 6>, std::array<uint8_t, 6>>>> orb;
-        for (const MapGroup& g : groups) {
+        for (size_t gi = 0; gi < groups.size(); gi++) {
+            const MapGroup& g = groups[gi];
+            PinTransform t{};
+            std::iota(t.perm.begin(), t.perm.end(), 0);
+            // Enumerate equivalent pin assignments for small cells once per function.
+            // For wide cells also check individual pin swaps, with a fixed search bound.
+            auto symmetry = [&]() {
+                for (int word = 0; word < (1 << g.n); word++) {
+                    int src = 0;
+                    for (int pin = 0; pin < g.n; pin++)
+                        src |= (((word >> t.perm[pin]) & 1) ^ t.neg[pin]) << pin;
+                    if (((g.f >> src) ^ (g.f >> word)) & 1) return false;
+                }
+                return true;
+            };
+            auto& transforms = pin_symmetries[gi];
+            if (g.n <= 3) {
+                static constexpr uint8_t permutations[][3] = {
+                    {0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}
+                };
+                for (const auto& pins : permutations) {
+                    if (g.n == 2 && pins[2] != 2) continue;
+                    std::copy(pins, pins + 3, t.perm.begin());
+                    for (int mask = 0; mask < (1 << g.n); mask++) {
+                        for (int pin = 0; pin < g.n; pin++) t.neg[pin] = (mask >> pin) & 1;
+                        if (symmetry()) transforms.push_back(t);
+                    }
+                }
+            } else {
+                transforms.push_back(t);
+                for (int i = 0; i < g.n; i++) for (int j = i + 1; j < g.n; j++) {
+                    std::swap(t.perm[i], t.perm[j]);
+                    if (symmetry()) transforms.push_back(t);
+                    std::swap(t.perm[i], t.perm[j]);
+                }
+            }
             orbit(g.f, g.n, orb);
             if (g.n == 2) has2 = true;
             for (auto& e : orb) {
                 auto& lst = table[MKey{g.n, e.first}];
                 for (int c : g.picks) {
-                    Match m; m.cell = c;
+                    Match m; m.cell = c; m.group = gi;
                     for (int i = 0; i < 6; i++) { m.perm[i] = e.second.first[i]; m.neg[i] = e.second.second[i]; }
                     lst.push_back(m);
                 }
@@ -247,6 +286,8 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
     const double inv_a = area[L.inv], inv_d = L.delay[L.inv];
     // v12 power-aware cost: area + w_power * (cell leakage + sum over pins of 0.5*alpha(leaf)*(pin cap + wire)*Vdd^2*f); identical to the area DP when pw is off
     const bool pw_on = pw && pw->on() && L.pcap6.size() >= (size_t)6 * L.area.size() && L.leak_uw.size() >= L.area.size();
+    const bool power_priority = L.power_priority && pw_on;
+    const bool area_seed = power_priority && delay_obj && delay_target > 0 && pareto_k == 0;
     auto cell_cost = [&](int cell, const int* fin, int nf) -> double {
         double c = area[cell];
         if (pw_on) { double sw = 0.0; for (int j = 0; j < nf; j++) sw += (double)pw->alpha[fin[j] >> 1] * (L.pcap6[(size_t)cell * 6 + j] + pw->wire_cap); c += pw->w_power * (L.leak_uw[cell] + pw->k_dyn * sw); }
@@ -263,7 +304,7 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
         switch (c.kind) { case C_INV: return inv_d; case C_CELL: return L.delay[c.cell]; default: return 0.0; }
     };
     auto keylt = [&](double c1, double a1, double c2, double a2) {      // (c1,a1) < (c2,a2) for the objective
-        if (!delay_obj) return c1 < c2 || (c1 == c2 && a1 < a2);
+        if (!delay_obj || area_seed) return c1 < c2 || (c1 == c2 && a1 < a2);
         return a1 < a2 || (a1 == a2 && c1 < c2);
     };
     std::vector<int> order; std::vector<uint8_t> is_member(N, 0);
@@ -326,23 +367,17 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
     };
 
     // ---- pass 1
-    ChunkPool<CutEnt> cpool;
-    std::vector<int> cstart(N, 0), ccnt(N, 0);
     for (int v = 1; v < N; v++) {
         if (g.kd(v) != K_A) {
-            cstart[v] = (int)cpool.size(); ccnt[v] = 1;
-            CutEnt e; e.c.n = 1; e.c.v[0] = v; e.tt = 2; cpool.push_back(e);
             Cand lf; lf.kind = C_LEAF;
             choice[2 * (size_t)v] = lf; cost[2 * (size_t)v] = 0.0; arr[2 * (size_t)v] = 0.0;
             choice[2 * (size_t)v + 1] = mk_inv(v, 1); cost[2 * (size_t)v + 1] = inv_cost(v); arr[2 * (size_t)v + 1] = inv_d;
         }
     }
-    // the cut lists of non-AND nodes were appended out of order; rebuild a clean pool in node order
     ChunkPool<CutEnt> pool2;
     std::vector<int> st2(N, 0), cc2(N, 0);
     auto leaf_ent = [&](int v) { CutEnt e; e.c.n = 1; e.c.v[0] = v; e.tt = 2; return e; };
-    std::vector<std::pair<Cut, std::array<uint64_t, 1>>> dummy; (void)dummy;
-    std::vector<Cut> merged_c; std::vector<CutEnt> merged_src;
+    std::vector<Cut> merged_c;
     struct Src { Cut la, lb; uint64_t ta, tb; int ca, cb, sp; };
     std::vector<Src> merged_s;
     struct Scored { double score; int len; Cut cut; };
@@ -396,7 +431,10 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
         }
         // matching
         std::vector<Scored> scored;
-        struct PerCut { std::vector<std::pair<int, Cand>> lst; };
+        struct PerCut {
+            std::vector<std::pair<int, Cand>> lst;
+            double phase[2] = {INF, INF};
+        };
         std::vector<PerCut> per(kept.size());
         v_rleaves.resize(kept.size()); v_rtt.resize(kept.size() + 4); v_rm.resize(kept.size() + 4); v_rsig.resize(kept.size() + 4);
         for (size_t q = 0; q < kept.size(); q++) {          // support reduction of every cut first (so the NPN signatures can be batched)
@@ -425,8 +463,8 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
             if (cut.n == 0) continue;
             Cut leaves = v_rleaves[q]; uint64_t rtt = v_rtt[q];
             int m = leaves.n;
-            double best_score = INF;
             for (int ph = 0; ph < 2; ph++) {
+                double& best_score = per[q].phase[ph];
                 uint64_t target = ph == 0 ? rtt : (rtt ^ FULLm(m));
                 if (m == 0) {
                     Cand c; c.kind = C_CONST; c.cell = (int16_t)((target & 1) ? 1 : 0);
@@ -444,15 +482,34 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
                 if (it == L.table.end()) continue;
                 for (const Match& mt : it->second) {
                     Cand c; c.kind = C_CELL; c.cell = (int16_t)mt.cell; c.nf = (int8_t)m;
-                    double sum = 0.0;
-                    for (int j = 0; j < m; j++) { c.fin[j] = leaves.v[mt.perm[j]] * 2 + mt.neg[j]; sum += cost[c.fin[j]] / est[c.fin[j] >> 1]; }
-                    double cs = cell_cost(mt.cell, c.fin, m) + sum;
-                    if (pw_on && pw->cut_w_delay != 0.0) { double am = 0.0; for (int j = 0; j < m; j++) am = std::max(am, arr[c.fin[j]]); cs += pw->cut_w_delay * am; }   // cut-priority weight
+                    for (int j = 0; j < m; j++) c.fin[j] = leaves.v[mt.perm[j]] * 2 + mt.neg[j];
+                    auto score = [&](const Cand& candidate) {
+                        const double cell = cell_cost(candidate.cell, candidate.fin, m);
+                        double total = L.power_priority ? cell : 0, latest = 0;
+                        for (int j = 0; j < m; j++) {
+                            int f = candidate.fin[j];
+                            total += cost[f] / est[f >> 1];
+                            latest = std::max(latest, arr[f]);
+                        }
+                        if (!L.power_priority) total += cell;
+                        return total + (pw_on ? pw->cut_w_delay * latest : 0);
+                    };
+                    double cs = score(c);
+                    if (power_priority) {
+                        Cand original = c;
+                        // Keep one binding per cell and cut. The cut/candidate pools remain bounded.
+                        for (const auto& t : L.pin_symmetries[mt.group]) {
+                            Cand bound = original;
+                            for (int j = 0; j < m; j++) bound.fin[j] = original.fin[t.perm[j]] ^ t.neg[j];
+                            double candidate_score = score(bound);
+                            if (candidate_score < cs - 1e-12) { c = bound; cs = candidate_score; }
+                        }
+                    }
                     best_score = std::min(best_score, cs);
                     per[q].lst.push_back({ph, c});
                 }
             }
-            scored.push_back({best_score, cut.n, cut});
+            scored.push_back({std::min(per[q].phase[0], per[q].phase[1]), cut.n, cut});
             // remember which entry index: store q in len field high bits is messy; keep parallel map below
         }
         // scored.sort() by (score, len, cut)
@@ -468,7 +525,19 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
             return cut_less(scored[x].cut, scored[y].cut);
         });
         std::vector<int> top, extra;                         // indices into `kept`
-        for (int si : sord) if (scored[si].score < INF && (int)top.size() < max_cuts) top.push_back(sidx[si]);
+        // Reserve each phase's cheapest direct cut before filling the shared budget.
+        if (power_priority && max_cuts >= 2) {
+            for (int ph = 0; ph < 2; ph++) {
+                int best = -1;
+                for (int si : sord) {
+                    int q = sidx[si];
+                    if (per[q].phase[ph] < (best < 0 ? INF : per[best].phase[ph])) best = q;
+                }
+                if (best >= 0 && (top.empty() || top.front() != best)) top.push_back(best);
+            }
+        }
+        for (int si : sord) if (scored[si].score < INF && (int)top.size() < max_cuts &&
+                                std::find(top.begin(), top.end(), sidx[si]) == top.end()) top.push_back(sidx[si]);
         for (int si : sord) if (scored[si].score == INF && (int)extra.size() < 3) extra.push_back(sidx[si]);
         t0.clear(); t1.clear(); auto& c0 = t0; auto& c1 = t1;
         auto same = [](const Cand& x, const Cand& y) {
@@ -490,7 +559,7 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
         cc2[v] = (int)pool2.size() - base;
         if (!select(v)) return R;
     }
-    cpool.clear();
+    pool2.clear();
 
     // ---- reference counting helpers (recursive; callers run on a big-stack thread)
     std::vector<int> refs(2 * (size_t)N, 0);
@@ -645,20 +714,35 @@ inline MapResult map_aig(const Aig& g, const MapLib& L, const double* area_in, b
         double req_out = INF;
         if (delay_obj) { req_out = 0.0; for (int l : roots) req_out = std::max(req_out, arr[(l >> 1) * 2 + (l & 1)]);
             if (pareto_dmin >= 0) req_out = pareto_dmin;                       // Pareto DP: D_min is the true fastest arrival, not the cover's
-            R.dmin = req_out; req_out = std::max(req_out * (1.0 + delay_slack), delay_target); R.dreq = req_out; }
+            R.dmin = req_out;
+            req_out = area_seed ? delay_target : std::max(req_out * (1.0 + delay_slack), delay_target);
+            R.dreq = req_out;
+        }
         for (int pass = 0; pass < recovery_passes; pass++) {
             rebuild_refs();
             std::vector<double> req;
             if (req_out != INF) {
                 req.assign(2 * (size_t)N, INF);
                 for (int l : roots) { size_t k = (size_t)(l >> 1) * 2 + (l & 1); req[k] = std::min(req[k], req_out); }
-                for (int v = N - 1; v >= 1; v--)
-                    for (int ph = 1; ph >= 0; ph--) {
-                        size_t k = 2 * (size_t)v + ph;
-                        if (refs[k] <= 0) continue;
-                        const Cand& cd = choice[k]; double r = req[k];
-                        for (int i = 0; i < cd.nf; i++) req[cd.fin[i]] = std::min(req[cd.fin[i]], r - cand_delay(cd));
+                auto propagate = [&](size_t key) {
+                    if (refs[key] <= 0) return;
+                    const Cand& cd = choice[key];
+                    for (int i = 0; i < cd.nf; i++)
+                        req[cd.fin[i]] = std::min(req[cd.fin[i]], req[key] - cand_delay(cd));
+                };
+                if (L.power_priority) {
+                    for (auto it = order.rbegin(); it != order.rend(); ++it) {
+                        const size_t key = 2 * (size_t)*it;
+                        const int first = choice[key].kind == C_INV ? 0 : 1;
+                        propagate(key + first);
+                        propagate(key + (first ^ 1));
                     }
+                } else {
+                    for (int v = N - 1; v >= 1; --v) {
+                        propagate(2 * (size_t)v + 1);
+                        propagate(2 * (size_t)v);
+                    }
+                }
             }
             int changed = 0;
             for (int v : order) {

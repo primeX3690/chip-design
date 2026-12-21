@@ -14,8 +14,8 @@ Actions                +/- one step on each of five knobs (or no-op):
                          w_power      mapper area<->power exchange rate (um^2 per uW)   (area / delay / power cut-priority trade)
                          lr_eta       LR sub-gradient step size                        lr_W  penalty weight
                          rat          boundary RAT budget: extra required-time margin (ns) held back on every endpoint (clock uncertainty)
-Reward                 improvement of the log of the objective, r = -(log J_t - log J_{t-1}) * 10,  J = EDAP = P * T^2 * A  (PDP / EDP / PDAP selectable),
-                       with a smooth penalty when the timing target is missed.  Learning: tabular epsilon-greedy Q-learning (TD(0)), warm-started by a
+Reward                 improvement of the log of the objective, r = -(log J_t - log J_{t-1}) * 10. The area_power objective prioritizes
+                       timing closure and then ranks by squared cell area times switching power. Learning: tabular epsilon-greedy Q-learning (TD(0)), warm-started by a
                        cross-entropy-method policy search over the knob vector (the "policy search" half).  Q-table and best knobs persist as JSON, so what is learned on
                        one tile transfers to the next one (the state is relative, not absolute).
 The agent returns the best knobs it has ever measured -- pass 0 (the default run) is always a candidate, so the result is never worse than the default.
@@ -40,11 +40,19 @@ KNOBS: Dict[str, Tuple[float, float, float]] = {      # name -> (low, high, step
 }
 DEFAULTS = {"margin": 0.0, "cut_w_delay": 0.0, "w_power": 12.0, "lr_eta": 6.0, "rat": 0.0}
 ACTIONS = [None] + [(k, s) for k in KNOBS for s in (+1, -1)]
-OBJECTIVES = ("pdp", "edp", "edap")
+OBJECTIVES = ("pdp", "edp", "edap", "area_power")
 
 
 def objective_value(m: dict, objective: str = "edap") -> float:
     p_mw = max(m["power_mw"], 1e-12); t = max(m["period_ns"], 1e-9); a = max(m["area_um2"], 1e-9)
+    if objective == "area_power":
+        # Double the weight of a relative area change and use switching power when available.
+        switching = max(m.get("switching_mw", p_mw), 1e-12)
+        cost = (a / 1000) ** 2 * (switching + 0.1 * p_mw)
+        slack = m["wns_ns"]
+        if slack < 0:
+            return 1.0 + (-slack / max(m.get("target_ns", t), 1e-9))
+        return cost / (1.0 + cost)
     return {"pdp": p_mw * t, "edp": p_mw * t * t, "edap": p_mw * t * t * a * 1e-3}[objective]
 
 
@@ -69,25 +77,34 @@ class PPAEnv:
         T0 = self.base.get("period_ns", self.base_params.get("period", 10.0))
         p = dict(self.base_params)
         tgt = T0 * (1.0 + knobs["margin"])
+        if self.objective == "area_power":
+            # Keep the design clock fixed. The margin adjusts only the search budget.
+            tgt = self.base_params.get("period", 10.0)
         p.update({"size_target": tgt, "map_target": tgt, "period": tgt, "cut_w_delay": knobs["cut_w_delay"], "w_power": knobs["w_power"], "lr_eta": knobs["lr_eta"],
                   "unc": knobs["rat"], "lec": 1, "global_size": 0})
+        if self.objective == "area_power":
+            p.update(size_target=tgt * (1.0 + knobs["margin"]), map_target=tgt * (1.0 + knobs["margin"]))
         t = time.time()
         r = nh.run_tile(self.hl, self.nat, p, self.store_path)
         self.seconds += time.time() - t; self.passes += 1
         if r.get("rc"):
             raise RuntimeError("tile synthesis failed in the RL loop")
         m = {"period_ns": r["min_period_ns"] + knobs["rat"], "wns_ns": r["wns_ns"], "target_ns": tgt, "area_um2": r["area_um2"], "power_mw": (r["dyn_uw"] + r["leak_uw"]) * 1e-3,
+             "switching_mw": r["dyn_uw"] * 1e-3,
              "cells": r["cells"], "ands_opt": r["ands_opt"], "ilm_cells": r["ilm_cells"]}
-        m["met"] = r["min_period_ns"] <= tgt + 1e-9
+        m["met"] = r["wns_ns"] >= 0 if self.objective == "area_power" else r["min_period_ns"] <= tgt + 1e-9
         j = objective_value(m, self.objective)
-        if not m["met"]:
+        if not m["met"] and self.objective != "area_power":
             j *= 1.0 + self.penalty * (r["min_period_ns"] - tgt) / tgt
         m["verified"] = r.get("lec") == 1                      # 1 = proven equivalent; 0 = different; 2 = unknown
         if not m["verified"]:
             from verification.cec_checker import FAIL, UNKNOWN, Verdict, log_invalid
             v = Verdict(FAIL if r.get("lec") == 0 else UNKNOWN, "native-tile-lec", f"tile LEC code {r.get('lec')}")
             log_invalid(v, "rl_tile", json.dumps(knobs, sort_keys=True), context="rl")
-            j = (self.base.get("J") or j) * self.INVALID_J_FACTOR          # heavy negative reward
+            reference = self.base.get("J") or j
+            if self.objective == "area_power":
+                reference = max(1.0, reference)
+            j = reference * self.INVALID_J_FACTOR
         m["J"] = j
         return m
 
@@ -103,7 +120,8 @@ class PPAEnv:
         return self.state(self.last)
 
     def state(self, m: dict) -> Tuple[int, ...]:
-        s = (m["target_ns"] - (m["period_ns"] - 0.0)) / max(m["target_ns"], 1e-9)                  # + = margin, - = missed
+        slack = m["wns_ns"] if self.objective == "area_power" else m["target_ns"] - m["period_ns"]
+        s = slack / max(m["target_ns"], 1e-9)
         sb = 0 if s < -0.05 else 1 if s < 0 else 2 if s < 0.05 else 3
         ab = 0 if m["area_um2"] < 0.95 * self.base["area_um2"] else 1 if m["area_um2"] < 1.05 * self.base["area_um2"] else 2
         pb = 0 if m["power_mw"] < 0.95 * self.base["power_mw"] else 1 if m["power_mw"] < 1.05 * self.base["power_mw"] else 2

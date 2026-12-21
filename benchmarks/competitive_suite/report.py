@@ -1,5 +1,6 @@
 """Summarize completed paired measurements without imputing missing samples."""
 
+import argparse
 import csv
 import json
 import math
@@ -28,6 +29,12 @@ def verified(row):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--work-dir", type=Path, default=HERE / ".work",
+                        help="Directory containing the tuning and proof checkpoints for the published CSV")
+    parser.add_argument("--toolchain", help="Tool versions recorded for the published measurements")
+    args = parser.parse_args()
+    work = args.work_dir.resolve()
     with (HERE / "results.csv").open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
     designs, scaling = {}, {}
@@ -40,26 +47,70 @@ def main():
                       if verified(arms.get("evohdl", {})) and verified(arms.get("abc_fast", {}))
                       and not verified(arms.get("abc_liberty", {}))]
     training = []
-    for case in (HERE / ".work").glob("*/evohdl/tuning.json"):
+    for case in work.glob("*/evohdl/tuning.json"):
         data = json.loads(case.read_text(encoding="utf-8"))
         if "winner" in data:
             training.append({"design": case.parent.parent.name, **data})
-    training_path = HERE / "tuning_results.json"
+    training_path = (HERE if work == HERE / ".work" else work) / "tuning_results.json"
     if training:
         training_path.write_text(json.dumps(sorted(training, key=lambda item: item["design"]), indent=2) + "\n", encoding="utf-8")
     elif training_path.exists():
         training = json.loads(training_path.read_text(encoding="utf-8"))
-    lines = ["# EvoHDL competitive synthesis benchmark", "",
-             f"{len(pairs)} of 23 public designs passed equivalence in both arms with the default ABC recipe. "
-             f"Verified fast-recipe fallbacks bring comparison coverage to {len(pairs) + len(fallback_pairs)} of 23. "
-             "The project suite covers 20 EPFL designs and three full RISC-V cores. The Liberty corner is SKY130 HD TT, 25 °C, 1.80 V.", "",
-             "## Measured results against Yosys + ABC", "",
-             "| Metric | Mean reduction vs ABC | Verified pairs with measurements |", "|---|---:|---:|"]
+    evo_proofs = sum(arms.get("evohdl", {}).get("lec") == "PASS" for arms in designs.values())
+    coverage = (f"EvoHDL passed formal equivalence on {evo_proofs} of 23 public designs. "
+                f"{len(pairs)} passed in both arms with the default ABC recipe. ")
+    if fallback_pairs:
+        coverage += f"Verified fast-recipe fallbacks bring comparison coverage to {len(pairs) + len(fallback_pairs)} of 23. "
+    lines = ["# EvoHDL competitive synthesis benchmark", "", coverage +
+             "The project suite covers 20 EPFL designs and three full RISC-V cores. The Liberty corner is SKY130 HD TT, 25 °C, 1.80 V."]
+    if args.toolchain:
+        lines.extend(["", f"Measurements used {args.toolchain}."])
+    lines.extend(["", "## Measured results against Yosys + ABC", "",
+                  "| Metric | Mean reduction vs ABC | Verified pairs with measurements |", "|---|---:|---:|"])
     for label, key in (("Cell area", "area_um2"), ("Estimated power", "power_mw"), ("Critical path", "critical_path_ns"),
                        ("Peak process-tree RSS", "peak_rss_mb"), ("Wall-clock time", "wall_s")):
         improvement, count = average_reduction(pairs, key)
         formatted = f"{improvement:+.2f}%" if improvement is not None else "Unavailable"
         lines.append(f"| {label} | {formatted} | {count} |")
+    measured = [(evo, abc) for evo, abc in pairs
+                if all(value(row, field) is not None for row in (evo, abc)
+                       for field in ("area_um2", "power_mw", "wns_ns"))]
+    if measured:
+        totals = {}
+        for key in ("area_um2", "power_mw"):
+            baseline = sum(float(abc[key]) for _, abc in measured)
+            if baseline > 0:
+                totals[key] = 100 * (1 - sum(float(evo[key]) for evo, _ in measured) / baseline)
+        if len(totals) == 2:
+            lines.extend(["", f"Across the {len(measured)} fully measured pairs, the reduction in total cell area was "
+                          f"{totals['area_um2']:+.2f}% and the reduction in total estimated power was {totals['power_mw']:+.2f}%."])
+    timing_closed = [(evo, abc) for evo, abc in measured if min(float(evo["wns_ns"]), float(abc["wns_ns"])) >= 0]
+    area, _ = average_reduction(timing_closed, "area_um2")
+    power, _ = average_reduction(timing_closed, "power_mw")
+    if len(timing_closed) == len(measured) and timing_closed:
+        lines.extend(["", f"All {len(timing_closed)} measured pairs met the 50 ns constraint in both arms."])
+    elif timing_closed:
+        lines.extend(["", f"{len(timing_closed)} measured pairs met the 50 ns constraint in both arms. "
+                      f"Their mean area and power reductions were {area:+.2f}% and {power:+.2f}%."])
+    if len(timing_closed) < 23 or area is None or power is None or area < 5 or power < 5:
+        lines.extend(["", "The suite-wide target is still open. It requires 100% formal equivalence, "
+                      "timing closure, and at least 5% reduction in both mean cell area and estimated power."])
+    timing_misses = [(name, arm, float(row["wns_ns"]))
+                     for name, arms in sorted(designs.items()) for arm, row in sorted(arms.items())
+                     if arm in ("evohdl", "abc_liberty") and verified(row)
+                     and row.get("wns_ns") and float(row["wns_ns"]) < 0]
+    if timing_misses:
+        lines.extend(["", "| Design | Arm | Setup WNS (ns) |", "|---|---|---:|"])
+        lines.extend(f"| {name} | {arm} | {slack:.3f} |" for name, arm, slack in timing_misses)
+
+    pico = designs.get("picorv32", {})
+    if all(verified(pico.get(arm, {})) for arm in ("evohdl", "abc_liberty")):
+        lines.extend(["", "### PicoRV32", "",
+                      "| Arm | Cells | Area (µm²) | Estimated power (mW) | Setup WNS (ns) | Formal |",
+                      "|---|---:|---:|---:|---:|---|"])
+        for arm, label in (("evohdl", "EvoHDL"), ("abc_liberty", "Yosys + ABC")):
+            row = pico[arm]
+            lines.append(f"| {label} | {row['cells']} | {row['area_um2']} | {row['power_mw']} | {row['wns_ns']} | {row['lec']} |")
     lines.extend(["", "Each design contributes equally. A negative reduction means EvoHDL used more of that metric.", "",
                   "Both arms use the same Yosys elaboration and register mapping. EvoHDL maps the logic using native area, delay, and power-aware search. "
                   "The reference arm uses the default `abc -liberty` mapping flow. Independent cut-point equivalence checks compare the emitted gates "
@@ -70,26 +121,35 @@ def main():
                   "The timing and power estimates precede placement and routing. Power is vectorless. Runtime and peak RSS include the monitored "
                   "end-to-end synthesis and proof worker. Peak RSS is a sampled aggregate in decimal MB. The worker stops at 2,600 MiB of aggregate "
                   "RSS or below 384 MiB of guest memory available. This host uses OpenSTA through its existing local container wrapper. "
-                  "The sampled synthesis RSS covers the worker tree, and the wall time includes waiting for OpenSTA. Jobs overlapped with the "
-                  "physical run, so runtime measurements reflect this shared WSL session. Timing and power replays use the proved gate netlist "
-                  "by hash and retain the original synthesis worker runtime and memory measurements.", "",
-                  "[Raw measurements](results.csv) · [Input hashes](source_manifest.json) · [Tuning records](tuning_results.json)", "",
+                  "The sampled synthesis RSS covers the worker tree, and the wall time includes waiting for OpenSTA. "
+                  "Runtime measurements reflect a shared WSL session. "
+                  "Timing and power replays use the proved gate netlist by hash and retain the original synthesis worker runtime and memory measurements.", "",
+                  "[Raw measurements](results.csv) · [Input hashes](source_manifest.json)", "",
                   "[EPFL benchmarks](https://github.com/lsils/benchmarks) · [SERV source](https://github.com/olofk/serv) · "
                   "[FemtoRV source](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV)", "",
+                  "## Mapping changes", "",
+                  "The earlier checked-in PicoRV32 comparison recorded 6,517 EvoHDL cells and 5,831 Yosys + ABC cells. "
+                  "In that run, the EvoHDL cone used 544 clock inverters and the ABC cone used 93. EvoHDL also skipped Boolean "
+                  "optimization on the full cone when tuning used a smaller window. The refreshed flow runs a bounded rewrite and "
+                  "resubstitution pass on the full cone where its size permits, then uses Liberty area, leakage, and switching capacitance "
+                  "to rank candidate cuts and equivalent pin bindings.", "",
                   "## Autonomous PPA search", "",
                   "The fixed seed and bounded trial counts require no tuning flags. The search uses EvoHDL’s cross-entropy population search, "
-                  "tabular Q-learning, and Bayesian tuner. It scores the native candidates with power × delay² × area and emits the top "
-                  "candidate that passed native proof. For large logic cones, the tuning trials use a deterministic window of the design's AIG, "
-                  "then transfer the selected mapper and sizing weights to the full cone at the design clock. The complete emitted netlist must "
+                  "tabular Q-learning, and Bayesian tuner. The area and power objective ranks timing-feasible candidates by squared cell area "
+                  "and estimated switching power. For large logic cones, tuning uses a deterministic window before candidate evaluation on the full "
+                  "cone at the design clock. The optimization shares mux select decoding where the same selector sequence drives a bank of complete "
+                  "mux trees. On small, deep cones, OpenSTA compares covers of the original and optimized AIG before the final choice. "
+                  "The complete emitted netlist must "
                   "pass the independent cut-point proof. The reported OpenSTA metrics use the same estimator for both arms.", ""])
     wins = [case for case in training if case["winner"] != "default"]
     lines.append(f"The search selected a tuned recipe on {len(wins)} of {len(training)} designs with a recorded winner.")
     training_reductions = []
     for case in training:
-        scores = {candidate["recipe"]: candidate["edap"] for candidate in case.get("candidates", []) if candidate["lec"] == 1}
+        scores = {candidate["recipe"]: candidate.get("cost", candidate.get("edap"))
+                  for candidate in case.get("candidates", []) if candidate["lec"] == 1}
         if scores.get("default") and case["winner"] in scores:
             training_reductions.append(100 * (1 - scores[case["winner"]] / scores["default"]))
-    if training_reductions:
+    if training_reductions and all(case.get("objective") != "area_power" for case in training):
         lines.extend(["", f"On the {len(training_reductions)} comparable training circuits or windows, the selected recipe reduced the native cost "
                       f"by {statistics.mean(training_reductions):.2f}% on average against EvoHDL’s default recipe. The full-design comparison uses OpenSTA."])
     incomplete = [(name, arm, row) for name, arms in sorted(designs.items()) for arm, row in sorted(arms.items())
@@ -101,16 +161,31 @@ def main():
             if row.get("area_um2"):
                 details += " · recovered netlist measurements recorded in the CSV"
             lines.append(f"- `{name}` / `{arm}` · {details}")
+    manifest = HERE / "source_manifest.json"
+    if manifest.exists():
+        expected = json.loads(manifest.read_text(encoding="utf-8"))["designs"]
+        pending = [f"`{name}` / `{arm}`" for name in sorted(expected)
+                   for arm in ("evohdl", "abc_liberty") if arm not in designs.get(name, {})]
+        if pending:
+            lines.extend(["", "Arms awaiting a recorded result include " + ", ".join(pending) + "."])
     fast = [(name, arms["abc_fast"]) for name, arms in sorted(designs.items()) if "abc_fast" in arms]
     if fast:
         lines.extend(["", "## ABC fast-profile measurements", "",
                       "These additional rows use the documented Yosys fast Liberty recipe and have their own entries in the raw CSV. "
                       "The headline statistics use the default ABC recipe. "
                       "[Yosys ABC documentation](https://yosyshq.readthedocs.io/projects/yosys/en/v0.53/cmd/abc.html)", ""])
-        lines.extend(f"- `{name}` · {row['status']} · equivalence {row['lec']}" for name, row in fast)
+        lines.extend(["| Design | Fast arm status | Formal | EvoHDL area reduction | EvoHDL power reduction |",
+                      "|---|---|---|---:|---:|"])
+        for name, abc in fast:
+            evo = designs[name].get("evohdl", {})
+            pair = [(evo, abc)] if verified(evo) and verified(abc) else []
+            reductions = [average_reduction(pair, field)[0] for field in ("area_um2", "power_mw")]
+            area, power = (f"{reduction:+.2f}%" if reduction is not None else "Unavailable"
+                           for reduction in reductions)
+            lines.append(f"| {name} | {abc['status']} | {abc['lec']} | {area} | {power} |")
     timeouts = []
     for arm, label in (("abc_liberty", "default ABC"), ("abc_fast", "fast ABC")):
-        log = HERE / ".work/hyp" / arm / "recover-abc.log"
+        log = work / "hyp" / arm / "recover-abc.log"
         if (log.exists() and "Timed out after 420 seconds." in log.read_text(encoding="utf-8", errors="replace")
                 and not verified(designs.get("hyp", {}).get(arm, {}))):
             timeouts.append(label)
@@ -165,9 +240,12 @@ def main():
                   "The suite uses the staged native library built by the PicoRV32 bootstrap. Supply a separate scratch volume for large intermediate files. "
                   "`--cached-sta` uses the locally installed LibreLane tool image on hosts without a standalone OpenSTA binary.",
                   "", "```sh", "bash tapeout_picorv32/bootstrap.sh",
-                  "python3 benchmarks/competitive_suite/run_suite.py --resume --scratch-dir /path/to/scratch",
-                  "python3 benchmarks/competitive_suite/scale.py",
-                  "python3 benchmarks/competitive_suite/report.py", "```", ""])
+                  "python3 benchmarks/competitive_suite/run_suite.py \\",
+                  "  --work-dir benchmarks/competitive_suite/.work/recheck --scratch-dir /path/to/scratch",
+                  "```", "", "The recheck directory contains the resulting CSV and proof logs.", ""])
+    lines.extend(["To reprove the published PicoRV32 netlist against RTL, run", "", "```sh",
+                  "python3 tapeout_picorv32/synthesize.py --arm evohdl --work tapeout_picorv32/.work/rtl-check \\",
+                  "  --check-netlist tapeout_picorv32/netlist/picorv32_evohdl.v", "```", ""])
     (HERE / "SYNOPSYS_CHALLENGER_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

@@ -28,7 +28,7 @@ def prepare_structural(args, design, lib, work):
     from benchmarks.run_industry_ppa import put_module, quote, read_module, yosys
     from verification.blif import read_blif
 
-    args.timeout = 600
+    args.timeout = max(args.timeout, 600)
     files = " ".join(quote(path) for path in design.files)
     yosys(args, work, "prepare", [f"read_verilog -sv {files}", f"hierarchy -check -top {design.top}",
                                   "proc -noopt", "flatten -noscopeinfo", "simplemap", "setundef -zero",
@@ -52,7 +52,7 @@ def prepare_large_comb(args, design, lib, work):
     from benchmarks.run_industry_ppa import put_module
     from verification.blif import read_blif, write_blif
 
-    args.timeout = 600
+    args.timeout = max(args.timeout, 600)
     shutil.copyfile(design.files[0], work / "original.v")
     (work / "lower.abc").write_text("read_verilog original.v\nstrash\nwrite_blif original.blif\n", encoding="utf-8")
     with (work / "lower.log").open("w", encoding="utf-8") as log:
@@ -122,8 +122,8 @@ def extract(source, target, accept):
                         shutil.copyfileobj(data, out)
 
 
-def assets(work):
-    src = work / "sources"
+def assets(work, sources=None):
+    src = sources or work / "sources"
     epfl, serv, femto = (src / name for name in ("epfl", "serv", "femtorv"))
     for directory in (epfl, serv, femto):
         directory.mkdir(parents=True, exist_ok=True)
@@ -164,19 +164,25 @@ def assets(work):
         evidence[name] = {"top": top, "clock": clock, "sources": {
             f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}}
     archive_hash = sha256(cache) if cache.exists() else None
-    write_json(HERE / "source_manifest.json", {"pico_revision": PICO_REV, "serv_revision": SERV_REV,
+    manifest = HERE / "source_manifest.json" if work == HERE / ".work" else work / "source_manifest.json"
+    write_json(manifest, {"pico_revision": PICO_REV, "serv_revision": SERV_REV,
                "femto_revision": FEMTO_REV, "epfl_git_revision_for_download": EPFL_REV,
                "epfl_archive_sha256": archive_hash,
                "designs": evidence})
     return sources
 
 
-def run_designs(work, selected, resume, scratch, abc_blif, abc_fast):
-    for suite, name, top, clock, sources in assets(work):
-        if selected and name not in selected:
-            continue
+def run_designs(work, selected, resume, scratch, abc_blif, abc_fast, source_cache=None, time_limit=None,
+                selected_arm=None):
+    designs = assets(work, source_cache)
+    if selected:
+        by_name = {design[1]: design for design in designs}
+        designs = [by_name[name] for name in dict.fromkeys(selected)]
+    for suite, name, top, clock, sources in designs:
         compact = suite == "epfl" and name == "hyp" and sources[0].suffix == ".v"
         arms = ("evohdl", "abc_liberty") if compact else ("abc_liberty", "evohdl")
+        if selected_arm:
+            arms = (selected_arm,)
         for arm in (("abc_liberty",) if abc_fast else arms):
             recorded_arm = "abc_fast" if abc_fast else arm
             case = work / name / recorded_arm
@@ -184,7 +190,8 @@ def run_designs(work, selected, resume, scratch, abc_blif, abc_fast):
             previous = case / "result.json"
             if resume and previous.exists():
                 prior = json.loads(previous.read_text(encoding="utf-8"))
-                if prior.get("status") == "PASS" and prior.get("power_mw") is not None and prior.get("critical_path_ns") is not None:
+                if (prior.get("status") == "PASS" and prior.get("lec") == "PASS"
+                        and prior.get("power_mw") is not None and prior.get("wns_ns") is not None):
                     continue
             print(f"{name} {recorded_arm}", flush=True)
             execution = scratch / name / recorded_arm if scratch else case
@@ -198,9 +205,12 @@ def run_designs(work, selected, resume, scratch, abc_blif, abc_fast):
                 flags.append("--compact-frontend")
             if abc_fast:
                 flags.append("--abc-fast")
+            if time_limit is not None:
+                flags.extend(("--tool-timeout", str(max(1, time_limit - 120))))
             command = [sys.executable, str(Path(__file__).resolve()), "--worker", arm,
                        "--top", top, "--clock", clock, *flags, *map(str, sources)]
-            result = monitor(command, execution, "synthesis", timeout=900 if structural or compact else 660, child_stack=64)
+            deadline = time_limit if time_limit is not None else (900 if structural or compact else 660)
+            result = monitor(command, execution, "synthesis", timeout=deadline, child_stack=64)
             if execution != case:
                 for pattern in ("synthesis.monitor.log", "synthesis.json", "tuning.json", "*-proof.json", "*-sta.monitor.log", "abc_direct.log"):
                     for log in execution.glob(pattern):
@@ -209,7 +219,9 @@ def run_designs(work, selected, resume, scratch, abc_blif, abc_fast):
                 result.update(json.loads(data.read_text(encoding="utf-8")))
             result["lec"] = {"EQUIVALENT": "PASS", "NOT_EQUIVALENT": "FAIL"}.get(result.get("lec"), "UNKNOWN")
             result.update({"suite": suite, "design": name, "arm": recorded_arm, "memory_limit_mib": 2600})
-            result["detail"] = f".work/{name}/{recorded_arm}/synthesis.monitor.log"
+            result["detail"] = os.path.relpath(case / "synthesis.monitor.log", HERE)
+            if time_limit is not None:
+                result["detail"] += f" | {time_limit}s worker limit"
             if abc_fast:
                 result["detail"] += " | Yosys fast Liberty recipe on the exported cone BLIF"
             elif direct:
@@ -222,6 +234,8 @@ def run_designs(work, selected, resume, scratch, abc_blif, abc_fast):
                 log = (case / "synthesis.monitor.log").read_text(encoding="utf-8", errors="replace").strip().splitlines()
                 if log:
                     result["detail"] += f" | {log[-1][-240:]}"
+                    if result["status"] == "ERROR" and re.search(r"\btimed out after \d", log[-1]):
+                        result["status"] = "TIMEOUT"
             write_json(case / "result.json", result)
             write_results(work)
 
@@ -239,8 +253,8 @@ def write_results(work):
                 row["cells"] = sum(map(int, cells))
             if areas:
                 row["area_um2"] = float(areas[-1])
-    path = HERE / "results.csv"
-    with tempfile.NamedTemporaryFile(mode="w", newline="", encoding="utf-8", dir=HERE, delete=False) as stream:
+    path = (HERE if work == HERE / ".work" else work) / "results.csv"
+    with tempfile.NamedTemporaryFile(mode="w", newline="", encoding="utf-8", dir=path.parent, delete=False) as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
@@ -354,6 +368,8 @@ def recover_hyp(work, scratch, metrics_only=False, abc_fast=False):
         flavor = "abc_liberty" if arm == "abc_fast" else arm
         case = work / "hyp" / arm
         result_path = case / "result.json"
+        if not result_path.is_file():
+            continue
         previous = json.loads(result_path.read_text(encoding="utf-8"))
         execution = scratch / "hyp" / arm
         if previous.get("lec") == "PASS" or not (execution / f"{flavor}-cone.v").exists():
@@ -375,7 +391,7 @@ def recover_hyp(work, scratch, metrics_only=False, abc_fast=False):
         if metrics.get("lec") == "PASS":
             previous.update(status="PASS", wall_s=round(previous["wall_s"] + result["wall_s"], 3),
                             peak_rss_mb=max(previous["peak_rss_mb"], result["peak_rss_mb"]),
-                            detail=f".work/hyp/{arm}/recover-abc.log | Mapped Verilog checkpoint replay")
+                            detail=f"{os.path.relpath(case / 'recover-abc.log', HERE)} | Mapped Verilog checkpoint replay")
         else:
             note = " | Recovered netlist metrics with inconclusive proof"
             if note not in previous["detail"]:
@@ -387,9 +403,12 @@ def recover_hyp(work, scratch, metrics_only=False, abc_fast=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", nargs="*")
+    parser.add_argument("--only", nargs="*", choices=(*EPFL, "picorv32", "serv", "femtorv_quark"))
+    parser.add_argument("--arm", choices=("evohdl", "abc_liberty"), help="Run one arm of the default comparison")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--work-dir", type=Path, help="Write a fresh run and CSV to a separate work directory")
     parser.add_argument("--scratch-dir", type=Path, help="Optional disk location for generated machine files")
+    parser.add_argument("--time-limit", type=int, help="Override the worker wall-time limit in seconds")
     parser.add_argument("--abc-blif", action="store_true", help="Run the default ABC recipe on the already-exported cone BLIF")
     parser.add_argument("--abc-fast", action="store_true", help="Record an additional run of Yosys's fast ABC Liberty recipe")
     parser.add_argument("--cached-sta", action="store_true", help="Use OpenSTA from the already installed LibreLane tool image")
@@ -402,8 +421,13 @@ def main():
     parser.add_argument("--clock", help=argparse.SUPPRESS)
     parser.add_argument("--structural", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--compact-frontend", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--tool-timeout", type=int, default=540, help=argparse.SUPPRESS)
     parser.add_argument("sources", type=Path, nargs="*")
     args = parser.parse_args()
+    if args.time_limit is not None and args.time_limit <= 0:
+        parser.error("--time-limit must be positive")
+    if args.arm and args.abc_fast:
+        parser.error("--abc-fast already selects the additional ABC arm")
     if args.recover_worker:
         if args.metrics_only:
             compact_mapping_metrics(Path.cwd(), args.recover_worker)
@@ -420,14 +444,16 @@ def main():
         elif args.abc_blif:
             mapper = functools.partial(direct_abc, fast=args.abc_fast)
         result = synth(Path.cwd(), args.top, args.sources, args.clock, args.worker, mapper=mapper,
-                       tool_timeout=540, **flags)
+                       tool_timeout=args.tool_timeout, **flags)
         return int(result["lec"] != "EQUIVALENT")
 
     os.environ.update({"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONDONTWRITEBYTECODE": "1"})
     os.environ.setdefault("EVOHDL_NATIVE_LIB", str(TAPEOUT / ".work/native/evohdl_native.so"))
     if args.cached_sta:
         os.environ["PATH"] = str(HERE / "cached_tools") + os.pathsep + os.environ.get("PATH", "")
-    work = HERE / ".work"
+    default_work = HERE / ".work"
+    work = args.work_dir.resolve() if args.work_dir else default_work
+    work.mkdir(parents=True, exist_ok=True)
     scratch = args.scratch_dir.resolve() if args.scratch_dir else None
     if args.recover_hyp:
         if scratch is None:
@@ -436,7 +462,9 @@ def main():
     elif args.sta_replay:
         replay_sta(work, scratch or work, args.sta_replay.resolve())
     else:
-        run_designs(work, args.only, args.resume, scratch, args.abc_blif, args.abc_fast)
+        cache = default_work / "sources"
+        run_designs(work, args.only, args.resume, scratch, args.abc_blif, args.abc_fast,
+                    cache if cache.is_dir() else None, args.time_limit, args.arm)
     return 0
 
 

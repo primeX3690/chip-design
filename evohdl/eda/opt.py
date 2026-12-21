@@ -12,6 +12,7 @@ fraig   : random-simulation signatures + SAT proof (cec.py) to merge functionall
 """
 from __future__ import annotations
 
+from collections import Counter
 import functools
 import random
 from typing import Dict, List, Tuple
@@ -41,6 +42,75 @@ def _finish(old: Aig, new: Aig, m: Dict[int, int]) -> Aig:
     for lo, ln in zip(old.latches, new.latches):
         ln["next"] = tr(lo["next"]) if lo["next"] is not None else None
     return new.cleanup()
+
+
+def share_mux_decoders(old: Aig) -> Aig:
+    """Factor common select decoding out of banks of complete mux trees."""
+    muxes: dict[int, tuple[int, int]] = {}
+    selectors: dict[int, tuple[int, ...]] = {}
+    for v in old._reachable():
+        if old.kind[v] != "a":
+            continue
+        left, right = old.f0[v], old.f1[v]
+        if not (left & right & 1) or old.kind[left >> 1] != "a" or old.kind[right >> 1] != "a":
+            continue
+        a, b = old.f0[left >> 1], old.f1[left >> 1]
+        c, d = old.f0[right >> 1], old.f1[right >> 1]
+        for s, data in ((a, b), (b, a)):
+            for t, other in ((c, d), (d, c)):
+                if s != t ^ 1:
+                    continue
+                children = selectors.get(data >> 1, ())
+                select = s >> 1
+                axes = (select,)
+                if children == selectors.get(other >> 1, ()) and select not in children and len(children) < 6:
+                    axes += children
+                if len(axes) > len(selectors.get(v, ())):
+                    selectors[v] = axes
+                    # The positive AIG literal represents the complemented mux output.
+                    muxes[v] = (data ^ 1, other ^ 1) if s & 1 else (other ^ 1, data ^ 1)
+
+    counts = Counter(selectors.values())
+    roots = {}
+    absorbed = set()
+
+    def leaves(lit, depth):
+        if depth == 0:
+            return [lit]
+        node, phase = lit >> 1, lit & 1
+        absorbed.add(node)
+        low, high = muxes[node]
+        return leaves(low ^ phase, depth - 1) + leaves(high ^ phase, depth - 1)
+
+    # A parent tree can absorb matching child muxes. Rebuild child nodes normally
+    # so their other consumers still receive the original function.
+    for v, axes in reversed(selectors.items()):
+        if v not in absorbed and len(axes) >= 3 and counts[axes] >= 8:
+            roots[v] = leaves(v * 2, len(axes))
+    if not roots:
+        return old
+
+    new = Aig()
+    mapped = _copy_interface(old, new)
+    decoders = {}
+
+    def translate(lit):
+        return mapped[lit >> 1] ^ (lit & 1)
+
+    for v in old._reachable():
+        if v in roots:
+            axes = selectors[v]
+            if axes not in decoders:
+                terms = [TRUE]
+                for select in axes:
+                    s = mapped[select]
+                    terms = [new.AND(term, choice) for term in terms for choice in (s ^ 1, s)]
+                decoders[axes] = terms
+            mapped[v] = new.OR_many([new.AND(term, translate(data))
+                                     for term, data in zip(decoders[axes], roots[v], strict=True)])
+        elif old.kind[v] == "a":
+            mapped[v] = new.AND(translate(old.f0[v]), translate(old.f1[v]))
+    return _finish(old, new, mapped)
 
 
 # ---------------------------------------------------------------------------- cuts + truth tables

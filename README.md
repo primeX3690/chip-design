@@ -36,7 +36,7 @@ The benchmark index records timing violations and the status of each optimized v
 
 ### Full PicoRV32 on SKY130A
 
-The full upstream PicoRV32 core reached GDSII in OpenLane with both EvoHDL and
+The earlier OpenLane run took the full upstream PicoRV32 core to GDSII with both EvoHDL and
 Yosys + ABC. Both netlists passed formal cut-point equivalence. Both layouts
 passed Magic DRC, KLayout DRC, Netgen LVS, and the Magic/KLayout stream-out XOR.
 At a 50 ns clock, EvoHDL and Yosys + ABC both had 0 ns routed setup WNS and
@@ -44,13 +44,19 @@ estimated power of 2.966 mW and 3.138 mW, respectively. OpenROAD flagged 13 EvoH
 nets and 16 baseline nets for antenna violations.
 [Tape-out report and GDSII files](tapeout_picorv32/TAPEOUT_REPORT.md)
 
+In the refreshed pre-layout SKY130 HD synthesis run at 50 ns, EvoHDL mapped
+PicoRV32 to 72,240.53 µm² and 1.640 mW estimated power. The matched Yosys + ABC
+run measured 77,041.39 µm² and 1.798 mW. EvoHDL reduced area by 6.23% and estimated
+power by 8.81%. Both arms passed formal cut-point equivalence and had 0 ns setup WNS.
+[Verified EvoHDL netlist](tapeout_picorv32/netlist/picorv32_evohdl.v)
+
 ### Competitive synthesis suite
 
 The SKY130 HD suite covers 20 EPFL circuits and the PicoRV32, SERV, and FemtoRV
-cores. Both arms passed equivalence on 19 designs with the default ABC recipe,
-and three more with the ABC fast recipe. Across the 19 default-recipe pairs,
-EvoHDL used 13.59% less peak RSS on average, with 19.89% higher cell area and
-23.61% higher estimated power.
+cores. EvoHDL passed formal equivalence on 23 of 23 designs. In the default
+comparison, 22 pairs passed in both arms and 19 also closed timing at 50 ns. EvoHDL measured
+4.75% higher mean cell area across 22 pairs and 6.41% higher
+mean estimated power across 22 pairs.
 
 The repeated MAC16 sweep streamed 9,999,162 AIG AND nodes at 192.89 MB peak
 RSS. At the largest point completed by both arms, the flat run used 7.18× the

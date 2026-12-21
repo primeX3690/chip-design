@@ -57,6 +57,12 @@ def cost_of(res: dict, objective: str = "edp", target: Optional[float] = None, p
     """Scalar to minimise from a tile result (JSON of evo_tile_run).  Lower is better."""
     p_mw = (res["dyn_uw"] + res["leak_uw"]) * 1e-3
     t = max(res["min_period_ns"], 1e-3)
+    if objective == "area_power":
+        from evohdl.rl_ppa_agent import objective_value
+        slack = target - res["min_period_ns"] if target is not None else res["wns_ns"]
+        return objective_value({"area_um2": res["area_um2"], "power_mw": p_mw,
+                                "switching_mw": res["dyn_uw"] * 1e-3, "period_ns": t,
+                                "wns_ns": slack, "target_ns": target or t}, objective)
     obj = {"pdp": p_mw * t, "edp": p_mw * t * t, "pdap": p_mw * t * res["area_um2"] * 1e-3}[objective]
     if target is not None and res["min_period_ns"] > target:           # missed the timing target: smooth penalty
         obj *= 1.0 + penalty * (res["min_period_ns"] - target) / target

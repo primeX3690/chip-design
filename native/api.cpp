@@ -318,6 +318,8 @@ int evo_simd_avx2() { return simd::enabled ? 1 : 0; }
 void evo_maplib_set_power(void* h, int ncell, const double* pcap6, const double* leak_uw) {
     MapLib* L = (MapLib*)h; L->pcap6.assign(pcap6, pcap6 + (size_t)ncell * 6); L->leak_uw.assign(leak_uw, leak_uw + ncell);
 }
+
+void evo_maplib_enable_power_priority(void* h) { ((MapLib*)h)->power_priority = true; }
 // Monte-Carlo toggle rates of every AIG var (nwords*64 samples, input toggle probability beta)
 void evo_aig_activity(void* h, int nwords, double beta, int settle, uint64_t seed, float* out) {
     std::vector<float> a; compute_activity(*(Aig*)h, nwords, beta, settle, seed, a); for (size_t i = 0; i < a.size(); i++) out[i] = a[i];

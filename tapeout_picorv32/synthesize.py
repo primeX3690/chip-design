@@ -29,7 +29,9 @@ PERIOD = 50.0
 
 
 def write_json(path, data):
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    pending = path.with_name(path.name + ".pending")
+    pending.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    pending.replace(path)
 
 
 def monitor(command, cwd, label, timeout, case_limit_mib=2600, child_stack=None, guest_reserve_mib=384, disk_path=None):
@@ -141,7 +143,8 @@ def measure(work, flavor, design, period):
             "wns_ns": metric(r"^wns\s+(?:max\s+)?" + number), "power_mw": power * 1000 if power is not None else None}
 
 
-def synth(work, top, sources, clock, flavor, mapper=None, prepare_design=prepare, tool_timeout=300):
+def synth(work, top, sources, clock, flavor, mapper=None, prepare_design=prepare, tool_timeout=300,
+          emitted_netlist=None):
     lib = load_liberty(LIB)
     args = SimpleNamespace(yosys=shutil.which("yosys"), abc=shutil.which("yosys-abc") or shutil.which("abc"),
                            slang_plugin=None, timeout=tool_timeout, effort=1, period=PERIOD,
@@ -155,23 +158,30 @@ def synth(work, top, sources, clock, flavor, mapper=None, prepare_design=prepare
     if not (work.parent / "latches.v").exists():
         stage_latches(lib, work.parent)
     original, boundary, has_logic, reference = prepare_design(args, design, lib, work)
-    if mapper and has_logic:
+    if emitted_netlist is not None:
+        staged = work / f"{flavor}.v"
+        if emitted_netlist.resolve() != staged.resolve():
+            shutil.copyfile(emitted_netlist, staged)
+    elif mapper and has_logic:
         mapper(work, lib)
         yosys(args, work, f"{flavor}-emit", ["read_liberty -lib -ignore_miss_func ../corner.lib", "read_json wrapper.json",
                                              f"read_verilog {flavor}-cone.v", f"hierarchy -check -top {top}", "flatten",
                                              "clean -purge", "check -assert", f"write_verilog -noattr -noexpr -norename {flavor}.v"])
-        yosys(args, work, f"{flavor}-lint", ["read_liberty -lib -ignore_miss_func ../corner.lib", f"read_verilog {flavor}.v",
-                                             f"hierarchy -check -top {top}", "check -assert", f"write_json {flavor}.json"])
     else:
         map_and_emit(args, work, top, flavor, has_logic)
+
+    if emitted_netlist is not None or (mapper and has_logic):
+        yosys(args, work, f"{flavor}-lint", ["read_liberty -lib -ignore_miss_func ../corner.lib", f"read_verilog {flavor}.v",
+                                             f"hierarchy -check -top {top}", "check -assert", f"write_json {flavor}.json"])
 
     emitted = read_module(work / f"{flavor}.json", top)
     lint(emitted, lib)
     physical = boundaries(emitted, lib, mapped=True)
-    verdict = prove(args, work, flavor, reference, original, (boundary, physical), emitted)
     cells = [lib.cells[c["type"]] for c in emitted["cells"].values()]
-    metrics = {"cells": len(cells), "area_um2": round(sum(cell.area for cell in cells), 6),
-               "liberty_sha256": sha256(LIB), **verdict}
+    metrics = {"cells": len(cells), "area_um2": round(sum(cell.area for cell in cells), 6), "lec": "UNKNOWN",
+               "liberty_sha256": sha256(LIB)}
+    write_json(work / "synthesis.json", metrics)
+    metrics.update(prove(args, work, flavor, reference, original, (boundary, physical), emitted))
     write_json(work / "synthesis.json", metrics)
     if shutil.which("sta"):
         try:
@@ -220,6 +230,7 @@ def main():
     parser.add_argument("--arm", choices=("evohdl", "abc_liberty"), required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--check-netlist", type=Path, help="Prove an existing SKY130 netlist against the RTL")
     parser.add_argument("--check-native-cec", action="store_true")
     parser.add_argument("sources", type=Path, nargs="*", default=[HERE / "rtl/picorv32.v"])
     args = parser.parse_args()
@@ -227,7 +238,12 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     if args.check_native_cec:
         return check_native_cec(work, args.top, args.arm)
-    metrics = synth(work, args.top, [p.resolve() for p in args.sources], args.clock, args.arm)
+    mapper = None
+    if args.arm == "evohdl" and args.check_netlist is None:
+        from benchmarks.competitive_suite.tune import optimize
+        mapper = optimize
+    metrics = synth(work, args.top, [p.resolve() for p in args.sources], args.clock, args.arm,
+                    mapper=mapper, emitted_netlist=args.check_netlist)
     if metrics["lec"] != "EQUIVALENT":
         return 1
     if args.out:

@@ -146,13 +146,13 @@ def library_hash(lib) -> bytes:
 class HierLib:
     """Handles + index maps the C++ tile flow needs for one Liberty library."""
 
-    def __init__(self, lib, tm=None):
+    def __init__(self, lib, tm=None, *, power_priority=False):
         from evohdl.eda import native_sta
         from evohdl.eda.techmap import TechMapper
         L = _bind()
         self.lib = lib
         self.tm = tm or TechMapper(lib, objective="delay")
-        self.ml = native._maplib_for(self.tm)
+        self.ml = native._maplib_for(self.tm, power_aware=power_priority)
         self.tl = native_sta._tlib(lib)
         self.leak_scale = _LEAK.get(str(getattr(lib, "leakage_unit", "1nw")).lower(), 1e-3)
         ncell = len(self.ml.cells)

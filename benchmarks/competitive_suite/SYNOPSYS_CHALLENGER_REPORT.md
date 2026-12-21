@@ -1,52 +1,74 @@
 # EvoHDL competitive synthesis benchmark
 
-19 of 23 public designs passed equivalence in both arms with the default ABC recipe. Verified fast-recipe fallbacks bring comparison coverage to 22 of 23. The project suite covers 20 EPFL designs and three full RISC-V cores. The Liberty corner is SKY130 HD TT, 25 °C, 1.80 V.
+EvoHDL passed formal equivalence on 23 of 23 public designs. 22 passed in both arms with the default ABC recipe. Verified fast-recipe fallbacks bring comparison coverage to 23 of 23. The project suite covers 20 EPFL designs and three full RISC-V cores. The Liberty corner is SKY130 HD TT, 25 °C, 1.80 V.
+
+Measurements used Yosys 0.52 (fee39a3), ABC 1.01, and OpenSTA 2.7.0.
 
 ## Measured results against Yosys + ABC
 
 | Metric | Mean reduction vs ABC | Verified pairs with measurements |
 |---|---:|---:|
-| Cell area | -19.89% | 19 |
-| Estimated power | -23.61% | 19 |
-| Critical path | -4.87% | 19 |
-| Peak process-tree RSS | +13.59% | 19 |
-| Wall-clock time | -216.25% | 19 |
+| Cell area | -4.75% | 22 |
+| Estimated power | -6.41% | 22 |
+| Critical path | -5.67% | 22 |
+| Peak process-tree RSS | +0.42% | 22 |
+| Wall-clock time | -57.24% | 22 |
+
+Across the 22 fully measured pairs, the reduction in total cell area was -20.16% and the reduction in total estimated power was -28.11%.
+
+19 measured pairs met the 50 ns constraint in both arms. Their mean area and power reductions were +3.26% and +0.17%.
+
+The suite-wide target is still open. It requires 100% formal equivalence, timing closure, and at least 5% reduction in both mean cell area and estimated power.
+
+| Design | Arm | Setup WNS (ns) |
+|---|---|---:|
+| div | abc_liberty | -744.802 |
+| div | evohdl | -335.425 |
+| hyp | abc_liberty | -3446.936 |
+| hyp | evohdl | -2387.369 |
+| sqrt | abc_liberty | -756.746 |
+| sqrt | evohdl | -515.567 |
+
+### PicoRV32
+
+| Arm | Cells | Area (µm²) | Estimated power (mW) | Setup WNS (ns) | Formal |
+|---|---:|---:|---:|---:|---|
+| EvoHDL | 6384 | 72240.5344 | 1.63961039 | 0.0 | PASS |
+| Yosys + ABC | 5707 | 77041.3888 | 1.79793546 | 0.0 | PASS |
 
 Each design contributes equally. A negative reduction means EvoHDL used more of that metric.
 
 Both arms use the same Yosys elaboration and register mapping. EvoHDL maps the logic using native area, delay, and power-aware search. The reference arm uses the default `abc -liberty` mapping flow. Independent cut-point equivalence checks compare the emitted gates at all primary outputs and state-cell inputs with the lowered RTL and preserve the same state-cell interface. Undefined RTL bits use the same Yosys zero resolution in both arms. The large structural EPFL recovery runs use a shared direct logic lowering profile. The CSV flags cases where the default ABC recipe ran on the exported BLIF.
 
-OpenSTA uses a 50 ns period, zero input and output delay, 50 ps input transition, 10 fF output load, and 0.1 input activity. The timing and power estimates precede placement and routing. Power is vectorless. Runtime and peak RSS include the monitored end-to-end synthesis and proof worker. Peak RSS is a sampled aggregate in decimal MB. The worker stops at 2,600 MiB of aggregate RSS or below 384 MiB of guest memory available. This host uses OpenSTA through its existing local container wrapper. The sampled synthesis RSS covers the worker tree, and the wall time includes waiting for OpenSTA. Jobs overlapped with the physical run, so runtime measurements reflect this shared WSL session. Timing and power replays use the proved gate netlist by hash and retain the original synthesis worker runtime and memory measurements.
+OpenSTA uses a 50 ns period, zero input and output delay, 50 ps input transition, 10 fF output load, and 0.1 input activity. The timing and power estimates precede placement and routing. Power is vectorless. Runtime and peak RSS include the monitored end-to-end synthesis and proof worker. Peak RSS is a sampled aggregate in decimal MB. The worker stops at 2,600 MiB of aggregate RSS or below 384 MiB of guest memory available. This host uses OpenSTA through its existing local container wrapper. The sampled synthesis RSS covers the worker tree, and the wall time includes waiting for OpenSTA. Runtime measurements reflect a shared WSL session. Timing and power replays use the proved gate netlist by hash and retain the original synthesis worker runtime and memory measurements.
 
-[Raw measurements](results.csv) · [Input hashes](source_manifest.json) · [Tuning records](tuning_results.json)
+[Raw measurements](results.csv) · [Input hashes](source_manifest.json)
 
 [EPFL benchmarks](https://github.com/lsils/benchmarks) · [SERV source](https://github.com/olofk/serv) · [FemtoRV source](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV)
 
+## Mapping changes
+
+The earlier checked-in PicoRV32 comparison recorded 6,517 EvoHDL cells and 5,831 Yosys + ABC cells. In that run, the EvoHDL cone used 544 clock inverters and the ABC cone used 93. EvoHDL also skipped Boolean optimization on the full cone when tuning used a smaller window. The refreshed flow runs a bounded rewrite and resubstitution pass on the full cone where its size permits, then uses Liberty area, leakage, and switching capacitance to rank candidate cuts and equivalent pin bindings.
+
 ## Autonomous PPA search
 
-The fixed seed and bounded trial counts require no tuning flags. The search uses EvoHDL’s cross-entropy population search, tabular Q-learning, and Bayesian tuner. It scores the native candidates with power × delay² × area and emits the top candidate that passed native proof. For large logic cones, the tuning trials use a deterministic window of the design's AIG, then transfer the selected mapper and sizing weights to the full cone at the design clock. The complete emitted netlist must pass the independent cut-point proof. The reported OpenSTA metrics use the same estimator for both arms.
+The fixed seed and bounded trial counts require no tuning flags. The search uses EvoHDL’s cross-entropy population search, tabular Q-learning, and Bayesian tuner. The area and power objective ranks timing-feasible candidates by squared cell area and estimated switching power. For large logic cones, tuning uses a deterministic window before candidate evaluation on the full cone at the design clock. The optimization shares mux select decoding where the same selector sequence drives a bank of complete mux trees. On small, deep cones, OpenSTA compares covers of the original and optimized AIG before the final choice. The complete emitted netlist must pass the independent cut-point proof. The reported OpenSTA metrics use the same estimator for both arms.
 
-The search selected a tuned recipe on 20 of 23 designs with a recorded winner.
-
-On the 23 comparable training circuits or windows, the selected recipe reduced the native cost by 36.94% on average against EvoHDL’s default recipe. The full-design comparison uses OpenSTA.
+The search selected a tuned recipe on 13 of 15 designs with a recorded winner.
 
 ## Incomplete comparisons
 
-- `div` / `abc_liberty` · MEMORY_LIMIT · equivalence UNKNOWN
-- `hyp` / `abc_liberty` · MEMORY_LIMIT · equivalence UNKNOWN · recovered netlist measurements recorded in the CSV
-- `log2` / `abc_liberty` · MEMORY_LIMIT · equivalence UNKNOWN
-- `multiplier` / `abc_liberty` · TIMEOUT · equivalence UNKNOWN
+- `log2` / `abc_liberty` · TIMEOUT · equivalence UNKNOWN
 
 ## ABC fast-profile measurements
 
 These additional rows use the documented Yosys fast Liberty recipe and have their own entries in the raw CSV. The headline statistics use the default ABC recipe. [Yosys ABC documentation](https://yosyshq.readthedocs.io/projects/yosys/en/v0.53/cmd/abc.html)
 
-- `div` · PASS · equivalence PASS
-- `hyp` · MEMORY_LIMIT · equivalence UNKNOWN
-- `log2` · PASS · equivalence PASS
-- `multiplier` · PASS · equivalence PASS
-
-The default ABC and fast ABC `hyp` mapping replays reached the 420-second ABC AIG equivalence limit. The recovered netlist measurements carry an unknown proof verdict.
+| Design | Fast arm status | Formal | EvoHDL area reduction | EvoHDL power reduction |
+|---|---|---|---:|---:|
+| div | PASS | PASS | +25.88% | +24.40% |
+| log2 | PASS | PASS | -9.24% | -18.50% |
+| multiplier | PASS | PASS | +20.50% | -121.77% |
 
 ## Controlled capacity sweep
 
@@ -69,10 +91,10 @@ Synopsys and Cadence runs require licensed tools and matched constraints. The fo
 
 | Hypothetical vendor improvement over ABC | Modeled EvoHDL area reduction | Modeled EvoHDL power reduction |
 |---:|---:|---:|
-| 0% | -19.89% | -23.61% |
-| 5% | -26.20% | -30.11% |
-| 10% | -33.21% | -37.34% |
-| 15% | -41.05% | -45.42% |
+| 0% | -4.75% | -6.41% |
+| 5% | -10.27% | -12.01% |
+| 10% | -16.39% | -18.23% |
+| 15% | -23.24% | -25.18% |
 
 ## Reproduce
 
@@ -80,8 +102,16 @@ Run from the repository root with Yosys, ABC and OpenSTA on `PATH`. The suite us
 
 ```sh
 bash tapeout_picorv32/bootstrap.sh
-python3 benchmarks/competitive_suite/run_suite.py --resume --scratch-dir /path/to/scratch
-python3 benchmarks/competitive_suite/scale.py
-python3 benchmarks/competitive_suite/report.py
+python3 benchmarks/competitive_suite/run_suite.py \
+  --work-dir benchmarks/competitive_suite/.work/recheck --scratch-dir /path/to/scratch
+```
+
+The recheck directory contains the resulting CSV and proof logs.
+
+To reprove the published PicoRV32 netlist against RTL, run
+
+```sh
+python3 tapeout_picorv32/synthesize.py --arm evohdl --work tapeout_picorv32/.work/rtl-check \
+  --check-netlist tapeout_picorv32/netlist/picorv32_evohdl.v
 ```
 

@@ -219,7 +219,7 @@ inline Aig optimize(const Aig& in, int effort = 2, int rounds = 3, double min_ga
                 case BAL: cur = balance(cur); break;
                 case RW: cur = rewrite(cur, 4, 8, true, false); break;
                 case RF6: cur = rewrite(cur, 6, 5, false, false); break;
-                case RESUB: cur = resub(cur); break;
+                case RESUB: cur = resub(cur, 8, 48, false, effort >= 2); break;
                 case RWZ: cur = rewrite(cur, 4, 8, true, true); break;
                 case RF6Z: cur = rewrite(cur, 6, 5, false, true); break;
                 case FRAIG: cur = fraig(cur); break;

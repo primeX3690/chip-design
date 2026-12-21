@@ -12,7 +12,7 @@ from evohdl.eda.elaborate import elaborate
 from evohdl.eda.flow import run_flow, verify, sim_check
 from evohdl.eda.liberty import load_liberty, parse_liberty
 from evohdl.eda.netlist import Netlist
-from evohdl.eda.opt import balance, fraig, optimize, rewrite
+from evohdl.eda.opt import balance, fraig, optimize, rewrite, share_mux_decoders
 from evohdl.eda.regress import connect, find_regressions, record
 from evohdl.eda.sat import solve, _luby
 from evohdl.eda.sta import Constraints, analyze, estimate_power, parse_sdc
@@ -42,6 +42,21 @@ def test_aig_simplifications_and_simulation():
 
 def test_luby_sequence():
     assert [_luby(i) for i in range(15)] == [1, 1, 2, 1, 1, 2, 4, 1, 1, 2, 1, 1, 2, 4, 8]
+
+
+def test_shared_mux_decoders_preserve_both_phases_and_shared_subtrees():
+    graph = A.Aig()
+    selects = [graph.new_input(f"select_{i}") for i in range(3)]
+    words = [[graph.new_input(f"d{word}_{bit}") for word in range(8)] for bit in range(8)]
+    for bit, data in enumerate(words):
+        for level, select in enumerate(selects):
+            data = [graph.MUX(select, high, low) for low, high in zip(data[::2], data[1::2])]
+            if bit == 0 and level == 0:
+                graph.add_output("subtree", data[0])
+        graph.add_output(f"q{bit}", data[0] ^ (bit & 1))
+    optimized = share_mux_decoders(graph)
+    assert optimized.num_ands() < graph.num_ands()
+    assert combinational_equiv(graph, optimized).status == "EQUIVALENT"
 
 
 def test_cdcl_agrees_with_brute_force_and_models_are_valid():
