@@ -55,6 +55,7 @@ struct TNl {
     // v12 (all optional, empty = the v11 behaviour bit for bit): per-input slew, extra lumped load per net (pF; ILM: pin caps of the logic that
     // was cut away), switching activity per net (toggles / cycle) for the power-aware sizer and the power report
     std::vector<double> in_slew; std::vector<double> net_extra; std::vector<float> alpha;
+    std::vector<double> net_delay;
 };
 struct TCons { double period = 10, unc = 0, in_slew = 0.05, wire_cap = 0.0015; };
 
@@ -111,6 +112,7 @@ struct Sta {
         if (!N->net_extra.empty()) for (int n2 = 0; n2 < nn; n2++) if (N->net_extra[n2] != 0.0) { load[n2] += N->net_extra[n2]; hasl[n2] = 1; }
     }
     inline double Lnet(int net) const { return hasl[net] ? load[net] : WIRE_DEFAULT; }
+    inline double Wnet(int net) const { return N->net_delay.empty() ? 0.0 : N->net_delay[net]; }
 
     // forward pass. `type` = current cell types (the netlist's type vector may be modified by sizers).
     void run(const std::vector<int>& type, bool recompute_loads = true) {
@@ -138,14 +140,16 @@ struct Sta {
             int net = N->out_ids[o];
             double ar = ok[2 * net] ? arr[2 * net] : 0.0, af = ok[2 * net + 1] ? arr[2 * net + 1] : 0.0;
             double a = std::max(ar, af);
-            add_ep(C.period - N->out_delay[o] - C.unc - a);
+            add_ep(C.period - N->out_delay[o] - C.unc - (N->net_delay.empty() ? a : a + Wnet(net)));
         }
         for (int f = 0; f < N->nff; f++) {
             const TCell& tc = L->cells[N->fftype[f]]; int net = N->ffd[f]; double w = TINF; bool any = false;
             for (int e = 0; e < 2; e++) {
                 if (!ok[2 * net + e]) continue;
                 double su = 0.0; if (tc.su[e] >= 0) su = tlookup(L->tabs[tc.su[e]], slew[2 * net + e], isl);
-                w = std::min(w, C.period - su - C.unc - arr[2 * net + e]); any = true;
+                double at = arr[2 * net + e];
+                if (!N->net_delay.empty()) at += Wnet(net);
+                w = std::min(w, C.period - su - C.unc - at); any = true;
             }
             if (any) add_ep(w);
         }
@@ -183,6 +187,7 @@ struct Sta {
                 double rv[8]; simd::nldm_batch(nr, rq, rv);
                 for (int q = 0; q < nco; q++) {
                     int oe = coe[q], ie = cie[q]; double d = rv[cd[q]], s = cs[q] >= 0 ? rv[cs[q]] : slew[2 * in + ie];
+                    if (!N->net_delay.empty()) d += Wnet(in);
                     dly[doff[c2] + (size_t)p * 4 + oe * 2 + ie] = d;
                     double aa = arr[2 * in + ie] + d;
                     if (!has[oe] || aa > ba[oe]) { has[oe] = true; ba[oe] = aa; bs[oe] = s; bp[oe] = p; bie[oe] = ie; }
@@ -192,6 +197,7 @@ struct Sta {
             for (int k = 0; k < 4; k++) {
                 int oe = PAIRS[a.sense][k][0], ie = PAIRS[a.sense][k][1]; if (oe < 0) break;
                 double d, s; if (!arc_ds(tc, p, oe, ie, slew[2 * in + ie], Lo, d, s)) continue;
+                if (!N->net_delay.empty()) d += Wnet(in);
                 dly[doff[c2] + (size_t)p * 4 + oe * 2 + ie] = d;
                 double aa = arr[2 * in + ie] + d;
                 if (!has[oe] || aa > ba[oe]) { has[oe] = true; ba[oe] = aa; bs[oe] = s; bp[oe] = p; bie[oe] = ie; }

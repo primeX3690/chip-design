@@ -1,0 +1,11 @@
+{
+  "area_um2": 1875.5487999999987,
+  "power_optimization": {},
+  "period_ns": 50.0,
+  "lec": "EQUIVALENT",
+  "wns_ns": 47.95595932,
+  "max_mhz": 489.22705393514923,
+  "dynamic_uw": 13.547571598000001,
+  "leakage_uw": 0.000574135739,
+  "total_uw": 13.548145029999999
+}

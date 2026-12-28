@@ -1,0 +1,25 @@
+picorv32 batch-a 1
+picorv32 v1 0
+picorv32 yosys 1
+adder batch-a 1
+adder v1 1
+adder yosys 0
+cavlc batch-a 0
+cavlc v1 0
+cavlc yosys 0
+ctrl batch-a 0
+ctrl v1 0
+ctrl yosys 0
+dec batch-a 0
+dec v1 0
+dec yosys 0
+int2float batch-a 0
+int2float v1 0
+int2float yosys 0
+priority batch-a 143
+priority v1 0
+priority yosys 0
+router batch-a 0
+router v1 0
+router yosys 0
+picorv32 batch-a retry 0

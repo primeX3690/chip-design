@@ -1,0 +1,5 @@
+read_verilog "/mnt/c/Users/ACER/OneDrive/Desktop/chip/benchmarks/epfl/int2float.v"
+synth -top top -noabc -flatten
+abc -liberty "/mnt/c/Users/ACER/OneDrive/Desktop/chip/libs/sky130_fd_sc_hd__tt_025C_1v80.lib"
+opt_clean
+write_verilog -noattr -noexpr output.v

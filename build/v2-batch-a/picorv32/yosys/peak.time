@@ -1,0 +1,23 @@
+	Command being timed: "timeout 450 /home/acer_kings/miniforge3/envs/evohdl-eda/bin/python benchmarks/run_v2_batch_a.py picorv32 yosys --work build/v2-batch-a/picorv32/yosys --sta bash /mnt/c/Users/ACER/OneDrive/Desktop/chip/benchmarks/competitive_suite/cached_tools/sta"
+	User time (seconds): 44.09
+	System time (seconds): 7.86
+	Percent of CPU this job got: 61%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:24.99
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 182444
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10
+	Minor (reclaiming a frame) page faults: 167679
+	Voluntary context switches: 21473
+	Involuntary context switches: 265
+	Swaps: 0
+	File system inputs: 262325
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

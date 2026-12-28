@@ -21,6 +21,7 @@ class NCell:
     name: str
     type: str
     pins: Dict[str, str]                 # pin -> net
+    attributes: Tuple[str, ...] = ()
 
 
 @dataclass
@@ -32,6 +33,7 @@ class Netlist:
     aliases: Dict[str, str] = field(default_factory=dict)       # output port -> driving net
     clock: Optional[str] = None
     _n: int = 0
+    macro_verilog: Dict[str, str] = field(default_factory=dict)
 
     def fresh_net(self) -> str:
         self._n += 1
@@ -158,6 +160,7 @@ class Netlist:
 
     # -------------------------------------------------------------- verilog
     def to_verilog(self, lib: Library) -> str:
+        from evohdl.eda.lec import instance_verilog
         names: Dict[str, str] = {}
         used: set = set()
 
@@ -183,10 +186,10 @@ class Netlist:
         nets = {c.pins[p] for c in self.cells for p in c.pins} - set(self.inputs) - {CONST0, CONST1} - set(self.outputs)
         lines += [f"  wire {san(n)};" for n in sorted(nets)]
         for c in self.cells:
-            conns = ", ".join(f".{p}({san(n)})" for p, n in c.pins.items())
-            lines.append(f"  {c.type} {c.name} ({conns});")
+            lines.append(instance_verilog(c, san, lib.cells[c.type]))
         for o in self.outputs:
             if self.aliases.get(o, o) != o:                       # a port driven directly by a cell needs no assign
                 lines.append(f"  assign {san(o)} = {san(self.aliases.get(o, o))};")
         lines.append("endmodule")
+        lines.extend(getattr(self, "macro_verilog", {}).values())
         return "\n".join(lines) + "\n"

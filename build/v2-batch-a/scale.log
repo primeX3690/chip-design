@@ -1,0 +1,37 @@
+master listening on 127.0.0.1:41817
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/worker.py", line 151, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/worker.py", line 146, in main
+    return serve(host, int(port), bytes.fromhex(key), a.lib, a.id, a.die_after,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/worker.py", line 113, in serve
+    ack, _ = recv_msg(conn)
+             ^^^^^^^^^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/protocol.py", line 176, in recv_msg
+    control, sizes = recv_header(conn)
+                     ^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/protocol.py", line 162, in recv_header
+    size, frame = conn.frame_header(MAX_HEADER)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/protocol.py", line 88, in frame_header
+    header = _read(self.sock, SIZE.size + 32)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/protocol.py", line 44, in _read
+    _read_into(sock, buf)
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/protocol.py", line 38, in _read_into
+    raise EOFError("cluster peer disconnected")
+EOFError: cluster peer disconnected
+Traceback (most recent call last):
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/scripts/scale_10b.py", line 159, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/scripts/scale_10b.py", line 147, in main
+    result = master.run(workers=args.workers, timeout=args.timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/distributed/master.py", line 446, in run
+    raise RuntimeError("all local workers exited before completing their tasks")
+RuntimeError: all local workers exited before completing their tasks

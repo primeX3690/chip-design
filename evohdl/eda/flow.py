@@ -87,7 +87,8 @@ def _par_chain(i):
 
 def run_flow(aig: Aig, lib: Library, name: str = "top", effort: int = 2, objective: str = "area",
              period: float = 2.0, sdc_text: Optional[str] = None, conflict_limit: int = 8000,
-             alts: Optional[list] = None, remap_iters: Optional[int] = None, remap_chains: Optional[int] = None, skip_starts=None, prune: bool = True, perturb: bool = True, jobs: int = 1, fast: bool = False, target_period: Optional[float] = None, wire_model: str = "flat") -> dict:
+             alts: Optional[list] = None, remap_iters: Optional[int] = None, remap_chains: Optional[int] = None, skip_starts=None, prune: bool = True, perturb: bool = True, jobs: int = 1, fast: bool = False, target_period: Optional[float] = None, wire_model: str = "flat", power_options=None,
+             retiming: bool = False, scan_chains: int = 0, floorplan=None, spef=None) -> dict:
     """`alts`: functionally identical alternative elaborations of the same source (elaborate.elaborate_variants()[1:]).
     They only add start points to the multi-start; the result is always verified against `aig`, never against an alt."""
     t0 = time.time()
@@ -101,8 +102,17 @@ def run_flow(aig: Aig, lib: Library, name: str = "top", effort: int = 2, objecti
         # nominal delay picks _4 cells everywhere (3-4x area for ~no timing gain)
         fam = drive_families(lib)
         map_lib = lib.without([n for names in fam.values() for n in names[1:]])
-    key = (lambda n: (n.area(lib), len(n.cells))) if objective == "area" else \
-          (lambda n: (analyze(n, lib, Constraints(period=period, clock_port=n.clock)).min_period, n.area(lib)))
+    floorplan_data = None
+    if floorplan:
+        from evohdl.eda.phys_aware import estimate_wires, read_def
+        floorplan_data = read_def(floorplan)
+    if objective == "area":
+        key = lambda n: (n.area(lib), len(n.cells))
+    else:
+        def key(n):
+            cons = parse_sdc(sdc_text, n) if floorplan_data and sdc_text else Constraints(period=period, clock_port=n.clock)
+            loads = estimate_wires(n, lib, floorplan_data)[0] if floorplan_data else None
+            return analyze(n, lib, cons, loads).min_period, n.area(lib)
     # multi-start: mapping is structure-sensitive, so map several equivalent structures (heavy optimization, light
     # optimization, un-optimized) and keep the best; then map a choice network built from all of them.
     structs, seen = [], set()
@@ -281,20 +291,69 @@ def run_flow(aig: Aig, lib: Library, name: str = "top", effort: int = 2, objecti
     opt = best_aig
     v_opt = timed("verify", verify, before, opt, conflict_limit) if opt is not before else CecResult("EQUIVALENT", "identical", "no optimization applied")
     v_map = timed("verify", verify, opt, nl.to_aig(lib), conflict_limit)
+    status = "NOT_EQUIVALENT" if "NOT_EQUIVALENT" in (v_opt.status, v_map.status) else \
+             "EQUIVALENT" if v_opt.status == v_map.status == "EQUIVALENT" else "SIM_ONLY"
     cons = parse_sdc(sdc_text, nl) if sdc_text else Constraints(period=period, clock_port=nl.clock, wire_model=wire_model)
-    sta = analyze(nl, lib, cons)
-    pw = estimate_power(nl, lib, cons)
+    extra = {}
+    timing = functional = nl
+    flop_count = nl.stats(lib)["flops"]
+    if power_options is not None:
+        from evohdl.eda.power_opt import apply
+        nl, lib, timing, functional, stats = timed("power_opt", apply, nl, lib, cons, power_options)
+        if any(stats[key] for key in ("clock_gates", "mbff_cells", "vt_swaps")):
+            proof = timed("verify", sequential_equiv_matched if before.latches else combinational_equiv,
+                          before, functional.to_aig(lib), conflict_limit)
+            stats["lec"] = proof.status
+            if proof.status != "EQUIVALENT":
+                raise ValueError(f"Batch A equivalence proof failed: {proof.status} ({proof.reason})")
+            status = proof.status
+        else:
+            stats["lec"] = status
+        extra.update(power_optimization=stats, output_library=lib)
+    if retiming:
+        if any(latch["init"] != 0 for latch in before.latches):
+            extra["retiming"] = {"moves": 0, "status": "nonzero initial-state boundary"}
+        else:
+            from evohdl.eda.retiming import retime
+            candidate, extra["retiming"] = timed("retiming", retime, nl, lib, cons)
+            if candidate is not nl:
+                nl = timing = functional = candidate
+                flop_count = nl.stats(lib)["flops"]
+    power_netlist = nl
+    if scan_chains:
+        from evohdl.eda.dft_scan import insert
+        nl, lib, extra["scan"] = timed("scan", insert, nl, lib, scan_chains)
+        extra["output_library"] = lib
+    parasitics = None
+    if floorplan or spef:
+        from evohdl.eda.lec import bus_verilog
+        from evohdl.eda.native_sta import analyze_native
+        from evohdl.eda.phys_aware import timing_inputs
+        names = {}
+        bus_verilog(nl, lib, net_names=names)
+        parasitics, physical = timing_inputs(timing, lib, floorplan, spef, names)
+        try:
+            result = analyze_native(timing, lib, cons, parasitics=parasitics)
+            physical.update(native_wns_ns=result.wns, native_min_period_ns=result.min_period)
+        except _native.Unsupported as exc:
+            physical.update(native_sta_status=str(exc))
+        extra["physical_timing"] = physical
+    sta = analyze(timing, lib, cons, parasitics=parasitics)
+    pw = estimate_power(functional, lib, cons, physical=power_netlist if power_options is not None else None)
+    if power_options is not None:
+        # Cycle activity is obtained from the synchronous reduction. Clock-net
+        # capacitance and leakage are measured against the physical instances.
+        extra["power"] = pw
     return {
         "name": name, "ands_before": before.num_ands(), "ands_after": opt.num_ands(),
         "depth_before": before.depth(), "depth_after": opt.depth(),
-        "cells": len(nl.cells), "area": round(nl.area(lib), 3), "flops": nl.stats(lib)["flops"],
+        "cells": len(nl.cells), "area": round(nl.area(lib), 3), "flops": flop_count,
         "wns": round(sta.wns, 5), "min_period": round(sta.min_period, 5), "power_uW": round(pw["total_uW"], 4),
         "verify_opt": v_opt.status, "verify_opt_method": v_opt.method,
         "verify_map": v_map.status, "verify_map_method": v_map.method,
-        "verified": "NOT_EQUIVALENT" if "NOT_EQUIVALENT" in (v_opt.status, v_map.status) else
-                    "EQUIVALENT" if v_opt.status == v_map.status == "EQUIVALENT" else "SIM_ONLY",
+        "verified": status,
         "seconds": round(time.time() - t0, 3), "stage_seconds": {k: round(v, 2) for k, v in stages.items()},
-        "start_trace": trace, "remap_trace": remap_trace, "winning_start": win_start, "netlist": nl, "sta": sta, "opt_aig": opt,
+        "start_trace": trace, "remap_trace": remap_trace, "winning_start": win_start, "netlist": nl, "sta": sta, "opt_aig": opt, **extra,
     }
 
 

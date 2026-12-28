@@ -1,0 +1,24 @@
+{
+  "cells": 6455,
+  "area_um2": 81635.79519999822,
+  "lec": "EQUIVALENT",
+  "liberty_sha256": "ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9",
+  "proof_engine": "abc",
+  "proof_detail": "cec",
+  "cut_inputs": 1699,
+  "cut_outputs": 4781,
+  "state_cells": 1597,
+  "clocks": [
+    "clk"
+  ],
+  "reference_sha256": "fac44bd86b21e1fe01d3942e77ad376588e2dd987f6c59a259efa5db4ffa9ec0",
+  "netlist_sha256": "7f7b47de04bda6d1f1f3a67157a7cd2f9c748a2f4ab058637a69833f32c70422",
+  "power_optimization": {},
+  "period_ns": 50.0,
+  "output_sha256": "7f7b47de04bda6d1f1f3a67157a7cd2f9c748a2f4ab058637a69833f32c70422",
+  "wns_ns": 35.520755768,
+  "max_mhz": 69.06437822147788,
+  "dynamic_uw": 1784.4828688,
+  "leakage_uw": 0.02531676913,
+  "total_uw": 1784.5081169999999
+}

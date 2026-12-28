@@ -63,13 +63,16 @@ def _read(text: str, lib: Library, top: Optional[str]) -> Netlist:
                 (nl.inputs if m.group(1) == "input" else nl.outputs).extend(_bits(n, m.group(2)))
     for m in re.finditer(r"\bassign\s+(.+?)\s*=\s*(.+?);", body):
         nl.aliases[_net(m.group(1))] = _net(m.group(2))
-    for m in re.finditer(r"\b(\w+)\s+(\\?\S+)\s*\((\s*\.[^;]*?)\)\s*;", body):
-        ctype, iname, conns = m.group(1), m.group(2).lstrip("\\"), m.group(3)
+    for m in re.finditer(r"(?:\(\*([^*]*?)\*\)\s*)?\b(\w+)\s+(\\?\S+)\s*\((\s*\.[^;]*?)\)\s*;", body):
+        attrs, ctype, iname, conns = m.group(1), m.group(2), m.group(3).lstrip("\\"), m.group(4)
         if ctype not in lib.cells:
             continue
         pins = {p: _net(n) for p, n in re.findall(r"\.(\w+)\s*\(([^()]*)\)", conns)}
         c = nl.add_cell(ctype, pins)
         c.name = iname
+        if attrs:
+            c.attributes = tuple(k for k in ("keep", "DONT_TOUCH", "NO_RETIME", "dont_touch", "no_retime")
+                                 if re.search(rf"\b{k}\b(?:\s*=\s*1\b|\s*(?:,|$))", attrs))
         lc = lib.cells[ctype]
         if lc.is_ff and lc.ff_clocked_on:
             cp = re.sub(r"[^A-Za-z0-9_]", "", lc.ff_clocked_on)       # "CLK" / "!CLK" / "(CLK)"

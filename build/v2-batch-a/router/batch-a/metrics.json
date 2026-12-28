@@ -1,0 +1,20 @@
+{
+  "area_um2": 594.3199999999999,
+  "power_optimization": {
+    "clock_gates": 0,
+    "gated_bits": 0,
+    "mbff_cells": 0,
+    "merged_bits": 0,
+    "vt_swaps": 0,
+    "multi_vt_status": "no characterized HVT variants",
+    "uncharacterized_clock_gates": 0,
+    "lec": "EQUIVALENT"
+  },
+  "period_ns": 50.0,
+  "lec": "EQUIVALENT",
+  "wns_ns": 47.226028442,
+  "max_mhz": 360.4939629305313,
+  "dynamic_uw": 2.431906068,
+  "leakage_uw": 0.0002089446532,
+  "total_uw": 2.4321150250000003
+}

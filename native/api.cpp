@@ -22,6 +22,13 @@
 #include "macro.hpp"
 #include "macro_flow.hpp"
 #include "region_flow.hpp"
+#include "clock_gating.cpp"
+#include "mbff.cpp"
+#include "multi_vt.cpp"
+#include "phys_aware.cpp"
+#include "sta.cpp"
+#include "retiming.cpp"
+#include "dft_scan.cpp"
 
 using namespace evo;
 

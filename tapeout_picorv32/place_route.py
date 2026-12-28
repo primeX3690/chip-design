@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,8 @@ from openlane.config import Variable
 from openlane.flows import Flow
 from openlane.state import DesignFormat, State
 from openlane.steps import Magic, OpenROAD, Step
+from openlane.steps.common_variables import rsz_variables
+from openlane.steps.verilator import Lint
 
 HERE = Path(__file__).resolve().parent
 
@@ -23,7 +26,8 @@ class ExternalNetlist(Step):
     name = "Load formally checked SKY130 netlist"
     inputs = []
     outputs = [DesignFormat.NETLIST, DesignFormat.JSON_HEADER]
-    config_vars = [Variable("EXTERNAL_NETLIST", ConfigPath, "Formally checked SKY130 gate-level Verilog")]
+    config_vars = [Variable("EXTERNAL_NETLIST", ConfigPath, "Formally checked SKY130 gate-level Verilog"),
+                   next(var for var in Lint.config_vars if var.name == "VERILOG_FILES")]
 
     def run(self, state_in, **kwargs):
         source = Path(self.config["EXTERNAL_NETLIST"])
@@ -32,13 +36,16 @@ class ExternalNetlist(Step):
         design = self.config["DESIGN_NAME"]
         netlist = step_dir / f"{design}.nl.v"
         header = step_dir / f"{design}.h.json"
-        shutil.copyfile(HERE / "rtl/picorv32.v", step_dir / "rtl.v")
+        sources = self.config["VERILOG_FILES"]
+        for i, rtl in enumerate(sources):
+            shutil.copyfile(rtl, step_dir / f"rtl_{i}.v")
         # Bind physical tie and buffer cells to constant and feedthrough nets.
         # No ABC, generic synthesis, or cell re-mapping runs in this step.
         commands = ["read_verilog input.v", f"hierarchy -top {design}",
                     "hilomap -singleton -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO",
-                    "insbuf -buf sky130_fd_sc_hd__buf_1 A X", f"write_verilog -noattr -noexpr {netlist.name}",
-                    "design -reset", "read_verilog -sv rtl.v", f"hierarchy -check -top {design}",
+                    "insbuf -buf sky130_fd_sc_hd__buf_1 A X", f"write_verilog -noexpr {netlist.name}",
+                    "design -reset", "read_verilog -sv " + " ".join(f"rtl_{i}.v" for i in range(len(sources))),
+                    f"hierarchy -check -top {design}",
                     "proc", "flatten", "opt_clean -purge", f"write_json {header.name}"]
         (step_dir / "physical_netlist.ys").write_text("\n".join(commands) + "\n", encoding="utf-8")
         with (step_dir / "physical_netlist.log").open("w", encoding="utf-8") as log:
@@ -78,6 +85,20 @@ class DetailedRouting(OpenROAD.DetailedRouting):
                "detailed_route\\\n")
         script = Path(self.step_dir) / "drt.tcl"
         script.write_text(original.replace(old, new), encoding="utf-8")
+        return str(script)
+
+
+class ProtectedGlobalPlacement(OpenROAD.GlobalPlacement):
+    config_vars = OpenROAD.GlobalPlacement.config_vars + [v for v in rsz_variables
+                                                           if v.name in {"RSZ_DONT_TOUCH_RX", "RSZ_DONT_TOUCH_LIST"}]
+
+    def get_script_path(self):
+        original = Path(super().get_script_path()).read_text(encoding="utf-8")
+        command = "global_placement {*}$arg_list"
+        protection = ("source $::env(SCRIPTS_DIR)/openroad/common/resizer.tcl\n"
+                      "set_dont_touch_objects\n" + command + "\nunset_dont_touch_objects")
+        script = Path(self.step_dir) / "protected_gpl.tcl"
+        script.write_text(original.replace(command, protection), encoding="utf-8")
         return str(script)
 
 
@@ -121,6 +142,10 @@ def main():
     parser.add_argument("--pdk-root", type=Path, required=True, help="Directory containing sky130A")
     parser.add_argument("--arm", choices=("evohdl", "abc_liberty"), default="evohdl")
     parser.add_argument("--run-tag", required=True)
+    parser.add_argument("--bundle", type=Path, help="EvoHDL handoff bundle")
+    parser.add_argument("--run-dir", type=Path, help="explicit physical run directory")
+    parser.add_argument("--memory-mib", type=float, default=2700)
+    parser.add_argument("--drt-threads", type=int, choices=(1, 2), default=2)
     parser.add_argument("--timeout-hours", type=float, default=6, help="Wall-clock limit for this physical run")
     parser.add_argument("--resume-at-pins", type=Path, help="OpenLane state_out.json after pre-I/O global placement")
     parser.add_argument("--resume-state", type=Path, help="OpenLane checkpoint with valid input views")
@@ -135,15 +160,16 @@ def main():
     from synthesize import monitor, write_json
 
     if os.environ.get("PICORV32_IN_OPENLANE") != "1":
-        work = HERE / ".work"
+        work = args.bundle.resolve() if args.bundle else HERE / ".work"
         work.mkdir(exist_ok=True)
-        runs = HERE / "runs"
+        runs = args.run_dir.resolve().parent if args.run_dir else HERE / "runs"
         runs.mkdir(exist_ok=True)
         env = os.environ
         env.update({"PICORV32_IN_OPENLANE": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "2",
+                    "_OPENLANE_MAX_CORES": "2", "DRT_THREADS": str(args.drt_threads),
                     "QT_QPA_PLATFORM": "offscreen", "PYTHONDONTWRITEBYTECODE": "1"})
         result = monitor([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]], work,
-                         f"physical-{args.run_tag}", args.timeout_hours * 3600, case_limit_mib=2700,
+                         f"physical-{args.run_tag}", args.timeout_hours * 3600, case_limit_mib=args.memory_mib,
                          guest_reserve_mib=224, disk_path=runs)
         write_json(work / f"physical-{args.run_tag}.json", result)
         print(json.dumps(result))
@@ -161,8 +187,30 @@ def main():
         if step.id.startswith("OpenROAD.STAMidPNR"):
             replacements[step.id] = type("CompatibleMidRouteTiming", (MidRouteTiming,), {"id": step.id})
     flow_type = classic.Substitute(replacements)
-    flow = flow_type(str(HERE / "config.json"), pdk_root=str(args.pdk_root.resolve()),
-                     config_override_strings=[f"EXTERNAL_NETLIST={HERE}/netlist/picorv32_{args.arm}.v"])
+    cfg = str(HERE / "config.json")
+    options = [f"EXTERNAL_NETLIST={HERE}/netlist/picorv32_{args.arm}.v", f"DRT_THREADS={args.drt_threads}"]
+    if args.bundle:
+        bundle = args.bundle.resolve()
+        manifest = json.loads((bundle / "handoff.json").read_text())
+        constraints = (bundle / "constraints.sdc").read_text(encoding="utf-8").splitlines()
+        protection = re.compile(r"^if \{\[llength \[info commands set_dont_touch\]\]\} \{set_dont_touch \[get_cells \{([^{}]+)\}\]\}$")
+        protected = list(manifest.get("protected", {})) or [m[1] for line in constraints if (m := protection.fullmatch(line))]
+        physical_sdc = bundle / "openroad_pnr.sdc"
+        physical_sdc.write_text("\n".join(line for line in constraints if not protection.fullmatch(line)) + "\n", encoding="utf-8")
+        if protected:
+            replacements["OpenROAD.GlobalPlacement"] = ProtectedGlobalPlacement
+            flow_type = classic.Substitute(replacements)
+        cfg = json.loads((HERE / "config.json").read_text())
+        cfg.update(DESIGN_NAME=manifest["top"], CLOCK_PORT=manifest["clock"], CLOCK_PERIOD=manifest["period_ns"],
+                   EXTERNAL_NETLIST=str(bundle / "synth_netlist.v"), VERILOG_FILES=[str(bundle / "source.v")],
+                   PNR_SDC_FILE=str(physical_sdc), SIGNOFF_SDC_FILE=str(physical_sdc), RSZ_DONT_TOUCH_LIST=protected or None,
+                   DRT_THREADS=args.drt_threads, KLAYOUT_DRC_THREADS=2)
+        if manifest.get("import_def"):
+            cfg["FP_DEF_TEMPLATE"] = str(bundle / "floorplan_hints.def")
+        options = []
+    flow = flow_type(cfg, pdk_root=str(args.pdk_root.resolve()), config_override_strings=options,
+                     **({"design_dir": str(args.bundle.resolve())} if args.bundle else {}))
+    run_options = {"_force_run_dir": str(args.run_dir.resolve())} if args.run_dir else {}
     with ThreadPoolExecutor(max_workers=2) as workers:
         set_tpe(workers)
         if resume:
@@ -170,9 +218,9 @@ def main():
             if args.router_checkpoint:
                 checkpoint = (HERE / args.router_checkpoint).resolve(strict=True)
                 initial = State(initial, overrides={DesignFormat.ODB: ConfigPath(str(checkpoint))}, metrics=initial.metrics)
-            flow.start(tag=args.run_tag, with_initial_state=initial, frm=args.from_step or PinPlacement.id)
+            flow.start(tag=args.run_tag, with_initial_state=initial, frm=args.from_step or PinPlacement.id, **run_options)
         else:
-            flow.start(tag=args.run_tag)
+            flow.start(tag=args.run_tag, **run_options)
     return 0
 
 

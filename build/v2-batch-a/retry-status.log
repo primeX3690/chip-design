@@ -1,0 +1,6 @@
+picorv32 yosys retry 0
+adder batch-a retry 0
+adder v1 retry 0
+priority batch-a retry 0
+picorv32 batch-a final 0
+picorv32 v1 fresh 0

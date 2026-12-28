@@ -48,21 +48,43 @@ def cell_models(nl: Netlist, lib: Library) -> str:
 _BIT = re.compile(r"^(.+)\[(\d+)\]$")
 
 
-def bus_verilog(nl: Netlist, lib: Library) -> str:
+def instance_verilog(cell, ref, definition):
+    pins, buses = {}, {}
+    for pin, net in cell.pins.items():
+        bit = _BIT.fullmatch(pin)
+        if bit:
+            buses.setdefault(bit[1], {})[int(bit[2])] = ref(net)
+        else:
+            pins[pin] = ref(net)
+    for bus, bits in buses.items():
+        orders = getattr(definition, "bus_orders", {})
+        order = orders.get(bus, sorted(bits, reverse=True))
+        pins[bus] = "{" + ", ".join(bits[i] for i in order) + "}"
+    prefix = ""
+    if cell.attributes:
+        prefix = "(* " + ", ".join(f'{a} = 1' for a in cell.attributes) + " *) "
+    name = cell.name if re.fullmatch(r"[A-Za-z_][\w$]*", cell.name, re.ASCII) else "\\" + cell.name + " "
+    return f"  {prefix}{cell.type} {name} ({', '.join(f'.{p}({n})' for p, n in pins.items())});"
+
+
+def bus_verilog(nl: Netlist, lib: Library, *, scalar_ports: bool = False, net_names=None) -> str:
     """Netlist -> Verilog with bus ports reconstructed (a[3:0]) and legal internal names."""
     def group(names: List[str]) -> Dict[str, List[int]]:
         g: Dict[str, List[int]] = {}
         for n in names:
-            m = _BIT.match(n)
+            m = None if scalar_ports else _BIT.match(n)
             g.setdefault(m.group(1) if m else n, []).append(int(m.group(2)) if m else -1)
         return g
 
     gi, go = group(nl.inputs), group(nl.outputs)
-    ports = list(gi) + list(go)
+    def port(n):
+        return n if re.fullmatch(r"[A-Za-z_][\w$]*", n, re.ASCII) else "\\" + n + " "
+
+    ports = [port(n) for n in list(gi) + list(go)]
     lines = [f"module {re.sub(r'[^A-Za-z0-9_]', '_', nl.name)} ({', '.join(ports)});"]
     for kind, g in (("input", gi), ("output", go)):
         for base, bits in g.items():
-            lines.append(f"  {kind} [{max(bits)}:{min(bits)}] {base};" if bits != [-1] else f"  {kind} {base};")
+            lines.append(f"  {kind} [{max(bits)}:{min(bits)}] {port(base)};" if bits != [-1] else f"  {kind} {port(base)};")
     port_bits = set(nl.inputs) | set(nl.outputs)
     names: Dict[str, str] = {}
 
@@ -70,8 +92,8 @@ def bus_verilog(nl: Netlist, lib: Library) -> str:
         if n in (CONST0, CONST1):
             return n
         if n in port_bits:
-            m = _BIT.match(n)
-            return n if m else n
+            bit = None if scalar_ports else _BIT.match(n)
+            return f"{port(bit[1])}[{bit[2]}]" if bit else port(n)
         if n not in names:
             names[n] = "w%d" % len(names)
         return names[n]
@@ -81,14 +103,20 @@ def bus_verilog(nl: Netlist, lib: Library) -> str:
             ref(p)
     lines += [f"  wire {v};" for v in names.values()]
     for c in nl.cells:
-        lines.append(f"  {c.type} {c.name} ({', '.join(f'.{p}({ref(n)})' for p, n in c.pins.items())});")
+        lines.append(instance_verilog(c, ref, lib.cells[c.type]))
     for o in nl.outputs:
-        lines.append(f"  assign {ref(o)} = {ref(nl.aliases.get(o, o))};")
+        if nl.aliases.get(o, o) != o:
+            lines.append(f"  assign {ref(o)} = {ref(nl.aliases[o])};")
     lines.append("endmodule")
+    lines.extend(getattr(nl, "macro_verilog", {}).values())
+    if net_names is not None:
+        net_names.update(names)
+        net_names.update((p, p) for p in port_bits)
     return "\n".join(lines) + "\n"
 
 
-def yosys_lec(rtl_files: List[str], top: str, nl: Netlist, lib: Library, timeout: int = 300, yosys: str = "yosys") -> Tuple[str, str]:
+def yosys_lec(rtl_files: List[str], top: str, nl: Netlist, lib: Library, timeout: int = 300, yosys: str = "yosys",
+              *, scalar_ports: bool = False) -> Tuple[str, str]:
     """Returns (status, log_tail); status in {"EQUIVALENT", "NOT_EQUIVALENT", "UNKNOWN", "unsupported"}."""
     try:
         models = cell_models(nl, lib)
@@ -96,7 +124,7 @@ def yosys_lec(rtl_files: List[str], top: str, nl: Netlist, lib: Library, timeout
         return "unsupported", "sequential netlist: Yosys equiv bridge covers combinational designs only"
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        (td / "gate.v").write_text(models + bus_verilog(nl, lib))
+        (td / "gate.v").write_text(models + bus_verilog(nl, lib, scalar_ports=scalar_ports))
         reads = "\n".join(f"read_verilog -sv {f}" for f in rtl_files)
         script = f"""{reads}
 hierarchy -top {top}

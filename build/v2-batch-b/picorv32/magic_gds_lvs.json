@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "magic_peak_rss_kib": 654492,
+  "netgen_peak_rss_kib": 743740,
+  "layout_spice": "/var/tmp/evohdl-v2-resume.ruhyBe/magic-gds-lvs/layout.spice",
+  "report": "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-b/picorv32/magic_gds_lvs.rpt"
+}

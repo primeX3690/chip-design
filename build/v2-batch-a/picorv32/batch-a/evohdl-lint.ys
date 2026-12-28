@@ -1,0 +1,5 @@
+read_liberty -lib -ignore_miss_func ../corner.lib
+read_verilog evohdl.v
+hierarchy -check -top picorv32
+check -assert
+write_json evohdl.json

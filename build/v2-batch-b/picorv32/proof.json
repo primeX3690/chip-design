@@ -1,0 +1,14 @@
+{
+  "rtl_to_batch_a": "EQUIVALENT",
+  "se0": "EQUIVALENT",
+  "method": "seq-matched/native-sat-sweep",
+  "retiming": {
+    "moves": 0,
+    "status": "no eligible improvement within verified retiming windows",
+    "windows_examined": 3
+  },
+  "scan_bits": 1597,
+  "scan_chains": 8,
+  "unscanned": [],
+  "output_sha256": "2ae00455c8b0c05f25949f007a6dd527161df60ea9c3a7f78dfa9e4d7e46808e"
+}

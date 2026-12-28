@@ -146,8 +146,9 @@ def _tlib(lib: Library) -> TLibHandle:
 class FlatSta:
     """A netlist flattened for the C++ STA. `comb` lists the netlist cells in the order of the type vector."""
 
-    def __init__(self, nl: Netlist, lib: Library, cons: Constraints):
-        if getattr(cons, "wire_model", "flat") not in ("flat", "none"):
+    def __init__(self, nl: Netlist, lib: Library, cons: Constraints, *, batch_wire=False, parasitics=None):
+        model = getattr(cons, "wire_model", "flat")
+        if parasitics is None and model not in ("flat", "none") and not (batch_wire and model == "liberty"):
             raise native.Unsupported(f"wire model {cons.wire_model!r} is only supported by the Python STA")
         self.tl = tl = _tlib(lib)
         ids = {CONST0: 0, CONST1: 1}
@@ -190,7 +191,37 @@ class FlatSta:
         self.h = native.load().evo_tnl_new(self.nets, len(ty), _p(a[0]), _p(a[1]), _p(a[2]), len(fty), _p(a[3]), _p(a[4]), _p(a[5]),
                                            len(in_ids), _p(a[6]), _p(a[7]), len(out_ids), _p(a[8]), _p(a[9]), _p(a[10]))
         self.cons = cons
-        self.wire_cap = 0.0015 if getattr(cons, "wire_model", "flat") == "flat" else 0.0
+        self.wire_cap = 0.0015 if model == "flat" else 0.0
+        if parasitics is not None:
+            caps, wire_delay = np.zeros(self.nets), np.zeros(self.nets)
+            for net, (cap, delay) in parasitics.items():
+                if (i := ids.get(res(net))) is not None:
+                    caps[i], wire_delay[i] = cap, delay
+            setter = getattr(native.load(), "evo_sta_parasitics", None)
+            if setter is None:
+                raise native.Unsupported("native kernel predates SPEF timing support")
+            setter.argtypes = [ctypes.c_void_p]*3
+            setter.restype = None
+            setter(self.h, _p(caps), _p(wire_delay))
+            self.wire_cap = 0.0
+        elif batch_wire and model == "liberty":
+            from collections import Counter
+            wire = lib.wire_loads.get(cons.wire_load_name or lib.default_wire_load or "")
+            if wire:
+                lengths = wire["fanout_length"]
+                top = max(lengths)
+                fanouts = Counter(res(c.pins[p]) for c in nl.cells for p in lib.cells[c.type].input_pins)
+                caps = np.zeros(self.nets)
+                for net, count in fanouts.items():
+                    if net in ids:
+                        length = lengths.get(count, lengths[top] + (count-top)*wire["slope"])
+                        caps[ids[net]] = length*wire["cap"]
+                set_caps = getattr(native.load(), "evo_batch_wire_cap", None)
+                if set_caps is None:
+                    raise native.Unsupported("native kernel predates Batch A wire-load support")
+                set_caps.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+                set_caps.restype = None
+                set_caps(self.h, _p(caps))
 
     def __del__(self):
         try:
@@ -200,9 +231,9 @@ class FlatSta:
             pass
 
 
-def analyze_native(nl: Netlist, lib: Library, cons: Optional[Constraints] = None, want_slacks: bool = False) -> StaLite:
+def analyze_native(nl: Netlist, lib: Library, cons: Optional[Constraints] = None, want_slacks: bool = False, *, parasitics=None) -> StaLite:
     cons = cons or Constraints()
-    f = FlatSta(nl, lib, cons)
+    f = FlatSta(nl, lib, cons, parasitics=parasitics)
     res = np.zeros(5)
     ep = np.zeros(len(nl.outputs) + sum(1 for c in nl.cells if lib.cells[c.type].is_ff) + 1) if want_slacks else None
     rc = native.load().evo_sta(f.tl.h, f.h, _p(f.type), cons.period, cons.uncertainty, cons.input_transition, f.wire_cap, _p(res),

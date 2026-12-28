@@ -3,8 +3,9 @@ liberty.py -- parser for a practical subset of the Liberty (.lib) format + NLDM 
 
 Supported: library/cell/pin/timing/ff groups; area, cell_leakage_power, capacitance, direction, function,
 related_pin, timing_sense, timing_type, cell_rise/cell_fall/rise_transition/fall_transition,
-rise_constraint/fall_constraint (setup), lu_table_template indices (inline index_1/index_2 are used).
-NOT supported: CCS/ECSM models, power tables, multi-bit cells, bus pins, `when` conditional arcs (the first arc
+rise_constraint/fall_constraint (setup/hold), ff_bank and its buses, ICG roles, threshold voltage group metadata,
+lu_table_template indices (inline index_1/index_2 are used).
+NOT supported: CCS/ECSM models, power tables, general bus pins, `when` conditional arcs (the first arc
 per related_pin is used), voltage/temperature scaling.
 """
 from __future__ import annotations
@@ -237,6 +238,12 @@ class LibCell:
     is_ff: bool = False
     ff_next_state: Optional[str] = None
     ff_clocked_on: Optional[str] = None
+    sequential: Tuple[Tuple[Tuple[str, ...], Dict[str, str]], ...] = ()
+    ff_bank: Optional[Tuple[Tuple[str, ...], Dict[str, str]]] = None
+    clock_gate: Optional[Tuple[str, str, str]] = None
+    scan_clock_gate: Optional[Tuple[str, str, str, str]] = None
+    vt_group: str = ""
+    bus_orders: Dict[str, Tuple[int, ...]] = field(default_factory=dict)
 
     @property
     def input_pins(self) -> List[str]:
@@ -283,7 +290,7 @@ class Library:
     def combinational_cells(self) -> List[LibCell]:
         out = []
         for c in self.cells.values():
-            if c.is_ff or not c.output_pins or c.pins[c.output_pins[0]].expr is None:
+            if c.is_ff or c.ff_bank or c.clock_gate or c.scan_clock_gate or not c.output_pins or c.pins[c.output_pins[0]].expr is None:
                 continue
             try:                      # latches / state cells reference internal state (e.g. IQ) -> not combinational
                 c.truth_table(c.input_pins)
@@ -293,7 +300,7 @@ class Library:
         return out
 
     def ff_cells(self) -> List[LibCell]:
-        return [c for c in self.cells.values() if c.is_ff]
+        return [c for c in self.cells.values() if c.is_ff and len(c.sequential) <= 1]
 
 
 def _floats(s: str) -> List[float]:
@@ -329,17 +336,47 @@ def parse_liberty(text: str) -> Library:
     lib = Library(root.args[0] if root.args else "lib")
     lib.time_unit = root.attrs.get("time_unit", lib.time_unit).replace('"', "")
     lib.voltage = float(root.attrs.get("nom_voltage", 1.0))
+    bus_types = {g.args[0]: g.attrs for g in root.children if g.kind == "type" and g.args}
     for ch in root.children:
         if ch.kind != "cell":
             continue
         cell = LibCell(ch.args[0], float(ch.attrs.get("area", 0.0)), float(ch.attrs.get("cell_leakage_power", 0.0)))
-        for sub in ch.children:
+        cell.vt_group = ch.attrs.get("threshold_voltage_group", "")
+        cell.sequential = tuple((tuple(g.args), g.attrs) for g in ch.children if g.kind == "ff")
+        bank = next((g for g in ch.children if g.kind == "ff_bank"), None)
+        if bank:
+            cell.ff_bank = (tuple(bank.args), bank.attrs)
+        pin_groups = list(ch.children)
+        # Keep the small flat representation used by the timing code. Expand only bank buses.
+        if bank:
+            for bus in (g for g in ch.children if g.kind == "bus" and g.args):
+                bounds = bus_types.get(bus.attrs.get("bus_type"), {})
+                if "bit_from" not in bounds or "bit_to" not in bounds:
+                    continue
+                start, end = int(bounds["bit_from"]), int(bounds["bit_to"])
+                step = 1 if end >= start else -1
+                order = tuple(range(start, end + step, step))
+                cell.bus_orders[bus.args[0]] = order
+                overrides = {g.args[0]: g for g in bus.children if g.kind == "pin" and g.args}
+                for bit in order:
+                    name = f"{bus.args[0]}[{bit}]"
+                    attrs = bus.attrs.copy()
+                    children = [g for g in bus.children if g.kind == "timing"]
+                    if name in overrides:
+                        attrs.update(overrides[name].attrs)
+                        children += overrides[name].children
+                    pin_groups.append(Group("pin", [name], attrs, children))
+        gate_roles = {}
+        for sub in pin_groups:
             if sub.kind == "ff":
                 cell.is_ff = True
                 cell.ff_next_state = sub.attrs.get("next_state")
                 cell.ff_clocked_on = sub.attrs.get("clocked_on")
             elif sub.kind == "pin":
                 pin = Pin(sub.args[0], sub.attrs.get("direction", "input"), float(sub.attrs.get("capacitance", 0.0)))
+                for role in ("clock", "enable", "out", "test"):
+                    if sub.attrs.get(f"clock_gate_{role}_pin") == "true":
+                        gate_roles[role] = pin.name
                 fn = sub.attrs.get("function")
                 if fn:
                     pin.function = fn
@@ -355,6 +392,11 @@ def parse_liberty(text: str) -> Library:
                             arc.tables[tab.kind] = _table(tab)
                     pin.arcs.append(arc)
                 cell.pins[pin.name] = pin
+        style = ch.attrs.get("clock_gating_integrated_cell")
+        if style == "latch_posedge" and {"clock", "enable", "out"} == gate_roles.keys():
+            cell.clock_gate = tuple(gate_roles[role] for role in ("clock", "enable", "out"))
+        if style == "latch_posedge_precontrol" and {"clock", "enable", "out", "test"} == gate_roles.keys():
+            cell.scan_clock_gate = tuple(gate_roles[role] for role in ("clock", "enable", "out", "test"))
         lib.cells[cell.name] = cell
     _normalize_units(lib, root)
     return lib

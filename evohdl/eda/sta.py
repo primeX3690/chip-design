@@ -316,13 +316,19 @@ def format_report(rep: StaReport, top: int = 5) -> str:
 
 # ---------------------------------------------------------------------------- power
 def estimate_power(nl: Netlist, lib: Library, cons: Optional[Constraints] = None, cycles: int = 64,
-                   nbits: int = 64, seed: int = 1) -> dict:
+                   nbits: int = 64, seed: int = 1, *, physical: Optional[Netlist] = None) -> dict:
     """Dynamic (switching-activity x C x V^2 x f / 2) + leakage. Activity from random-input bit-parallel simulation;
     reset-like inputs are held inactive. Statistical estimate, not signoff power."""
     cons = cons or Constraints()
     rng = random.Random(seed)
     mask = (1 << nbits) - 1
-    load = net_loads(nl, lib, cons)
+    load = net_loads(physical if physical is not None else nl, lib, cons)
+    gated = {}
+    if physical is not None:
+        for c in physical.cells:
+            if (role := lib.cells[c.type].clock_gate) is not None:
+                gated[c.pins[role[2]]] = physical.resolve(c.pins[role[1]])
+    enable_high = dict.fromkeys(gated, 0)
     held = {}
     for n in nl.inputs:
         if re.search(r"rst|reset", n, re.IGNORECASE):
@@ -332,7 +338,7 @@ def estimate_power(nl: Netlist, lib: Library, cons: Optional[Constraints] = None
     toggles: Dict[str, int] = {}
     from evohdl.eda import native
     vecs = [[(held[n] if n in held else rng.getrandbits(nbits)) for n in nl.inputs] for _ in range(cycles)]
-    if native.available():                     # same vectors, same counting rule as the Python loop below -> identical numbers
+    if not gated and native.available():       # same vectors, same counting rule as the Python loop below -> identical numbers
         try:
             toggles = native.netlist_toggles(nl, lib, vecs, nbits)
             cycles_py = 0
@@ -343,6 +349,8 @@ def estimate_power(nl: Netlist, lib: Library, cons: Optional[Constraints] = None
     for ci in range(cycles_py):
         vec = dict(zip(nl.inputs, vecs[ci]))
         outs, state, vals = nl.simulate(lib, vec, state, nbits)
+        for clock, enable in gated.items():
+            enable_high[clock] += bin(vals[enable]).count("1")
         if prev is not None:
             for net, v in vals.items():
                 if net in (CONST0, CONST1):
@@ -350,11 +358,15 @@ def estimate_power(nl: Netlist, lib: Library, cons: Optional[Constraints] = None
                 toggles[net] = toggles.get(net, 0) + bin((v ^ prev.get(net, v)) & mask).count("1")
         prev = vals
     denom = max(1, (cycles - 1) * nbits)
+    if physical is not None and physical.clock is not None:
+        toggles[physical.clock] = 2 * denom
+        for clock, high in enable_high.items():
+            toggles[clock] = 2 * denom * high / max(1, cycles * nbits)
     f_hz = 1e9 / cons.period
     dyn = 0.0
     for net, t in toggles.items():
         dyn += 0.5 * (t / denom) * load.get(net, 0.0) * 1e-12 * lib.voltage ** 2 * f_hz
-    leak = sum(lib.cells[c.type].leakage for c in nl.cells) * 1e-9
+    leak = sum(lib.cells[c.type].leakage for c in (physical if physical is not None else nl).cells) * 1e-9
     avg_act = (sum(toggles.values()) / (len(toggles) * denom)) if toggles else 0.0
     return {"dynamic_uW": dyn * 1e6, "leakage_uW": leak * 1e6, "total_uW": (dyn + leak) * 1e6,
             "avg_activity": avg_act, "freq_MHz": f_hz / 1e6, "vdd": lib.voltage}

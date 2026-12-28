@@ -1,0 +1,32 @@
+Reading OpenROAD database at '/var/tmp/evohdl-v2-abc.3mWJ8g/45-odb-cellfrequencytables/picorv32.odb'…
+Reading library file at '/home/acer_kings/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib'…
+Reading design constraints file at '/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-b/abc/openroad_pnr.sdc'…
+[INFO] No information on clock propagation in input SDC file-- propagating all clocks.
+[INFO] Setting RC values…
+[INFO] Using voltage extracted from lib (1.8000000000V) for power nets and 0V for ground nets…
+%OL_CREATE_REPORT irdrop.rpt
+[INFO PSM-0040] All shapes on net VPWR are connected.
+########## IR report #################
+Net              : VPWR
+Corner           : nom_tt_025C_1v80
+Total power      : 2.98e-03 W
+Supply voltage   : 1.80e+00 V
+Worstcase voltage: 1.80e+00 V
+Average voltage  : 1.80e+00 V
+Average IR drop  : 5.12e-05 V
+Worstcase IR drop: 3.04e-04 V
+Percentage drop  : 0.02 %
+######################################
+[INFO PSM-0040] All shapes on net VGND are connected.
+########## IR report #################
+Net              : VGND
+Corner           : nom_tt_025C_1v80
+Total power      : 2.98e-03 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 2.93e-04 V
+Average voltage  : 4.96e-05 V
+Average IR drop  : 4.96e-05 V
+Worstcase IR drop: 2.93e-04 V
+Percentage drop  : 0.02 %
+######################################
+%OL_END_REPORT
