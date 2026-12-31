@@ -69,6 +69,36 @@ def cmd_map(a):
 
 def cmd_sta(a):
     lib = _lib(a)
+    options = _cryo_options(a)
+    if options is not None:
+        from evohdl.eda import cryo
+
+        if not a.mapped:
+            r = run_flow(load_design(a.input, a.top), lib, a.top or Path(a.input).stem, effort=a.effort,
+                         objective=a.objective, period=a.period, sdc_text=Path(a.sdc).read_text() if a.sdc else None,
+                         wire_model=a.wire_model, fast=a.fast, target_period=a.target_period,
+                         cryo_options=options, expose_cycle_view=bool(a.export_hil_model), **_physical_options(a))
+            print(format_report(r["sta"]))
+            print(json.dumps(r["cryo"]))
+            if a.multiphysics_signoff or a.export_hil_model:
+                print(json.dumps(_system_flow(a, r, lib)))
+            return _cryo_failed(r["cryo"])
+        if options.power_first:
+            raise SystemExit("--cryo-power-first requires synthesis")
+        from evohdl.eda.phys_aware import read_timing_netlist, timing_inputs
+
+        nl = read_timing_netlist(a.input, a.top, lib)
+        lib, wire, report = cryo.prepare_library(lib, options)
+        invalid = {c.type for c in nl.cells} - lib.cells.keys()
+        if invalid:
+            raise SystemExit(f"mapped netlist contains cells excluded at the cryogenic corner: {', '.join(sorted(invalid))}")
+        cons = parse_sdc(Path(a.sdc).read_text(), nl) if a.sdc else Constraints(
+            period=a.period, clock_port=nl.clock, wire_model=a.wire_model)
+        parasitics, physical = timing_inputs(nl, lib, a.floorplan, a.spef) if a.floorplan or a.spef else (None, {})
+        report.update(cryo.timing_report(nl, lib, cons, wire, options, cryo.pulse_ports(nl, options), parasitics), **physical)
+        report.update(_system_outputs(a, nl, lib, cons, parasitics))
+        print(json.dumps(report))
+        return _cryo_failed(report)
     if getattr(a, "mapped", False):
         from evohdl.eda.phys_aware import read_timing_netlist
         nl = read_timing_netlist(a.input, a.top, lib)
@@ -84,6 +114,8 @@ def cmd_sta(a):
         sta = analyze_native(nl, lib, cons, parasitics=parasitics)
         summary.update(native_wns_ns=sta.wns, native_min_period_ns=sta.min_period)
         print(json.dumps(summary))
+    if a.multiphysics_signoff or a.export_hil_model:
+        print(json.dumps(_system_outputs(a, nl, lib, cons, parasitics)))
     print(format_report(analyze(nl, lib, cons, parasitics=parasitics)))
     if getattr(a, "mapped", False):
         return 0
@@ -102,16 +134,22 @@ def cmd_cec(a):
 
 
 def cmd_flow(a):
+    _apply_goal(a)
     sdc = Path(a.sdc).read_text() if a.sdc else None
     lib = _lib(a)
     power = _power_options(a)
     batch_b = _physical_options(a)
+    defense = _defense_options(a)
+    cryo = _cryo_options(a)
     if Path(a.input).suffix in (".v", ".sv"):          # RTL: multi-start over alternative arithmetic formulations
         top = a.top or Path(a.input).stem
         r = run_flow_rtl(Path(a.input).read_text(), top, lib, effort=a.effort, objective=a.objective,
                          period=a.period, sdc_text=sdc, jobs=getattr(a, "jobs", 1), fast=getattr(a, "fast", False),
-                         target_period=getattr(a, "target_period", None), wire_model=getattr(a, "wire_model", "flat"), power_options=power, **batch_b)
-        if getattr(a, "lec", False):
+                         target_period=getattr(a, "target_period", None), wire_model=getattr(a, "wire_model", "flat"),
+                         power_options=power, defense_options=defense, cryo_options=cryo,
+                         triple_win=_triple_win(a),
+                         expose_cycle_view=bool(a.export_hil_model), **batch_b)
+        if getattr(a, "lec", False) and defense is None:
             from evohdl.eda.lec import yosys_lec
             st, _log = yosys_lec([str(Path(a.input).resolve())], top, r["netlist"], r.get("output_library", lib))
             print(f"yosys-equiv LEC: {st}")
@@ -119,11 +157,14 @@ def cmd_flow(a):
                 raise SystemExit(2)
     else:
         g = load_design(a.input, a.top)
-        r = run_flow(g, lib, a.top or Path(a.input).stem, a.effort, a.objective, a.period, sdc, power_options=power, **batch_b)
+        r = run_flow(g, lib, a.top or Path(a.input).stem, a.effort, a.objective, a.period, sdc,
+                     power_options=power, defense_options=defense, cryo_options=cryo, expose_cycle_view=bool(a.export_hil_model),
+                     jobs=a.jobs, fast=a.fast, target_period=a.target_period, wire_model=a.wire_model,
+                     triple_win=_triple_win(a), **batch_b)
     print(format_table([r]))
     print(format_report(r["sta"]))
     if a.out:
-        if "scan" in r:
+        if "scan" in r or defense is not None or cryo is not None or _triple_win(a):
             from evohdl.eda.lec import bus_verilog
             Path(a.out).write_text(bus_verilog(r["netlist"], r.get("output_library", lib)))
         else:
@@ -134,10 +175,39 @@ def cmd_flow(a):
         print(json.dumps(physical))
     if power is not None:
         print(json.dumps(r["power_optimization"]))
+    if "area_recovery" in r:
+        print(json.dumps(r["area_recovery"]))
+    if defense is not None:
+        print(json.dumps(r["defense"]))
+    if a.multiphysics_signoff or a.export_hil_model:
+        print(json.dumps(_system_flow(a, r, lib)))
+    if cryo is not None:
+        report = _cryo_report(r, a.out, lib)
+        print(json.dumps(report))
+        return _cryo_failed(report) or int(r["verified"] != "EQUIVALENT")
     return 0 if r["verified"] != "NOT_EQUIVALENT" else 1
 
 
 PPA_MODES = {"area": ("area", 0.0), "balanced": ("delay", 0.15), "delay": ("delay", 0.0)}
+
+
+def _triple_win(a):
+    return a.triple_win if a.triple_win is not None else a.ppa_mode == "balanced"
+
+
+def _area_arguments(parser):
+    parser.add_argument("--goal", "--ppa-mode", dest="ppa_mode", choices=list(PPA_MODES),
+                        help="optimize for area, balanced PPA, or delay")
+    parser.add_argument("--triple-win", action=argparse.BooleanOptionalAction, default=None,
+                        help="timing-safe post-map area recovery (default with --goal balanced)")
+
+
+def _apply_goal(a):
+    if a.ppa_mode is not None:
+        import os
+        a.objective, slack = PPA_MODES[a.ppa_mode]
+        os.environ["EVOHDL_DELAY_SLACK"] = str(slack)
+        os.environ["EVOHDL_PARETO_K"] = "6" if a.objective == "delay" else "0"
 
 
 def _power_arguments(parser):
@@ -156,6 +226,78 @@ def _power_options(a):
                            all_passes or getattr(a, "mbff", False) or macros,
                            all_passes or getattr(a, "multi_vt", False), macros)
     return options if any((options.clock_gating, options.mbff, options.multi_vt)) else None
+
+
+def _cryo_arguments(parser):
+    parser.add_argument("--cryo-cmos", action="store_true", help="enable the 4.2 K Cryo-CMOS flow by default")
+    parser.add_argument("--cryo-temp", choices=["4K", "77K"], help="enable Cryo-CMOS at the selected corner")
+    parser.add_argument("--cryo-voltage", type=float, metavar="V", help="supply voltage for analytic corner estimation")
+    parser.add_argument("--cryo-power-first", action="store_true", help="minimize switching power within the timing budget")
+    parser.add_argument("--pulse-jitter-max", type=float, metavar="PS", help="strict deterministic pulse skew limit, default 25 ps")
+    parser.add_argument("--pulse-ports", nargs="+", default=(), metavar="PATTERN", help="output patterns defining one matched pulse group")
+
+
+def _cryo_options(a):
+    if not (a.cryo_cmos or a.cryo_temp):
+        if a.cryo_power_first or a.cryo_voltage is not None or a.pulse_jitter_max is not None or a.pulse_ports:
+            raise SystemExit("Cryo-CMOS modifiers require --cryo-cmos or --cryo-temp")
+        return None
+    from evohdl.eda.cryo import CryoOptions
+
+    return CryoOptions(a.cryo_temp or "4K", a.cryo_power_first,
+                       25.0 if a.pulse_jitter_max is None else a.pulse_jitter_max, tuple(a.pulse_ports), a.cryo_voltage)
+
+
+def _cryo_report(result, path, lib):
+    from evohdl.eda.cryo import write_constraints
+
+    report = result["cryo"]
+    if path:
+        report.update(write_constraints(path, result["netlist"], result.get("output_library", lib), report))
+    return report
+
+
+def _cryo_failed(report):
+    return 2 if (report["pulse_status"] in ("VIOLATED", "untimed") or not report["setup_met"]
+                 or not report.get("channel_budget_met", True)) else 0
+
+
+def _system_arguments(parser):
+    parser.add_argument("--multiphysics-signoff", action="store_true", help="solve DEF electrical and thermal meshes and derate native STA")
+    parser.add_argument("--physics-grid", type=int, default=12, help="thermal and power mesh tiles per side")
+    parser.add_argument("--physics-model", help="optional JSON material, package and instance tier configuration")
+    parser.add_argument("--export-hil-model", metavar="DIR", help="write a native C-ABI library and FMI 2/3 co-simulation FMUs")
+
+
+def _system_outputs(a, nl, lib, cons, parasitics=None, cycle_view=None):
+    result = {}
+    if a.multiphysics_signoff:
+        from evohdl.eda.multiphysics import signoff
+
+        path = a.out or str(Path(a.floorplan).with_name(f"{nl.name}.signoff.def"))
+        result["multiphysics"] = signoff(nl, lib, cons, a.floorplan, parasitics=parasitics,
+                                        grid=a.physics_grid, config=a.physics_model, output=path)
+    if a.export_hil_model:
+        from evohdl.eda.hil import export_model
+
+        result["hil"] = export_model(a.export_hil_model, *(cycle_view or (nl, lib, cons, parasitics)),
+                                     physics=result.get("multiphysics"))
+    return result
+
+
+def _system_flow(a, result, lib):
+    lib = result.get("output_library", lib)
+    nl = result["netlist"]
+    cons = parse_sdc(Path(a.sdc).read_text(), nl) if a.sdc else Constraints(period=a.period, clock_port=nl.clock, wire_model=a.wire_model)
+    parasitics = None
+    if a.multiphysics_signoff and (a.floorplan or a.spef):
+        from evohdl.eda.lec import bus_verilog
+        from evohdl.eda.phys_aware import timing_inputs
+
+        names = {}
+        bus_verilog(nl, lib, net_names=names)
+        parasitics, _ = timing_inputs(nl, lib, a.floorplan, a.spef, names)
+    return _system_outputs(a, nl, lib, cons, parasitics, result.get("cycle_view"))
 
 
 def _physical_arguments(parser, *, transforms=True):
@@ -187,28 +329,85 @@ def _physical_report(result, path):
     return out
 
 
+def _defense_arguments(parser):
+    parser.add_argument("--rad-hard-tmr", action="store_true", help="triplicate compatible scalar registers")
+    parser.add_argument("--rad-hard-regs", nargs="+", default=(), metavar="NET", help="limit TMR to named register outputs")
+    parser.add_argument("--set-filter", action="store_true", help="filter SET pulses using characterized delay and guard cells")
+    parser.add_argument("--set-delay-cell", help="non-inverting delay buffer in the loaded Liberty")
+    parser.add_argument("--set-guard-cell", help="Muller C-element with characterized timing and latch semantics in Liberty")
+    parser.add_argument("--set-ports", nargs="+", default=(), metavar="NET", help="SET-protected ports, default outputs and reset/IRQ inputs")
+    parser.add_argument("--set-raw-delay-ps", type=float, default=0.0, help="upper bound on raw guard path wire delay in ps")
+    parser.add_argument("--logic-lock", type=int, metavar="BITS", help="add a key input and XOR/XNOR locks")
+    parser.add_argument("--logic-key-file", type=Path, help="file containing the hexadecimal provisioning key")
+    parser.add_argument("--safe-fsm", action="store_true", help="encode state bits with a distance-three systematic code")
+    parser.add_argument("--fsm-state", nargs="+", default=(), metavar="NET", help="state-register outputs, default state or state[...]")
+    parser.add_argument("--lockstep", action="store_true", help="compare two copies of the sequential block")
+    parser.add_argument("--sca-shield", action="store_true", help="emit a two-phase dual-rail combinational block")
+    parser.add_argument("--sca-modules", nargs="+", default=(), metavar="MODULE", help="target the named combinational top for dual rail")
+    parser.add_argument("--defense-grade", action="store_true", help="enable TMR, safe-state encoding, lockstep, and SET when cells are supplied")
+
+
+def _defense_options(a):
+    from evohdl.eda.defense import DefenseOptions
+    preset = a.defense_grade
+    tmr, fsm, lockstep = preset or a.rad_hard_tmr, preset or a.safe_fsm, preset or a.lockstep
+    set_filter = a.set_filter or (preset and bool(a.set_guard_cell or a.set_delay_cell))
+    if a.rad_hard_regs and not tmr or a.fsm_state and not fsm:
+        raise SystemExit("state/register selections require --safe-fsm or --rad-hard-tmr respectively")
+    if a.sca_modules and not a.sca_shield:
+        raise SystemExit("--sca-modules requires --sca-shield")
+    if set_filter and not (a.set_delay_cell and a.set_guard_cell):
+        raise SystemExit("--set-filter needs --set-delay-cell and --set-guard-cell")
+    if not set_filter and (a.set_delay_cell or a.set_guard_cell or a.set_ports or a.set_raw_delay_ps):
+        raise SystemExit("SET options require --set-filter")
+    key = 0
+    if a.logic_lock is not None or a.logic_key_file:
+        if not a.logic_lock or a.logic_lock < 1 or not a.logic_key_file:
+            raise SystemExit("--logic-lock needs a positive bit count and --logic-key-file")
+        try:
+            key = int(a.logic_key_file.read_text(encoding="ascii").strip(), 16)
+        except (UnicodeError, OSError, ValueError):
+            raise SystemExit("could not read a hexadecimal key from --logic-key-file") from None
+        if key < 0 or key.bit_length() > a.logic_lock:
+            raise SystemExit("provisioning key does not fit the requested width")
+    if tmr or fsm or lockstep or a.logic_lock or a.sca_shield or set_filter:
+        return DefenseOptions(tmr=tmr, registers=tuple(a.rad_hard_regs), key_bits=a.logic_lock or 0, secret=key,
+                              safe_fsm=fsm, state=tuple(a.fsm_state), lockstep=lockstep, sca=a.sca_shield,
+                              sca_modules=tuple(a.sca_modules), set_delay_cell=a.set_delay_cell, set_guard_cell=a.set_guard_cell,
+                              set_ports=tuple(a.set_ports), set_raw_delay_ps=a.set_raw_delay_ps)
+    return None
+
+
 def cmd_synth(a):
     from evohdl.eda.lec import bus_verilog, yosys_lec
-    import os
-    if getattr(a, "ppa_mode", None):                        # area: min area | balanced: delay-optimal cover relaxed by 15 % (Pareto) | delay: fastest
-        a.objective, slack = PPA_MODES[a.ppa_mode]
-        os.environ["EVOHDL_DELAY_SLACK"] = str(slack)
-        os.environ["EVOHDL_PARETO_K"] = "6" if a.objective == "delay" else "0"     # per-node Pareto DP for the timing modes
+    _apply_goal(a)
     lib = _lib(a)
     rtl = Path(a.rtl)
+    defense = _defense_options(a)
+    cryo = _cryo_options(a)
     r = run_flow_rtl(rtl.read_text(), a.top, lib, objective=a.objective, period=a.period, sdc_text=Path(a.sdc).read_text() if a.sdc else None,
                      jobs=a.jobs, fast=a.fast, target_period=a.target_period, wire_model=a.wire_model,
-                     power_options=_power_options(a), **_physical_options(a))
+                     power_options=_power_options(a), defense_options=defense, cryo_options=cryo,
+                     triple_win=_triple_win(a),
+                     expose_cycle_view=bool(a.export_hil_model), **_physical_options(a))
     nl = r["netlist"]
     lib = r.get("output_library", lib)
     status = r["verified"]
     rep = {"top": a.top, "cells": r["cells"], "area_um2": r["area"], "min_period_ns": r["min_period"], "verified_internal": status,
            "seconds": r["seconds"], "winning_start": r.get("winning_start")}
-    if a.lec:
+    if a.lec and defense is None:
         rep["verified_yosys_equiv"] = yosys_lec([str(rtl.resolve())], a.top, nl, lib)[0]
+    if defense is not None:
+        rep.update(defense=r["defense"], power=r["power"], wns_ns=r["wns"])
     if "power_optimization" in r:
         rep.update(power_optimization=r["power_optimization"], power=r["power"], wns_ns=r["wns"])
+    if "area_recovery" in r:
+        rep.update(area_recovery=r["area_recovery"], power=r["power"], wns_ns=r["wns"])
     rep.update(_physical_report(r, a.out))
+    if cryo is not None:
+        rep.update(cryo=_cryo_report(r, a.out, lib), wns_ns=r["cryo"]["native_wns_ns"])
+    if a.multiphysics_signoff or a.export_hil_model:
+        rep.update(_system_flow(a, r, lib))
     try:
         text = bus_verilog(nl, lib)                         # bus ports a[7:0] preserved -> drop-in for hierarchical P&R scripts
     except Exception:                                       # noqa: sequential netlists keep the flat writer
@@ -218,7 +417,29 @@ def cmd_synth(a):
         Path(a.report).write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep))
     bad = status == "NOT_EQUIVALENT" or rep.get("verified_yosys_equiv") == "NOT_EQUIVALENT"
+    if cryo is not None:
+        return _cryo_failed(rep["cryo"]) or int(bad or status != "EQUIVALENT" or rep.get("verified_yosys_equiv") == "UNKNOWN")
     return 1 if bad else 0
+
+
+def cmd_synth_hier(a):
+    from evohdl.eda.defense import DefenseOptions
+    from evohdl.eda.defense_hier import synthesize
+
+    output = Path(a.out)
+    store = Path(a.store) if a.store else output.with_suffix(".evt")
+    if output.resolve() == store.resolve() or (a.report and Path(a.report).resolve() in (output.resolve(), store.resolve())):
+        raise SystemExit("hierarchical Verilog, ILM store, and report require separate paths")
+    try:
+        result = synthesize(a.manifest, _lib(a), _defense_options(a) or DefenseOptions(),
+                            output, store, a.period, a.region_tiles)
+    except (ValueError, RuntimeError, OSError, KeyError) as exc:
+        raise SystemExit(str(exc)) from None
+    text = json.dumps(result, indent=2)
+    if a.report:
+        Path(a.report).write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0
 
 
 def _run_set(names, a, lib):
@@ -313,6 +534,27 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m evohdl.eda", description="Native logic-level EDA kernel (no external tools).")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
+    def ip_generate(a):
+        from evohdl.ip_catalog import generate
+
+        try:
+            report = generate(a.core, a.out or Path(a.core), a.param, verify=not a.emit_only)
+        except (ValueError, OSError) as exc:
+            raise SystemExit(str(exc)) from None
+        print(json.dumps(report))
+        return 0
+
+    from evohdl.ip_catalog import CORES
+
+    ip = sub.add_parser("ip", help="generate and verify built-in semiconductor IP")
+    ip_commands = ip.add_subparsers(dest="ip_command", required=True)
+    item = ip_commands.add_parser("generate")
+    item.add_argument("core", choices=tuple(CORES))
+    item.add_argument("--param", action="append", default=[], metavar="NAME=VALUE")
+    item.add_argument("--out", type=Path)
+    item.add_argument("--emit-only", action="store_true", help="write RTL and testbench without invoking external verification")
+    item.set_defaults(fn=ip_generate)
+
     def common(p, io=True):
         if io:
             p.add_argument("input")
@@ -335,10 +577,16 @@ def main(argv=None) -> int:
         p = sub.add_parser(name, help=h)
         common(p)
         if name == "flow":
+            _area_arguments(p)
             _power_arguments(p)
             _physical_arguments(p)
+            _defense_arguments(p)
+            _cryo_arguments(p)
+            _system_arguments(p)
         elif name == "sta":
             _physical_arguments(p, transforms=False)
+            _cryo_arguments(p)
+            _system_arguments(p)
             p.add_argument("--mapped", action="store_true", help="read structural Verilog for routed timing")
         p.set_defaults(fn=fn)
     p = sub.add_parser("ask", help="natural-language constraints (English/Hinglish), e.g. 'close prime_alu32 within 4 ns and area under 1200 um2'")
@@ -349,10 +597,23 @@ def main(argv=None) -> int:
     p.add_argument("--report"); p.add_argument("--objective", choices=["area", "delay"], default="area"); p.add_argument("--period", type=float, default=5.0)
     p.add_argument("--target-period", type=float, default=None); p.add_argument("--sdc"); p.add_argument("--jobs", type=int, default=1); p.add_argument("--fast", action="store_true")
     p.add_argument("--wire-model", choices=["flat", "none", "liberty"], default="liberty"); p.add_argument("--lec", action="store_true")
-    p.add_argument("--ppa-mode", choices=list(PPA_MODES), default=None, help="area | balanced (Pareto: delay-optimal cover with 15%% relaxed required time) | delay")
+    _area_arguments(p)
     _power_arguments(p)
     _physical_arguments(p)
+    _defense_arguments(p)
+    _cryo_arguments(p)
+    _system_arguments(p)
     p.set_defaults(fn=cmd_synth)
+    p = sub.add_parser("synth-hier", help="synthesize a chained RTL block manifest through native region ILMs")
+    p.add_argument("manifest", type=Path)
+    p.add_argument("--lib", default=str(DEFAULT_LIB))
+    p.add_argument("--out", required=True)
+    p.add_argument("--store", help="path for the native ILM store, default is the output with an .evt suffix")
+    p.add_argument("--report")
+    p.add_argument("--period", type=float, default=5.0)
+    p.add_argument("--region-tiles", type=int, choices=range(1, 33), default=32)
+    _defense_arguments(p)
+    p.set_defaults(fn=cmd_synth_hier)
     p = sub.add_parser("export", help="export a SKY130 OpenROAD handoff bundle")
     p.add_argument("rtl"); p.add_argument("--top", required=True); p.add_argument("--openroad", required=True)
     p.add_argument("--lib", required=True); p.add_argument("--mapped-netlist"); p.add_argument("--sdc")
@@ -400,6 +661,16 @@ def main(argv=None) -> int:
     p.add_argument("--no-record", action="store_true")
     p.set_defaults(fn=cmd_regress)
     a = ap.parse_args(argv)
+    if getattr(a, "multiphysics_signoff", False) and not a.floorplan:
+        ap.error("--multiphysics-signoff requires a placed --def")
+    if (getattr(a, "cryo_cmos", False) or getattr(a, "cryo_temp", None) or
+            getattr(a, "multiphysics_signoff", False) or getattr(a, "export_hil_model", None)):
+        from evohdl.eda.native import Unsupported
+
+        try:
+            return a.fn(a) or 0
+        except (ValueError, Unsupported) as exc:
+            ap.error(str(exc))
     return a.fn(a) or 0
 
 

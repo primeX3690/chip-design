@@ -1,0 +1,11 @@
+read_json gold-cut.json
+hierarchy -top gold_cut
+opt_clean
+aigmap
+write_aiger -symbols gold.aig
+design -reset
+read_json gate-cut.json
+hierarchy -top gate_cut
+opt_clean
+aigmap
+write_aiger -symbols gate.aig

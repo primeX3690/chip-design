@@ -1,0 +1,1 @@
+{"type": "rtl", "target": "Area", "period": 3, "verilog": "module m(input a,b,output y); assign y=a^b; endmodule", "top": "m", "name": "m"}

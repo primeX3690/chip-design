@@ -20,6 +20,7 @@ class PowerOptions:
     mbff: bool = False
     multi_vt: bool = False
     benchmark_macros: bool = False
+    cryo_icg: bool = False
 
 
 PROTECT_CLOCK = ("keep", "DONT_TOUCH", "NO_RETIME")
@@ -33,7 +34,7 @@ def _function(name, args):
     return fn
 
 
-def _banks(rows, clock=False, widths=0):
+def _banks(rows, clock=False, widths=0, *, area_recovery=False):
     n = len(rows)
     if not n:
         return ()
@@ -42,7 +43,8 @@ def _banks(rows, clock=False, widths=0):
     if clock:
         fn = _function("evo_clock_banks", [C.c_int, vp, vp])
     else:
-        fn = _function("evo_mbff_banks", [C.c_int, vp, C.c_int, vp])
+        name = "evo_area_mbff_banks" if area_recovery else "evo_mbff_banks"
+        fn = _function(name, [C.c_int, vp, C.c_int, vp])
     result = defaultdict(list)
     if fn is not None:
         data = np.asarray(rows, dtype=np.int32)
@@ -65,7 +67,7 @@ def _banks(rows, clock=False, widths=0):
             result[group[0]] = group
         if not clock:
             start = 0
-            for width in (4, 2):
+            for width in (8, 4, 2):
                 if widths & width:
                     while start + width <= len(group):
                         result[group[start]] = group[start:start + width]
@@ -240,17 +242,29 @@ def _names(nl):
             yield name
 
 
-def _clock_gate(nl, lib, rows, names):
+def _clock_gate(nl, lib, rows, names, *, cryo=False):
     plain = min((c for c in lib.cells.values() if _plain_ff(c)), key=lambda c: (c.area, c.name), default=None)
     rows = [row for row in rows if row.removable and
             (plain is not None if row.mux is None else _plain_ff(lib.cells[row.ff.type]))
             and nl.clock in nl.inputs and nl.resolve(row.ff.pins["CLK"]) == nl.clock]
     if not rows:
         return {}, 0
-    ids = {}
-    groups = _banks([(0, ids.setdefault(r.enable, len(ids)), int(r.active)) for r in rows], clock=True)
+    if cryo:
+        by_enable = defaultdict(list)
+        for i, row in enumerate(rows):
+            by_enable[row.enable, row.active].append(i)
+        groups = by_enable.values()
+    else:
+        ids = {}
+        groups = _banks([(0, ids.setdefault(r.enable, len(ids)), int(r.active)) for r in rows], clock=True)
     candidates = sorted((c for c in lib.cells.values() if c.clock_gate), key=lambda c: (c.area, c.name))
     candidates = [c for c in candidates if set(c.clock_gate) == set(c.input_pins + c.output_pins)]
+    if cryo:
+        candidates = [c for c in candidates if c.latch and any(
+            {"cell_rise", "cell_fall"} <= a.tables.keys()
+            for a in c.pins[c.clock_gate[2]].arcs if a.related_pin == c.clock_gate[0])]
+        if not candidates:
+            return {}, 0
     fns = lib.combinational_cells()
     inverter = next((c for c in sorted(fns, key=lambda c: (c.area, c.name))
                      if len(c.input_pins) == len(c.output_pins) == 1 and c.truth_table() == 1), None)
@@ -273,7 +287,7 @@ def _clock_gate(nl, lib, rows, names):
                 if not limits or cap <= min(limits):
                     fitting.append(cell)
             if not fitting:
-                if len(group) >= 8:
+                if len(group) >= (2 if cryo else 8):
                     split = len(group)//2
                     pending.extend((group[split:], group[:split]))
                 continue
@@ -367,7 +381,7 @@ def _multi_vt(nl, lib, cons, margin=0.05):
 def _bank_layout(cell):
     if cell.ff_bank:
         args, controls = cell.ff_bank
-        if len(args) != 3 or args[2] not in ("2", "4") or not controls.get("next_state"):
+        if len(args) != 3 or args[2] not in ("2", "4", "8") or not controls.get("next_state"):
             return None
         width = int(args[2])
         clock = controls.get("clocked_on")
@@ -382,7 +396,7 @@ def _bank_layout(cell):
         bits = list(zip(data, outputs))
         shared = _async_controls(controls)
     else:
-        if len(cell.sequential) not in (2, 4):
+        if len(cell.sequential) not in (2, 4, 8):
             return None
         bits = []
         clock = cell.sequential[0][1].get("clocked_on")
@@ -446,12 +460,12 @@ def _timing_ok(nl, lib, cons, changed):
     return rc == 0 and setup[0] >= 0.05
 
 
-def _mbff(nl, lib, cons, enable_by_ff, names, benchmark_macros):
+def _mbff(nl, lib, cons, enable_by_ff, names, benchmark_macros, *, widths=(2, 4), validate=None, base_timing=None):
     def tiers():
         banks = defaultdict(list)
         for cell in lib.cells.values():
             layout = _bank_layout(cell)
-            if layout:
+            if layout and len(layout[1]) in widths:
                 banks[len(layout[1])].append((cell, layout))
         for group in banks.values():
             group.sort(key=lambda c: (c[0].area, c[0].name))
@@ -485,9 +499,10 @@ def _mbff(nl, lib, cons, enable_by_ff, names, benchmark_macros):
     banks = tiers()
     groups = defaultdict(list)
     for cell in nl.cells:
-        if not cell.attributes and _mergeable_ff(lib.cells[cell.type]) is not None:
+        if not cell.attributes and cell.type not in nl.macro_verilog and _mergeable_ff(lib.cells[cell.type]) is not None:
             groups[cell.type].append(cell)
     merged, expansions, removed = [], {}, set()
+    timing_cells = (base_timing or nl).cells
     for kind, ffs in groups.items():
         source = lib.cells[kind]
         source_controls = _mergeable_ff(source)
@@ -504,7 +519,7 @@ def _mbff(nl, lib, cons, enable_by_ff, names, benchmark_macros):
         controls = [tuple(nl.resolve(c.pins[pin]) for pin, _ in source_controls.values()) +
                     (nl.resolve(c.pins["CLK"]), enable_by_ff.get(c.name)) for c in ffs]
         rows = [classes.setdefault(key, len(classes)) for key in controls]
-        for group in _banks(rows, widths=sum(choices)):
+        for group in _banks(rows, widths=sum(choices), area_recovery=validate is not None):
             for bank, (clock, bits) in choices[len(group)]:
                 attrs = bank.ff_bank[1] if bank.ff_bank else bank.sequential[0][1]
                 target_controls = _async_controls(attrs)
@@ -514,7 +529,9 @@ def _mbff(nl, lib, cons, enable_by_ff, names, benchmark_macros):
                 if any(not _same_async_timing(source, bank, len(group), clock, bits, source_controls[role][0], pin)
                        for role, (pin, _) in target_controls.items()):
                     continue
-                if bank.area > source.area * len(group):
+                if bank.area > source.area * len(group) or (
+                    validate is not None and (bank.area >= source.area * len(group) or bank.leakage > source.leakage * len(group))
+                ):
                     continue
                 inst = NCell(next(names), bank.name, {clock: ffs[group[0]].pins["CLK"]})
                 for role, (pin, _) in target_controls.items():
@@ -537,11 +554,17 @@ def _mbff(nl, lib, cons, enable_by_ff, names, benchmark_macros):
                     continue
                 trial = dict(expansions)
                 trial.update((lane.name, lane) for lane in lanes)
-                timing = replace(nl, cells=[trial.get(c.name, c) for c in nl.cells])
+                timing = replace(nl, cells=[trial.get(c.name, c) for c in timing_cells])
                 selected = {lane.name for lane in lanes}
-                indices = [i for i, c in enumerate(c for c in timing.cells if lib.cells[c.type].is_ff) if c.name in selected]
-                if not _timing_ok(timing, lib, cons, indices):
-                    continue
+                if validate is None:
+                    indices = [i for i, c in enumerate(c for c in timing.cells if lib.cells[c.type].is_ff) if c.name in selected]
+                    if not _timing_ok(timing, lib, cons, indices):
+                        continue
+                else:
+                    all_removed = removed | selected
+                    physical = replace(nl, cells=[c for c in nl.cells if c.name not in all_removed] + merged + [inst])
+                    if not validate(physical, timing):
+                        continue
                 expansions = trial
                 lib.cells[bank.name] = bank
                 if bank.name in macro_defs:
@@ -549,7 +572,7 @@ def _mbff(nl, lib, cons, enable_by_ff, names, benchmark_macros):
                 merged.append(inst)
                 removed.update(selected)
                 break
-    timing = replace(nl, cells=[expansions.get(c.name, c) for c in nl.cells])
+    timing = replace(nl, cells=[expansions.get(c.name, c) for c in timing_cells])
     nl.cells = [c for c in nl.cells if c.name not in removed] + merged
     return timing, len(merged), len(removed)
 
@@ -569,7 +592,7 @@ def apply(nl, lib, cons, options):
     if options.clock_gating or options.mbff:
         rows = _feedback(nl, lib)
     if options.clock_gating:
-        domains, stats["gated_bits"] = _clock_gate(nl, lib, rows, names)
+        domains, stats["gated_bits"] = _clock_gate(nl, lib, rows, names, cryo=options.cryo_icg)
         stats["clock_gates"] = len(domains)
         stats["uncharacterized_clock_gates"] = sum(c.type in nl.macro_verilog for c in domains.values())
     timing = nl

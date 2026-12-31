@@ -1,0 +1,16 @@
+{
+  "arm": "300k",
+  "voltage_V": 1.0,
+  "area_um2": 105.0,
+  "freq_MHz": 200.0,
+  "max_freq_MHz": 400.81606292005205,
+  "total_power_mW": 0.019759162400793652,
+  "energy_fJ_per_cycle": 98.79581200396827,
+  "edp_fJ_per_MHz": 0.24648665845429046,
+  "wns_ns": 2.5050900088316497,
+  "pulse_skew_ps": 107.5,
+  "pulse_status": "VIOLATED",
+  "pulse_buffers": 0,
+  "lec_internal": "EQUIVALENT",
+  "lec_yosys": "EQUIVALENT"
+}

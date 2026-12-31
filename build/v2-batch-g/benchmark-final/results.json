@@ -1,0 +1,156 @@
+{
+  "ppa": {
+    "sky130": {
+      "baseline": {
+        "area": 77041.3888,
+        "mhz": 84.20050325310243,
+        "setup_wns": 38.123586423301404,
+        "power": 203.17134311727372
+      },
+      "before": {
+        "area": 69915.8048,
+        "mhz": 70.15677076086517,
+        "setup_wns": 35.746208253960575,
+        "power": 78.50632404129063
+      },
+      "after": {
+        "area": 69915.8048,
+        "mhz": 70.15677076086517,
+        "setup_wns": 35.746208253960575,
+        "power": 78.50632404129063
+      },
+      "recovery": {
+        "status": "baseline fails setup, hold, characterization, or electrical checks",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 69915.8048,
+        "area_after": 69915.8048,
+        "setup_wns_ns": 35.746208253960575,
+        "hold_wns_ns": -0.1409486,
+        "electrical_violations": 51
+      },
+      "lec": "EQUIVALENT",
+      "method": "seq-matched/native-sat-sweep",
+      "netlist_sha256": "23c855d640d04bfeb49ba6ff14d2bc3d7b72bab2c65e8f10d2c5f02e90bf2b82",
+      "provenance": "archived SKY130 Batch A and Yosys+ABC netlists"
+    },
+    "nangate45": {
+      "error": "FileNotFoundError: Yosys and yosys-abc are required for fresh synthesis"
+    },
+    "asap7": {
+      "error": "FileNotFoundError: Yosys and yosys-abc are required for fresh synthesis"
+    }
+  },
+  "lec": {
+    "PicoRV32": {
+      "lec": "EQUIVALENT",
+      "scope": "archived SKY130 Batch A and Yosys+ABC netlists",
+      "method": "seq-matched/native-sat-sweep"
+    },
+    "CAN": {
+      "lec": "EQUIVALENT",
+      "method": "Batch E ABC certificate, exhaustive Liberty bindings, structural readback",
+      "scope": "spi_uart_can_peripherals public outputs and 365 next-state cuts, chained to the archived Batch E RTL proof",
+      "recovery": {
+        "status": "baseline fails setup, hold, characterization, or electrical checks",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 31465.1776,
+        "area_after": 31465.1776,
+        "setup_wns_ns": 32.542215686107994,
+        "hold_wns_ns": null,
+        "electrical_violations": 12
+      }
+    },
+    "I2C": {
+      "lec": "EQUIVALENT",
+      "method": "native-sat-sweep",
+      "scope": "EPFL I2C benchmark RTL",
+      "recovery": {
+        "status": "applied",
+        "downsized": 101,
+        "buffer_collapses": 0,
+        "odc_rewrites": 1,
+        "dead_cells": 1,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "EQUIVALENT",
+        "area_before": 4040.1248,
+        "area_after": 4037.6224,
+        "setup_wns_ns": 48.50757860691162,
+        "hold_wns_ns": null,
+        "electrical_violations": 0
+      }
+    },
+    "AES": {
+      "lec": "EQUIVALENT",
+      "method": "Batch E ABC certificate, exhaustive Liberty bindings, structural readback",
+      "scope": "aes256_sha3_engine public outputs and 2387 next-state cuts, chained to the archived Batch E RTL proof",
+      "recovery": {
+        "status": "baseline fails setup, hold, characterization, or electrical checks",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 292613.1392,
+        "area_after": 292613.1392,
+        "setup_wns_ns": -59.71790630675466,
+        "hold_wns_ns": null,
+        "electrical_violations": 2033
+      }
+    },
+    "UART": {
+      "lec": "EQUIVALENT",
+      "method": "Batch E ABC certificate, exhaustive Liberty bindings, structural readback",
+      "scope": "spi_uart_can_peripherals public outputs and 365 next-state cuts, chained to the archived Batch E RTL proof",
+      "recovery": {
+        "status": "baseline fails setup, hold, characterization, or electrical checks",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 31465.1776,
+        "area_after": 31465.1776,
+        "setup_wns_ns": 32.542215686107994,
+        "hold_wns_ns": null,
+        "electrical_violations": 12
+      }
+    },
+    "SPI": {
+      "lec": "EQUIVALENT",
+      "method": "Batch E ABC certificate, exhaustive Liberty bindings, structural readback",
+      "scope": "spi_uart_can_peripherals public outputs and 365 next-state cuts, chained to the archived Batch E RTL proof",
+      "recovery": {
+        "status": "baseline fails setup, hold, characterization, or electrical checks",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 31465.1776,
+        "area_after": 31465.1776,
+        "setup_wns_ns": 32.542215686107994,
+        "hold_wns_ns": null,
+        "electrical_violations": 12
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "area": 1080.90288000004,
+    "mhz": 295.250985197645,
+    "cells": 9940,
+    "setup_wns": 1.6130510984388873,
+    "power": 79.29843957463062
+  },
+  "before": {
+    "area": 994.5455400000501,
+    "mhz": 708.1929732899416,
+    "cells": 8562,
+    "setup_wns": 3.587955489935948,
+    "power": 79.76208414461829
+  },
+  "after": {
+    "area": 994.4580600000502,
+    "mhz": 715.1351678231243,
+    "cells": 8560,
+    "setup_wns": 3.6016629512935214,
+    "power": 79.5005381231512
+  },
+  "recovery": {
+    "status": "applied",
+    "downsized": 0,
+    "buffer_collapses": 0,
+    "odc_rewrites": 2,
+    "dead_cells": 2,
+    "mbff_cells": 0,
+    "merged_bits": 0,
+    "lec": "EQUIVALENT",
+    "hold_buffers": 0,
+    "critical_upsizes": 0,
+    "critical_splits": 0,
+    "critical_locked": 0,
+    "power_swaps": 246,
+    "area_before": 994.5455400000501,
+    "cells_before": 8562,
+    "cells_after": 8560,
+    "area_after": 994.4580600000502,
+    "setup_wns_ns": 3.6016629512935214,
+    "hold_wns_ns": 0.002727996397720551,
+    "hold_wns_before_ns": 0.002727996397720551,
+    "electrical_violations": 160,
+    "electrical_violations_before": 160
+  },
+  "lec": "EQUIVALENT",
+  "method": "RTL cut-point certificate and structural readback, matched-state SAT",
+  "netlist_sha256": "219dba8e010b41054318f733acc13d49e70a7825df48293701acc43af822fdb9",
+  "provenance": "Yosys RTL synthesis with common asap7sc7p5t_AO_RVT_TT_nldm_211120 Liberty and certified cut points. EvoHDL mapping considered an optimized shared mux decoder candidate",
+  "liberty_sha256": "90372e3fbcf6ba95f74f302908d8eba7696d3ee8bbb30fd261d5ff89d043f28a"
+}

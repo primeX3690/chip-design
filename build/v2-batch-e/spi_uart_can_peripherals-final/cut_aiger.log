@@ -1,0 +1,67 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2025  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+
+-- Executing script file `cut_aiger.ys' --
+
+1. Executing JSON frontend.
+Importing module gold_cut from JSON tree.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \gold_cut
+
+2.2. Analyzing design hierarchy..
+Top module:  \gold_cut
+Removed 0 unused modules.
+
+3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \gold_cut..
+
+4. Executing AIGMAP pass (map logic to AIG).
+Module gold_cut: replaced 4180 cells with 28450 new cells, skipped 494 cells.
+  replaced 3 cell types:
+     270 $_OR_
+     152 $_XOR_
+    3758 $_MUX_
+  not replaced 2 cell types:
+     181 $_NOT_
+     313 $_AND_
+
+5. Executing AIGER backend.
+
+6. Executing JSON frontend.
+Importing module gate_cut from JSON tree.
+
+7. Executing HIERARCHY pass (managing design hierarchy).
+
+7.1. Analyzing design hierarchy..
+Top module:  \gate_cut
+
+7.2. Analyzing design hierarchy..
+Top module:  \gate_cut
+Removed 0 unused modules.
+
+8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \gate_cut..
+
+9. Executing AIGMAP pass (map logic to AIG).
+Module gate_cut: replaced 2317 cells with 15064 new cells, skipped 1307 cells.
+  replaced 3 cell types:
+     385 $_OR_
+     152 $_XOR_
+    1780 $_MUX_
+  not replaced 2 cell types:
+     198 $_NOT_
+    1109 $_AND_
+
+10. Executing AIGER backend.
+
+End of script. Logfile hash: c1e35b2f2a, CPU: user 1.10s system 0.44s, MEM: 56.55 MB peak
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+Time spent: 39% 4x write_aiger (0 sec), 24% 4x read_json (0 sec), ...

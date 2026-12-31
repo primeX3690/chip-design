@@ -1,0 +1,13 @@
+8.5 prepare started
+29.2 prepare finished
+29.2 map_and_emit started
+60.6 map_and_emit finished
+63.9 prove started
+86.4 prove finished
+86.4 map_and_emit started
+269.9 map_and_emit finished
+274.3 prove started
+289.2 prove finished
+289.2 _recover_mapped_pico started
+845.2 _recover_mapped_pico finished
+{"baseline": {"area": 16300.214000001388, "mhz": 106.03443398807902, "cells": 9099, "setup_wns": 10.56910135331674, "power": 428.15360759618767}, "before": {"area": 15224.24400000108, "mhz": 386.0058134554992, "cells": 7693, "setup_wns": 17.409365441810152, "power": 407.27777075773383}, "after": {"area": 15216.530000001077, "mhz": 386.8266992830416, "cells": 7665, "setup_wns": 17.414863033359808, "power": 407.01704895473375}, "recovery": {"status": "applied", "downsized": 0, "buffer_collapses": 0, "odc_rewrites": 15, "dead_cells": 28, "mbff_cells": 0, "merged_bits": 0, "lec": "EQUIVALENT", "hold_buffers": 0, "critical_upsizes": 0, "critical_splits": 0, "critical_locked": 0, "area_before": 15224.24400000108, "cells_before": 7693, "cells_after": 7665, "area_after": 15216.530000001077, "setup_wns_ns": 17.414863033359808, "hold_wns_ns": 0.021729717755707367, "hold_wns_before_ns": 0.021729717755707367, "electrical_violations": 79, "electrical_violations_before": 82}, "lec": "EQUIVALENT", "method": "RTL cut-point certificate and structural readback, matched-state SAT", "netlist_sha256": "607b4663cac1c7a35e37c0732eec83f7e58507f7a20dd7ba3ec4d4f9dadfdc20", "provenance": "Yosys RTL synthesis with common NangateOpenCellLibrary Liberty and certified cut points. EvoHDL mapping considered an optimized shared mux decoder candidate", "liberty_sha256": "131bb53e4a931ecc5cc0fff844412659f0937bd166829cebd5abb1321f8560d8"}

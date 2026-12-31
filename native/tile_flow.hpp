@@ -24,7 +24,7 @@ enum HierParam {
     P_EFFORT, P_ROUNDS, P_MIN_GAIN, P_MAX_CUTS, P_RECOVERY, P_PARETO_K, P_DELAY_SLACK, P_MAP_TARGET, P_PERIOD, P_UNC, P_IN_SLEW, P_WIRE_CAP,
     P_SIZE_TARGET, P_SIZE_ITERS, P_AREA_PER_DELAY, P_LR_W, P_LR_ETA, P_VDD, P_FREQ_MHZ, P_LEAK_SCALE, P_W_POWER, P_SZ_W_POWER, P_CUT_W_DELAY,
     P_ACT_WORDS, P_ACT_BETA, P_ACT_SETTLE, P_CONFLICT, P_LEC, P_JOBS, P_MODE, P_TOTAL_ANDS, P_TILE_ANDS, P_SEED, P_MAC_W, P_ROWS_PER_STAGE,
-    P_NI, P_NOUT, P_REG_EVERY, P_REGS_RANK, P_FAULT, P_RSS_LIMIT_MB, P_EST_BYTES_PER_AND, P_GLOBAL_SIZE, P_GLOBAL_CACHE_MB, P_EVICT, P_MAX_TILES, P_MISWIRE, P_COUNT
+    P_NI, P_NOUT, P_REG_EVERY, P_REGS_RANK, P_FAULT, P_RSS_LIMIT_MB, P_EST_BYTES_PER_AND, P_GLOBAL_SIZE, P_GLOBAL_CACHE_MB, P_EVICT, P_MAX_TILES, P_MISWIRE, P_TRIPLE_WIN, P_COUNT
 };
 
 struct HierLib {
@@ -35,6 +35,7 @@ struct TileRes {
     uint64_t id = 0; int status = 0;                     // 0 ok, 1 mapping failed, 2 other
     long ands_spec = 0, ands_opt = 0, cells = 0, ffs = 0; double area = 0, depth = 0;
     double wns = 0, min_period = 0, dyn_uw = 0, leak_uw = 0; int sizing_swaps = 0;
+    int area_recovery_swaps = 0;
     int lec = 2; bool lec_hit = false; double lec_seconds = 0;
     int ilm_cells = 0, ilm_ffs = 0; double ilm_reduction = 0; size_t mapped_bytes = 0, shell_bytes = 0;
     double t_opt = 0, t_act = 0, t_map = 0, t_cover = 0, t_size = 0, t_lec = 0, t_ilm = 0, t_store = 0, t_total = 0;

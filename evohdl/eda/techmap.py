@@ -15,6 +15,7 @@ Mapped netlists are verified in the tests by converting back to an AIG and provi
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
 from evohdl.eda.aig import Aig
@@ -24,6 +25,16 @@ from evohdl.eda.netlist import CONST0, CONST1, Netlist
 NOMINAL_SLEW, NOMINAL_LOAD = 0.08, 0.010
 MAXK = 6
 INF = float("inf")
+
+
+def capacitance_aware_mapping_library(lib: Library) -> Library:
+    """Return an ASAP7 mapping cost view. Keep the physical Liberty for STA and PPA."""
+    if "asap7" not in lib.name.lower():
+        return lib
+    pin_cap_cost = 16.0  # Library area units per pF of characterized input capacitance.
+    cells = {name: replace(cell, area=cell.area + pin_cap_cost * sum(cell.pins[p].capacitance for p in cell.input_pins))
+             if not cell.is_ff and not cell.clock_gate else cell for name, cell in lib.cells.items()}
+    return replace(lib, name=f"{lib.name}_load_cost_16", cells=cells)
 
 
 def nominal_delay(cell: LibCell) -> float:

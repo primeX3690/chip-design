@@ -3,7 +3,10 @@
 #include <string>
 #include <vector>
 
-extern "C" int evo_read_def(const char* path, void (*emit)(int, const char*, double, double, double, double)) {
+namespace {
+using DefRecord = void (*)(int, const char*, double, double, double, double);
+
+int read_def(const char* path, DefRecord emit, bool include_placed) {
     std::ifstream file(path);
     if (!file) return 1;
     enum { none, components, pins } section = none;
@@ -32,7 +35,7 @@ extern "C" int evo_read_def(const char* path, void (*emit)(int, const char*, dou
             while (words >> token) {
                 if (token != "+") continue;
                 if (!(words >> token)) return false;
-                if (token != "FIXED" && token != "COVER" && !(section == pins && token == "PLACED")) continue;
+                if (token != "FIXED" && token != "COVER" && !((section == pins || include_placed) && token == "PLACED")) continue;
                 double x, y;
                 if (!(units > 0) || !(words >> x >> y)) return false;
                 emit(section == components ? 1 : 2, name.c_str(), x/units, y/units, 0, 0);
@@ -46,7 +49,7 @@ extern "C" int evo_read_def(const char* path, void (*emit)(int, const char*, dou
         if (comment != std::string::npos) line.resize(comment);
         std::istringstream head(line);
         std::string first, second;
-        if (head >> first >> second && first == "END" && (second == "COMPONENTS" || second == "PINS")) {
+        if (head >> first >> second && first == "END") {
             section = none;
             stmt.clear();
             continue;
@@ -63,3 +66,7 @@ extern "C" int evo_read_def(const char* path, void (*emit)(int, const char*, dou
     }
     return die ? 0 : 2;
 }
+}
+
+extern "C" int evo_read_def(const char* path, DefRecord emit) { return read_def(path, emit, false); }
+extern "C" int evo_read_def_placed(const char* path, DefRecord emit) { return read_def(path, emit, true); }

@@ -41,9 +41,10 @@ inline double tlookup(const TTable& T, double x, double y) {
 struct TArc { int8_t sense = 2; bool ok = false; int tab[4] = {-1, -1, -1, -1}; };      // tab: cell_rise, cell_fall, rise_transition, fall_transition
 struct TCell {
     double area = 0, leak = 0; bool ff = false; int nin = 0; double cap[6] = {0, 0, 0, 0, 0, 0};
-    TArc arc[6]; TArc clkq; int su[2] = {-1, -1}; int fam = -1;
+    TArc arc[6]; TArc clkq; int su[2] = {-1, -1}; int hold[2] = {-1, -1}; int fam = -1;
 };
 struct TLib { std::vector<TTable> tabs; std::vector<TCell> cells; std::vector<std::vector<int>> fam;   // fam[id] = members sorted by (area, index)
+              std::vector<double> recovery_hold, recovery_cap, recovery_slew;
               const TTable* T(int i) const { return &tabs[i]; } };
 
 struct TNl {
@@ -56,6 +57,7 @@ struct TNl {
     // was cut away), switching activity per net (toggles / cycle) for the power-aware sizer and the power report
     std::vector<double> in_slew; std::vector<double> net_extra; std::vector<float> alpha;
     std::vector<double> net_delay;
+    std::vector<uint8_t> protected_cells;            // empty on ordinary tiles; set for immutable comb instances
 };
 struct TCons { double period = 10, unc = 0, in_slew = 0.05, wire_cap = 0.0015; };
 
@@ -124,16 +126,23 @@ struct Sta {
         auto setn = [&](int net, double a, double s) { for (int e = 0; e < 2; e++) { arr[2 * net + e] = a; slew[2 * net + e] = s; ok[2 * net + e] = 1; pred[2 * net + e] = -2; } };
         for (size_t i = 0; i < N->in_ids.size(); i++) setn(N->in_ids[i], N->in_delay[i], N->in_slew.empty() ? isl : N->in_slew[i]);
         setn(0, 0.0, 0.0); setn(1, 0.0, 0.0);
-        for (int f = 0; f < N->nff; f++) {
-            const TCell& tc = L->cells[N->fftype[f]]; int q = N->ffq[f]; double Lq = Lnet(q);
-            for (int e = 0; e < 2; e++) {
-                double d = 0.1, s = isl;
-                if (tc.clkq.ok && tc.clkq.tab[e] >= 0) { d = tlookup(L->tabs[tc.clkq.tab[e]], isl, Lq); s = tc.clkq.tab[2 + e] >= 0 ? tlookup(L->tabs[tc.clkq.tab[2 + e]], isl, Lq) : isl; }
-                arr[2 * q + e] = d; slew[2 * q + e] = s; ok[2 * q + e] = 1; pred[2 * q + e] = -1;
-            }
-        }
+        for (int f = 0; f < N->nff; f++) eval_launch(f);
         for (int c2 : topo) eval_cell(c2, type[c2]);
-        // endpoints
+        endpoints();
+    }
+    void eval_launch(int f) {
+        const double isl = C.in_slew;
+        const TCell& tc = L->cells[N->fftype[f]];
+        const int q = N->ffq[f];
+        const double Lq = Lnet(q);
+        for (int e = 0; e < 2; e++) {
+            double d = 0.1, s = isl;
+            if (tc.clkq.ok && tc.clkq.tab[e] >= 0) { d = tlookup(L->tabs[tc.clkq.tab[e]], isl, Lq); s = tc.clkq.tab[2 + e] >= 0 ? tlookup(L->tabs[tc.clkq.tab[2 + e]], isl, Lq) : isl; }
+            arr[2 * q + e] = d; slew[2 * q + e] = s; ok[2 * q + e] = 1; pred[2 * q + e] = -1;
+        }
+    }
+    void endpoints() {
+        const double isl = C.in_slew;
         ep_slack.clear(); wns = TINF; tns = 0; worst_ep = -1;
         auto add_ep = [&](double sl) { ep_slack.push_back(sl); if (sl < wns) { wns = sl; worst_ep = (int)ep_slack.size() - 1; } tns += std::min(0.0, sl); };
         for (size_t o = 0; o < N->out_ids.size(); o++) {
@@ -272,6 +281,7 @@ struct Sizer {
     const std::vector<int>& fam_of(int ct) const { return L.fam[L.cells[ct].fam]; }
     int rank_in_fam(int ct) const { const auto& f = fam_of(ct); for (size_t i = 0; i < f.size(); i++) if (f[i] == ct) return (int)i; return 0; }
     bool sizable(int ct) const { return L.cells[ct].fam >= 0 && L.fam[L.cells[ct].fam].size() > 1; }
+    bool protected_cell(int c) const { return !N.protected_cells.empty() && N.protected_cells[c]; }
     // own switching + leakage power (uW) of cell type `tc` placed at comb cell c2: leakage + sum over pins of 0.5*alpha(net)*(pin cap + wire)*Vdd^2*f
     double cpow(const TCell& tc, int c2) const {
         double p = tc.leak * pw.leak_scale;
@@ -295,7 +305,7 @@ struct Sizer {
             for (int oi : ord) {
                 if (tried >= top_k) break;
                 int c2 = pc[oi]; int old = type[c2];
-                if (!sizable(old)) continue;
+                if (protected_cell(c2) || !sizable(old)) continue;
                 tried++;
                 const auto& fm = fam_of(old); int cnt = 0;
                 for (int sib : fm) {
@@ -343,7 +353,7 @@ struct Sizer {
             }
             // local refinement sweep in topological order
             for (int c2 : s.topo) {
-                int cur = type[c2]; if (!sizable(cur)) continue;
+                int cur = type[c2]; if (protected_cell(c2) || !sizable(cur)) continue;
                 const auto& fm = fam_of(cur);
                 const TCell& cc = L.cells[cur]; int out = N.out[c2]; double Lo = s.Lnet(out);
                 double cur_A[2], cand_A[2];
@@ -404,7 +414,7 @@ struct Sizer {
             S.backward(type);
             std::vector<std::pair<double, int>> cand;
             for (int c2 = 0; c2 < N.nc; c2++) {
-                int cur = type[c2]; if (!sizable(cur)) continue;
+                int cur = type[c2]; if (protected_cell(c2) || !sizable(cur)) continue;
                 int r = rank_in_fam(cur); if (r == 0) continue;
                 double sl = S.cell_slack(c2) + shift; if (sl == TINF || sl <= 0.02 * T) continue;
                 if (pon) {   // power-aware order: biggest normalised (area + power) saving of the one-step downsize first

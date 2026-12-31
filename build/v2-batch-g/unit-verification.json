@@ -1,0 +1,25 @@
+{
+  "distinct_cases": 397,
+  "combined": {
+    "passed": 397,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "runs": {
+    "pytest-linux.xml": {
+      "passed": 383,
+      "skipped": 1,
+      "failure": 9
+    },
+    "pytest-linux-cluster-final.xml": {
+      "passed": 9
+    },
+    "pytest-linux-batch-g-final.xml": {
+      "passed": 9
+    },
+    "pytest-linux-dashboard-final.xml": {
+      "passed": 1
+    }
+  }
+}

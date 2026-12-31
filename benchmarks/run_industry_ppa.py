@@ -33,8 +33,8 @@ from evohdl.eda.bench_io import read_bench
 from evohdl.eda.compare import tool_version
 from evohdl.eda.flow import run_flow
 from evohdl.eda.liberty import LibertyError, load_liberty, parse_liberty_text
-from evohdl.eda.opt import balance
-from evohdl.eda.techmap import techmap
+from evohdl.eda.opt import balance, optimize, share_mux_decoders
+from evohdl.eda.techmap import capacitance_aware_mapping_library, techmap
 from verification.blif import read_blif, write_blif
 from verification.cec_checker import _abc, verify_aigs
 
@@ -245,15 +245,23 @@ def prepare(args, design, lib, work):
     return module, boundary, has_logic, expand_reference(reference, cone, boundary)
 
 
-def map_evohdl(source, liberty, output, effort, period):
+def map_evohdl(source, liberty, output, effort, period, shared_muxes="0"):
     aig = read_blif(Path(source).read_text(encoding="utf-8"))
     lib = load_liberty(liberty)
+    use_shared_muxes = shared_muxes == "1"
     if int(effort) == 1 and (aig.num_ands() > 10_000 or len(aig.inputs) > 800):
         # Keep large cut partitions in the deterministic, single-pass area flow.
         netlist = techmap(balance(aig), lib, objective="area", name=CONE)
+        if use_shared_muxes and aig.num_ands() <= 250_000:
+            decoded = share_mux_decoders(aig)
+            if decoded is not aig:
+                cost_library = capacitance_aware_mapping_library(lib)
+                alternative = techmap(optimize(decoded, effort=2, rounds=2), cost_library, objective="area", name=CONE)
+                if alternative.area(lib) < netlist.area(lib):
+                    netlist = alternative
     else:
         result = run_flow(aig, lib, name=CONE, effort=int(effort), period=float(period), fast=True, remap_chains=0,
-                          conflict_limit=64)
+                          conflict_limit=64, triple_win=use_shared_muxes)
         if result["verified"] == "NOT_EQUIVALENT":
             raise ValueError("EvoHDL mapping failed its internal equivalence check")
         netlist = result["netlist"]
@@ -265,7 +273,8 @@ def map_and_emit(args, work, top, flavor, has_logic):
     costs = {"seconds": 0.0, "peak_rss_mib": 0.0}
     if has_logic and flavor == "evohdl":
         costs = run_tool([sys.executable, str(Path(__file__).resolve()), "--map-cone", "cone.blif", "../corner.lib",
-                          mapped, str(args.effort), str(args.period)], work, "evohdl-map.log", args.timeout)
+                          mapped, str(args.effort), str(args.period), str(int(getattr(args, "shared_muxes", False)))],
+                         work, "evohdl-map.log", args.timeout)
     elif has_logic:
         script = ABC[flavor]
         abc_command = f"abc -exe {quote(args.abc)} -liberty ../corner.lib"

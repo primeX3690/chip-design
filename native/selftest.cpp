@@ -1,6 +1,7 @@
 // selftest.cpp -- standalone C++ tests of the native kernel data structures.   Build + run:  sh native/selftest.sh
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <random>
 #include "aig.hpp"
@@ -17,6 +18,15 @@
 #include "ilm.cpp"
 #include "hlec.cpp"
 #include "macro.hpp"
+#include "logic_locking.cpp"
+#include "safe_fsm.cpp"
+#include "sca_shield.cpp"
+#include "set_filter.cpp"
+#include "tmr_radhard.cpp"
+#include "sta.cpp"
+#include "cryo_lib.cpp"
+#include "cryo_opt.cpp"
+#include "multiphysics_signoff.cpp"
 using namespace evo;
 static int fails = 0;
 #define CHECK(c, ...) do { if (!(c)) { fails++; std::printf("FAIL %s:%d  ", __FILE__, __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
@@ -202,7 +212,10 @@ static void test_sha_and_store() {
     CHECK(Sha256::hex(d) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "sha256(abc)");
     Sha256 s; for (int i = 0; i < 1000000; i++) s.put((uint8_t)'a'); s.final(d);
     CHECK(Sha256::hex(d) == "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0", "sha256(1M a)");
-    const char* path = "/tmp/evo_selftest.evt"; TileStore ts; std::string err;
+    const auto directory = std::filesystem::temp_directory_path();
+    const auto store_path = (directory / "evo_selftest.evt").string();
+    const auto crash_path = (directory / "evo_selftest_crash.evt").string();
+    const char* path = store_path.c_str(); TileStore ts; std::string err;
     CHECK(ts.create(path, &err), "create: %s", err.c_str());
     size_t r0 = current_rss_bytes();
     std::vector<std::thread> th;
@@ -216,13 +229,29 @@ static void test_sha_and_store() {
     TileStore rd; CHECK(rd.open_existing(path, false, &err), "reopen: %s", err.c_str());
     CHECK(rd.count() == 25 && rd.verify(TK_MAPPED, 203) && rd.verify(TK_BLOB, 7), "reopen/verify");
     TileStore::Reader r; CHECK(rd.map(TK_BLOB, 7, r) && r.size == 5 && !std::memcmp(r.data, "hello", 5), "blob read"); rd.release(r);
+    const auto entries = rd.index();
+    const auto blob = std::find_if(entries.begin(), entries.end(), [](const auto& entry) {
+        return entry.kind == TK_BLOB && entry.id == 7;
+    });
+    rd.close();
     // crash recovery: a store whose index/footer was never written is rebuilt by scanning the record headers
-    { TileStore c; c.create("/tmp/evo_selftest_crash.evt"); c.put(TK_BLOB, 1, "aa", 2); c.put(TK_BLOB, 2, "bbb", 3); /* no close(): destructor closes, so truncate the footer by hand */ c.close();
-      FILE* f = std::fopen("/tmp/evo_selftest_crash.evt", "rb+"); std::fseek(f, 0, SEEK_END); long sz = std::ftell(f); if (sz > 100) { int fd = fileno(f); if (ftruncate(fd, sz - (long)(sizeof(TileIndexEnt) * 2 + 32))) {} } std::fclose(f);
-      TileStore q; CHECK(q.open_existing("/tmp/evo_selftest_crash.evt", false, &err) && q.count() == 2 && q.verify(TK_BLOB, 2), "crash recovery scan"); }
+    { TileStore c; c.create(crash_path); c.put(TK_BLOB, 1, "aa", 2); c.put(TK_BLOB, 2, "bbb", 3); c.close();
+      const auto size = std::filesystem::file_size(crash_path);
+      std::filesystem::resize_file(crash_path, size - (sizeof(TileIndexEnt) * 2 + 32));
+      TileStore q; CHECK(q.open_existing(crash_path, false, &err) && q.count() == 2 && q.verify(TK_BLOB, 2), "crash recovery scan"); }
     // corruption is detected
-    { FILE* f = std::fopen(path, "rb+"); std::fseek(f, 4096 + 64 + 3, SEEK_SET); int c = std::fgetc(f); std::fseek(f, 4096 + 64 + 3, SEEK_SET); std::fputc(c ^ 0xFF, f); std::fclose(f);
-      TileStore q; q.open_existing(path, false, &err); bool bad = false; for (auto& e : q.index()) if (!q.verify(e.kind, e.id)) bad = true; CHECK(bad, "flipped byte must fail SHA-256 verification"); }
+    CHECK(blob != entries.end(), "find corruption-test payload");
+    if (blob != entries.end()) {
+        std::fstream file(path, std::ios::in | std::ios::out | std::ios::binary);
+        file.seekg(blob->off + 3);
+        const int byte = file.get();
+        file.seekp(blob->off + 3);
+        file.put(static_cast<char>(byte ^ 0xFF));
+        file.close();
+        TileStore q;
+        CHECK(q.open_existing(path, false, &err) && !q.verify(TK_BLOB, 7),
+              "flipped byte must fail SHA-256 verification");
+    }
     ScratchArena& A = tls_arena(); for (int k = 0; k < 3; k++) { for (int i = 0; i < 500; i++) A.alloc(20000); A.reset(); }
     CHECK(A.grows <= 2, "arena must be recycled, grew %llu times", (unsigned long long)A.grows);
     std::printf("tile store: 24 x 8 MB mmap records, resident growth %zu MB, SHA-256 verified, crash-recovery scan, corruption detected, arena recycled\n", grown >> 20);
@@ -328,6 +357,94 @@ static void test_global_id_and_macro() {
     CHECK(out.nl.out_ids[0] == out.nl.ffq[2] && out.nl.alpha.size() == (size_t)out.nl.nnets && out.pseudo_in_net.size() == (size_t)out.nl.nnets, "composed vectors consistent");
 }
 
+static void test_defense_primitives() {
+    std::uint8_t rows[24];
+    evo_tmr_gates(rows);
+    for (int word = 0; word < 8; ++word) {
+        int values[11] = {word & 1, (word >> 1) & 1, word >> 2};
+        for (int i = 0; i < 8; ++i) {
+            const auto* row = rows + 3 * i;
+            values[i + 3] = (row[0] >> (values[row[1]] + 2 * values[row[2]])) & 1;
+        }
+        CHECK(values[7] == (values[0] + values[1] + values[2] >= 2), "TMR vote for %d", word);
+        CHECK(values[10] == (word != 0 && word != 7), "TMR error flag for %d", word);
+    }
+    const int offsets[] = {0, 0, 1, 3};
+    const int sources[] = {0, 0, 1};
+    std::uint64_t weight[] = {0, 1, 2};
+    CHECK(evo_lock_reach(3, offsets, sources, weight) == 0 && weight[0] == 3 && weight[1] == 3,
+          "logic-lock reachability weights");
+    const std::uint64_t differences[] = {3, 0, 3, 2, 4, 0};
+    int sites[2] = {};
+    CHECK(evo_lock_select(3, 1, 2, 2, differences, sites) == 0 && sites[0] == 1 && sites[1] == 2,
+          "lock selection covers independent output differences");
+    const int d_fanout[] = {3, 0, 4, 1};
+    int output_keys[3] = {}, d_keys[4] = {};
+    CHECK(evo_lock_endpoints(2, 4, 4, 1, d_fanout, output_keys, d_keys) == 0 &&
+          output_keys[0] == 1 && output_keys[1] == 2 && output_keys[2] == 3 &&
+          d_keys[0] == 1 && d_keys[1] == -1 && d_keys[2] == 0 && d_keys[3] == 2,
+          "lock boundary key allocation and uncovered D-pin ranking");
+    std::uint64_t masks[7];
+    const int checks = evo_fsm_parity(64, masks);
+    CHECK(checks == 7, "64-bit Hamming parity width");
+    bool seen[128] = {};
+    for (int bit = 0; bit < 64; ++bit) {
+        int column = 0;
+        for (int p = 0; p < checks; ++p) column |= ((masks[p] >> bit) & 1) << p;
+        CHECK(column && (column & (column - 1)) && !seen[column], "distinct data syndrome column");
+        seen[column] = true;
+    }
+    CHECK(evo_wddl_and_pair() == 0x0e08, "WDDL AND with complementary OR rail");
+    const double delays[] = {0.18, 0.21, 0.16, 0.20};
+    CHECK(evo_set_min_delay(4, delays) == 0.16, "minimum characterized SET delay");
+    std::printf("Batch C primitive checks complete\n");
+}
+
+static void test_cryo() {
+    double deep[6], nitrogen[6], below_vt[6], power[3];
+    CHECK(evo_cryo_model(4.2, 1.0, 0.50, 0.30, 1, deep) == 0, "4.2 K model");
+    CHECK(evo_cryo_model(77.0, 1.0, 0.50, 0.30, 1, nitrogen) == 0, "77 K model");
+    CHECK(evo_cryo_model(4.2, 1.0, 0.15, 0.30, 3, below_vt) == 0, "subthreshold model");
+    CHECK(deep[0] > nitrogen[0] && deep[1] > nitrogen[1] && deep[5] < nitrogen[5], "cold PVT trends");
+    CHECK(below_vt[2] > deep[2] && std::isfinite(below_vt[2]), "subthreshold delay must increase");
+    CHECK(evo_cryo_model(4.2, 1.0, 0.10, 0.30, 1, deep) != 0, "reject unsupported supply");
+    CHECK(evo_cryo_objective(0.50, 2.0, power) == 0 && power[0] == 62.5, "CV squared f coefficient");
+
+    TLib lib;
+    lib.tabs = {{1, 1, {0.0}, {0.0}, {0.025}}};
+    lib.cells.resize(1);
+    auto& cell = lib.cells[0];
+    cell.nin = 1;
+    cell.arc[0] = {0, true, {0, 0, -1, -1}};
+    TNl net;
+    net.nnets = 4;
+    net.nc = 1;
+    net.type = {0};
+    net.in = {2, 0, 0, 0, 0, 0};
+    net.out = {3};
+    net.in_ids = {2};
+    net.in_delay = {0};
+    net.out_ids = {2, 3};
+    net.out_delay = net.out_load = {0, 0};
+    net.net_delay = {0, 0, 0, 0.020};
+    evo_sta_cryo_wire(&net, 1.0, 0.5);
+    const int type = 0;
+    double edges[8], wns;
+    CHECK(evo_sta_pulse_edges(&lib, &net, &type, 1, 0, 0.050, 0, 2, net.out_ids.data(), edges, &wns) == 0,
+          "pulse STA");
+    CHECK(edges[0] == 0.0 && std::abs(edges[4] - 0.035) < 1e-9 && edges[4] == edges[7], "pulse arrivals with scaled wire");
+}
+
+static void test_multiphysics() {
+    const double links[4] = {1.0, 1.0, 1.0, 2.0};
+    const double load[1] = {2.0}, trace[2] = {2.0, 6.0}, heat[1] = {3.0};
+    double dc[1], peak[1], rise[1];
+    const int rc = evo_multiphysics(1, 1, 1, 2, links, links, 2.0, load, trace, heat, dc, peak, rise);
+    CHECK(rc == 0 && std::abs(dc[0] - 1.0) < 1e-10, "static one-tile ohmic drop");
+    CHECK(std::abs(peak[0] - 2.0) < 1e-10, "implicit RC transient analytical result");
+    CHECK(std::abs(rise[0] - 1.5) < 1e-10, "one-tile steady-state thermal rise");
+}
+
 int main(int argc, char** argv) {
     test_strash_and_rollback();
     test_choices();
@@ -339,6 +456,9 @@ int main(int argc, char** argv) {
     test_activity();
     test_boundary_miter();
     test_global_id_and_macro();
+    test_defense_primitives();
+    test_cryo();
+    test_multiphysics();
     test_memory(1000000);
     test_memory(argc > 1 ? std::atoi(argv[1]) : 10000000);
     std::printf(fails ? "SELFTEST FAILED (%d)\n" : "SELFTEST OK\n", fails);

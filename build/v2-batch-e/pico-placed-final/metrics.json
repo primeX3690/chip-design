@@ -1,0 +1,27 @@
+{
+  "grid": [
+    12,
+    12,
+    1
+  ],
+  "placed_instances": 7662,
+  "power_mW": 0.2889855975490329,
+  "ambient_C": 25.0,
+  "max_static_ir_drop_mV": 0.0016002453152660205,
+  "max_dynamic_ir_drop_mV": 0.002475215705338085,
+  "junction_peak_C": 25.082785518573537,
+  "nominal_wns_ns": 43.239101801606935,
+  "thermal_ir_wns_ns": 43.23104632177416,
+  "thermal_ir_min_period_ns": 6.7689536782258415,
+  "max_cell_delay_multiplier": 1.0001659801786575,
+  "modeled_cycles": 24,
+  "maps": "build/v2-batch-e/pico-placed-final/picorv32.physics.json",
+  "area_um2": 93021.7152,
+  "max_frequency_MHz": 147.73332002799322,
+  "annotated_spef_nets": 7530,
+  "sources": [
+    "/var/tmp/evohdl-v2-resume.ruhyBe/final/nl/picorv32.nl.v",
+    "/var/tmp/evohdl-v2-resume.ruhyBe/final/def/picorv32.def",
+    "/var/tmp/evohdl-v2-resume.ruhyBe/final/spef/nom/picorv32.nom.spef"
+  ]
+}

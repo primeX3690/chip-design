@@ -1,0 +1,24 @@
+yosys failed; see /mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-e/spi_uart_can_peripherals/lec.log
+to prove $equiv for \can_core.crc [11]: success!
+  Trying to prove $equiv for \can_core.crc [12]: success!
+  Trying to prove $equiv for \can_core.hold_data [0]: success!
+  Trying to prove $equiv for \can_core.tx: success!
+  Trying to prove $equiv for \can_core.transmitting: success!
+  Trying to prove $equiv for \can_core.state [3]: success!
+  Trying to prove $equiv for \can_core.state [2]: success!
+  Trying to prove $equiv for \can_core.state [1]: success!
+  Trying to prove $equiv for \can_core.state [0]: success!
+  Trying to prove $equiv for \can_core.rx_len [3]: success!
+  Trying to prove $equiv for \can_core.crc [13]: success!
+  Trying to prove $equiv for \can_core.rx_data [32]: success!
+  Trying to prove $equiv for \can_core.crc [14]: success!
+  Trying to prove $equiv for \can_core.rx_data [31]: success!
+  Trying to prove $equiv for \can_core.rx_data [30]: success!
+  Trying to prove $equiv for \can_core.count [3]: success!
+  Trying to prove $equiv for \can_core.rx_data [29]: success!
+  Trying to prove $equiv for \can_read [12]: success!
+Proved 412 previously unproven $equiv cells.
+
+14. Executing EQUIV_STATUS pass.
+ERROR: Found 3 unproven $equiv cells in 'equiv_status -assert'.
+

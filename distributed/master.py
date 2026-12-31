@@ -191,7 +191,9 @@ class Master:
             t = self.tasks[tid]; m = t["meta"]; r = m["result"]
             tile_rows.append({"task": tid, "name": t["name"], "gen": t["gen"], "native_id": m["id"], "ands": r["ands_spec"], "cells": r["cells"] + r["ffs"], "area_um2": r["area_um2"],
                               "delay_ns": r["min_period_ns"], "wns_ns": r["wns_ns"], "power_mw": (r["dyn_uw"] + r["leak_uw"]) * 1e-3, "lec": {1: "EQUIVALENT", 0: "NOT_EQUIVALENT"}.get(r["lec"], "UNKNOWN"),
-                              "ilm_reduction_pct": r["ilm_reduction_pct"], "tile_rss_peak_mb": r.get("rss_peak_mb"), "worker": m["worker"], "worker_seconds": m["seconds"], "attempts": t["attempts"]})
+                              "ilm_reduction_pct": r["ilm_reduction_pct"], "tile_rss_peak_mb": r.get("rss_peak_mb"),
+                              "area_recovery_swaps": r.get("area_recovery_swaps", 0),
+                              "worker": m["worker"], "worker_seconds": m["seconds"], "attempts": t["attempts"]})
         leaf_ok = all(mm["lec"] == 1 for mm in mem.values())
         macro_ok = all(ty["lec"] == 1 for ty in types)
         lec_ok = leaf_ok and macro_ok and fin["miter_verdict"] == 1

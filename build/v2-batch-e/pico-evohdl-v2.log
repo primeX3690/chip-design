@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/benchmarks/run_v2_batch_e.py", line 46, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/benchmarks/run_v2_batch_e.py", line 37, in main
+    result = signoff(netlist, lib, Constraints(period=50.0, clock_port="clk"), floorplan_path,
+                     parasitics=parasitics, output=args.out / "picorv32.json")
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/evohdl/eda/multiphysics.py", line 176, in signoff
+    power = _power_samples(nl, lib, cons, tile, n, parasitics)
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/evohdl/eda/multiphysics.py", line 129, in _power_samples
+    _, state, values = sim.simulate(lib_view, data, state, 32)
+                       ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/ACER/OneDrive/Desktop/chip/evohdl/eda/netlist.py", line 124, in simulate
+    env = {p: val[self.resolve(c.pins[p])] for p in lc.input_pins}
+              ~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'net'

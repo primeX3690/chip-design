@@ -1,0 +1,19 @@
+read_verilog -sv axi4_lite_interconnect.sv
+hierarchy -check -top axi4_lite_interconnect
+proc
+flatten
+memory_map
+techmap
+opt_clean
+opt -nodffe -nosdff
+setundef -undriven -zero
+write_json gold.json
+rename axi4_lite_interconnect gold
+design -save reference
+rename gold axi4_lite_interconnect
+synth -top axi4_lite_interconnect -flatten -noabc -nofsm
+dffunmap
+check -assert
+write_verilog -noattr gate.v
+write_json gate.json
+write_rtlil gate.il

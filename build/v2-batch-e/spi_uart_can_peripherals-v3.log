@@ -1,0 +1,26 @@
+yosys failed; see /mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-e/spi_uart_can_peripherals-v3/lec.log
+g to prove $equiv for \uart_tx: failed.
+Proved 0 previously unproven $equiv cells.
+
+9. Executing EQUIV_INDUCT pass.
+Found 2 unproven $equiv cells in module compare:
+  Proving existence of base case for step 1. (130126 clauses over 49418 variables)
+  Proving induction step 1. (267541 clauses over 101368 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (267542 clauses over 101368 variables)
+  Proving induction step 2. (404957 clauses over 153318 variables)
+  Proof for induction step failed. Trying to prove individual $equiv from workset.
+  Trying to prove $equiv for \uart_tx: failed.
+  Trying to prove $equiv for \spi_mosi: failed.
+Proved 0 previously unproven $equiv cells.
+
+10. Executing EQUIV_STATUS pass.
+Found 443 $equiv cells in compare:
+  Of those cells 441 are proven and 2 are unproven.
+  Unproven $equiv $auto$equiv_make.cc:257:find_same_wires$44349: \spi_mosi_gold \spi_mosi_gate
+  Unproven $equiv $auto$equiv_make.cc:257:find_same_wires$44339: \uart_tx_gold \uart_tx_gate
+Found a total of 2 unproven $equiv cells.
+
+11. Executing EQUIV_STATUS pass.
+ERROR: Found 2 unproven $equiv cells in 'equiv_status -assert'.
+

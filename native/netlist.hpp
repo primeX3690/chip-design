@@ -49,12 +49,21 @@ inline bool nl_to_aig(const FlatNl& f, Aig& g) {
     if (A.T.size() > 1500000) A.reset();
     for (int c : order) {
         int m = f.m[c]; int leaves[6];
-        for (int j = 0; j < m; j++) leaves[j] = lit[f.in[c * 6 + j]];
+        for (int j = 0; j < m; j++) {
+            leaves[j] = lit[f.in[c * 6 + j]];
+            if (leaves[j] < 0) return false;
+        }
         int t = shannon_tree(f.tt[c], m, -1);
         lit[f.out[c]] = eval_tree(g, t, leaves);
     }
-    for (int i = 0; i < f.nout; i++) g.outs.push_back(lit[f.out_ids[i]]);
-    for (int j = 0; j < f.nff; j++) g.nexts[j] = lit[f.ff_d[j]];
+    for (int i = 0; i < f.nout; i++) {
+        if (lit[f.out_ids[i]] < 0) return false;
+        g.outs.push_back(lit[f.out_ids[i]]);
+    }
+    for (int j = 0; j < f.nff; j++) {
+        if (lit[f.ff_d[j]] < 0) return false;
+        g.nexts[j] = lit[f.ff_d[j]];
+    }
     return true;
 }
 

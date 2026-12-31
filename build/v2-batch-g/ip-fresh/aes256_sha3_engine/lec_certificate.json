@@ -1,0 +1,13 @@
+{
+  "core": "aes256_sha3_engine",
+  "parameters": {},
+  "lec": "PASS",
+  "testbench": "PASS",
+  "method": "ABC SAT-sweeping CEC over public outputs and all 2387 matched register next-state functions",
+  "rtl_sha256": "2907f8825fa5969f5e3c05acd4fc42bd66a5178d12c68f4d2276bd8e0db2775f",
+  "testbench_sha256": "f0067e6885377ceb1bca9ef0debf9b686036b580e8093648d2cd7dff0ac59be3",
+  "gate_sha256": "e0c57dbee0f76343de18fd9c57d44d84ee2712cd0d4f9e9fd5e464fa7764ec0e",
+  "lec_log_sha256": "b023db21538cbffc3feb6fff075e2a18e751e459def84875986b1d559045e344",
+  "script_sha256": "82c13d4db61bfdc62bf97824222dc805c90a340bfec83e85da74675c4b3e957c",
+  "synthesis_script_sha256": "bd771c171aecf1ae044aae7fa397fa7f0b77ae7412ab8f45526e65d133873029"
+}

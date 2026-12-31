@@ -13,13 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from benchmarks.industry_ppa_netlist import lint, net_name
+from benchmarks.industry_ppa_netlist import read_mapped_module
 from evohdl.eda.cec import sequential_equiv_matched
 from evohdl.eda.elaborate import elaborate
 from evohdl.eda.flow import run_flow_rtl
 from evohdl.eda.lec import bus_verilog, yosys_lec
 from evohdl.eda.liberty import load_liberty
-from evohdl.eda.netlist import NCell, Netlist
 from evohdl.eda.power_opt import PowerOptions, apply, cycle_view
 from evohdl.eda.sta import Constraints
 from evohdl.eda.techmap import techmap
@@ -39,27 +38,7 @@ def read_mapped(work, netlist, top, lib, name):
     yosys(work, name, [f'read_liberty -lib -ignore_miss_func "{LIB}"', f'read_verilog "{netlist}"',
                        f"hierarchy -check -top {top}", "proc", "check -assert", f"write_json {name}.json"])
     module = json.loads((work / f"{name}.json").read_text())["modules"][top]
-    lint(module, lib)
-    inputs, outputs, aliases, named = [], [], {}, {}
-    for name, p in module["ports"].items():
-        if p.get("upto"):
-            raise ValueError("ascending port ranges require a lossless mapped netlist reader")
-        for i, bit in enumerate(p["bits"], p.get("offset", 0)):
-            port = name if len(p["bits"]) == 1 else f"{name}[{i}]"
-            if p["direction"] == "input":
-                named[bit] = port
-                inputs.append(port)
-            else:
-                aliases[port] = bit
-                outputs.append(port)
-
-    def net(bit):
-        return named.get(bit, net_name(bit))
-
-    cells = [NCell(name, c["type"], {p: net(bits[0]) for p, bits in c["connections"].items() if bits},
-                   tuple(a for a in ("DONT_TOUCH", "NO_RETIME", "keep") if "1" in c["attributes"].get(a, "")))
-             for name, c in module["cells"].items()]
-    return Netlist(top, inputs, outputs, cells, {p: net(bit) for p, bit in aliases.items()}, "clk" if "clk" in inputs else None)
+    return read_mapped_module(module, top, lib)
 
 
 def opensta(work, top, period, clk, command):

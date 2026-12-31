@@ -1,0 +1,116 @@
+
+-- Executing script file `abc_liberty-map.ys' --
+
+1. Executing JSON frontend.
+Importing module evohdl_industry_cone from JSON tree.
+
+2. Executing ABC pass (technology mapping using ABC).
+
+2.1. Extracting gate netlist of module `\evohdl_industry_cone' to `<abc-temp-dir>/input.blif'..
+Extracted 8184 gates and 9902 wires to a netlist network with 1716 inputs and 1657 outputs.
+
+2.1.1. Executing ABC.
+Running ABC command: ""<yosys-exe-dir>/yosys-abc"" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -w /mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-g/wsl-benchmark/nangate45/pico/../corner.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.64 sec
+ABC: Scl_LibertyReadGenlib() skipped cell "ANTENNA_X1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATETST_X1" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATETST_X2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATETST_X4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATETST_X8" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATE_X1" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATE_X2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATE_X4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "CLKGATE_X8" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFRS_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFRS_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFR_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFR_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFS_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFS_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFF_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFF_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DLH_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DLH_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DLL_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DLL_X2".
+ABC: Scl_LibertyReadGenlib() skipped cell "FILLCELL_X1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "TAPCELL_X1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "FILLCELL_X2" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "FILLCELL_X4" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "FILLCELL_X8" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "FILLCELL_X16" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "FILLCELL_X32" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "LOGIC0_X1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped cell "LOGIC1_X1" due to dont_use attribute.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFFRS_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFFRS_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFFR_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFFR_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFFS_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFFS_X2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFF_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFF_X2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "TBUF_X1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "TBUF_X2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "TBUF_X4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "TBUF_X8".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "TBUF_X16".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "TINV_X1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "TLAT_X1".
+ABC: Library "NangateOpenCellLibrary" from "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-g/wsl-benchmark/nangate45/pico/../corner.lib" has 90 cells (35 skipped: 21 seq; 6 tri-state; 8 no func; 10 dont_use).  Time =     0.75 sec
+ABC: Memory =   11.38 MB. Time =     0.75 sec
+ABC: Warning: Detected 2 multi-output gates (for example, "FA_X1").
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.1.2. Re-integrating ABC results.
+ABC RESULTS:           AND2_X1 cells:      165
+ABC RESULTS:           AND3_X1 cells:       55
+ABC RESULTS:           AND4_X1 cells:       26
+ABC RESULTS:         AOI211_X1 cells:      231
+ABC RESULTS:          AOI21_X1 cells:      907
+ABC RESULTS:         AOI221_X1 cells:       77
+ABC RESULTS:         AOI222_X1 cells:       41
+ABC RESULTS:          AOI22_X1 cells:      154
+ABC RESULTS:            INV_X1 cells:      515
+ABC RESULTS:           MUX2_X1 cells:     1478
+ABC RESULTS:          NAND2_X1 cells:      532
+ABC RESULTS:          NAND3_X1 cells:      252
+ABC RESULTS:          NAND4_X1 cells:       25
+ABC RESULTS:           NOR2_X1 cells:      739
+ABC RESULTS:           NOR3_X1 cells:      149
+ABC RESULTS:           NOR4_X1 cells:       25
+ABC RESULTS:         OAI211_X1 cells:      264
+ABC RESULTS:          OAI21_X1 cells:     1244
+ABC RESULTS:         OAI221_X1 cells:       99
+ABC RESULTS:          OAI22_X1 cells:      168
+ABC RESULTS:          OAI33_X1 cells:        6
+ABC RESULTS:            OR2_X1 cells:       98
+ABC RESULTS:            OR3_X1 cells:       23
+ABC RESULTS:            OR4_X1 cells:       10
+ABC RESULTS:          XNOR2_X1 cells:      150
+ABC RESULTS:           XOR2_X1 cells:       69
+ABC RESULTS:        internal signals:     6529
+ABC RESULTS:           input signals:     1716
+ABC RESULTS:          output signals:     1657
+Removing temp directory.
+Removed 0 unused cells and 9900 unused wires.
+
+3. Executing Verilog backend.
+Dumping module `\evohdl_industry_cone'.

@@ -1,0 +1,19 @@
+{
+  "core": "axi4_lite_interconnect",
+  "parameters": {
+    "MASTERS": 2,
+    "SLAVES": 2,
+    "ADDR_WIDTH": 16,
+    "DATA_WIDTH": 32,
+    "REGION_BITS": 12
+  },
+  "lec": "PASS",
+  "testbench": "PASS",
+  "method": "ABC SAT-sweeping CEC over public outputs and all 88 matched register next-state functions",
+  "rtl_sha256": "b93e46d60a9f4f4a58ef2cabd69da5b8db553c40cdf973ac223244adc4451932",
+  "testbench_sha256": "e0c4b43664cf4aa29d2efc16c469a12d61bc129a5392ea96bd6e5c5b57a40be8",
+  "gate_sha256": "7ec2b247e023889b776001e0f0f114e6040ba1ec1a31d2dab6e89372b785297d",
+  "lec_log_sha256": "abd235872cebfffeec36ad89c39fe3192d528df4cb382959c1331a8f395808d6",
+  "script_sha256": "82c13d4db61bfdc62bf97824222dc805c90a340bfec83e85da74675c4b3e957c",
+  "synthesis_script_sha256": "1871a6d3128cb929132287d54bd795c75f4e87dbe56d62627b9ecd52325e3f23"
+}

@@ -1,0 +1,19 @@
+read_verilog -sv spi_uart_can_peripherals.sv
+hierarchy -check -top spi_uart_can_peripherals
+proc
+flatten
+memory_map
+opt_clean
+rename spi_uart_can_peripherals gold
+design -save reference
+rename gold spi_uart_can_peripherals
+synth -top spi_uart_can_peripherals -flatten -noabc -nofsm
+check -assert
+write_verilog -noattr gate.v
+rename spi_uart_can_peripherals gate
+design -copy-from reference gold
+equiv_make gold gate compare
+hierarchy -top compare
+equiv_simple -seq 3
+equiv_induct -seq 6
+equiv_status -assert

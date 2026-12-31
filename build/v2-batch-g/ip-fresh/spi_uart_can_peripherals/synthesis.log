@@ -1,0 +1,1694 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2025  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+
+-- Executing script file `lec.ys' --
+
+1. Executing Verilog-2005 frontend: spi_uart_can_peripherals.sv
+Parsing SystemVerilog input from `spi_uart_can_peripherals.sv' to AST representation.
+Generating RTLIL representation for module `\spi_uart_can_peripherals'.
+Generating RTLIL representation for module `\classic_can_base'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \spi_uart_can_peripherals
+Used module:     \classic_can_base
+Parameter \BIT_CLOCKS = 16
+
+2.2. Executing AST frontend in derive mode using pre-parsed AST for module `\classic_can_base'.
+Parameter \BIT_CLOCKS = 16
+Generating RTLIL representation for module `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000'.
+
+2.3. Analyzing design hierarchy..
+Top module:  \spi_uart_can_peripherals
+Used module:     $paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000
+
+2.4. Analyzing design hierarchy..
+Top module:  \spi_uart_can_peripherals
+Used module:     $paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000
+Removing unused module `\classic_can_base'.
+Removed 1 unused modules.
+Mapping positional arguments of cell spi_uart_can_peripherals.can_core ($paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000).
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 2 empty switches in `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+Cleaned up 2 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 18 switch rules as full_case in process $proc$spi_uart_can_peripherals.sv:154$221 in module $paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.
+Marked 4 switch rules as full_case in process $proc$spi_uart_can_peripherals.sv:146$196 in module $paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.
+Marked 8 switch rules as full_case in process $proc$spi_uart_can_peripherals.sv:69$10 in module spi_uart_can_peripherals.
+Marked 5 switch rules as full_case in process $proc$spi_uart_can_peripherals.sv:31$1 in module spi_uart_can_peripherals.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 10 redundant assignments.
+Promoted 7 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~54 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+     1/56: $7$lookahead\receive_data$220[63:0]$309
+     2/56: $6$bitselwrite$pos$spi_uart_can_peripherals.sv:199$191[31:0]$308
+     3/56: $6\update_crc$func$spi_uart_can_peripherals.sv:196$190.$result[14:0]$293
+     4/56: $6\update_crc$func$spi_uart_can_peripherals.sv:196$190.datum[0:0]$295
+     5/56: $6\update_crc$func$spi_uart_can_peripherals.sv:196$190.old[14:0]$294
+     6/56: $6$lookahead\receive_data$220[63:0]$290
+     7/56: $5$bitselwrite$pos$spi_uart_can_peripherals.sv:199$191[31:0]$289
+     8/56: $5\update_crc$func$spi_uart_can_peripherals.sv:196$190.datum[0:0]$288
+     9/56: $5\update_crc$func$spi_uart_can_peripherals.sv:196$190.old[14:0]$287
+    10/56: $5\update_crc$func$spi_uart_can_peripherals.sv:196$190.$result[14:0]$286
+    11/56: $5$lookahead\receive_data$220[63:0]$270
+    12/56: $4$bitselwrite$pos$spi_uart_can_peripherals.sv:199$191[31:0]$269
+    13/56: $4\update_crc$func$spi_uart_can_peripherals.sv:196$190.datum[0:0]$268
+    14/56: $4\update_crc$func$spi_uart_can_peripherals.sv:196$190.old[14:0]$267
+    15/56: $4\update_crc$func$spi_uart_can_peripherals.sv:196$190.$result[14:0]$266
+    16/56: $4$lookahead\receive_data$220[63:0]$265
+    17/56: $3$bitselwrite$pos$spi_uart_can_peripherals.sv:199$191[31:0]$264
+    18/56: $3\update_crc$func$spi_uart_can_peripherals.sv:196$190.datum[0:0]$263
+    19/56: $3\update_crc$func$spi_uart_can_peripherals.sv:196$190.old[14:0]$262
+    20/56: $3\update_crc$func$spi_uart_can_peripherals.sv:196$190.$result[14:0]$261
+    21/56: $3$lookahead\receive_data$220[63:0]$243
+    22/56: $2$lookahead\receive_data$220[63:0]$240
+    23/56: $2$bitselwrite$pos$spi_uart_can_peripherals.sv:199$191[31:0]$239
+    24/56: $2\update_crc$func$spi_uart_can_peripherals.sv:196$190.datum[0:0]$238
+    25/56: $2\update_crc$func$spi_uart_can_peripherals.sv:196$190.old[14:0]$237
+    26/56: $2\update_crc$func$spi_uart_can_peripherals.sv:196$190.$result[14:0]$236
+    27/56: $0\arbitration_lost[0:0]
+    28/56: $0\error[0:0]
+    29/56: $0\valid[0:0]
+    30/56: $0\sent[0:0]
+    31/56: $1$lookahead\receive_data$220[63:0]$231
+    32/56: $0\phase[3:0]
+    33/56: $1$bitselwrite$pos$spi_uart_can_peripherals.sv:199$191[31:0]$230
+    34/56: $1\update_crc$func$spi_uart_can_peripherals.sv:196$190.datum[0:0]$229
+    35/56: $1\update_crc$func$spi_uart_can_peripherals.sv:196$190.old[14:0]$228
+    36/56: $1\update_crc$func$spi_uart_can_peripherals.sv:196$190.$result[14:0]$227
+    37/56: $0\run_length[2:0]
+    38/56: $0\run_bit[0:0]
+    39/56: $0\final_crc[0:0]
+    40/56: $0\acked[0:0]
+    41/56: $0\frame_ok[0:0]
+    42/56: $0\transmitting[0:0]
+    43/56: $0\pending[0:0]
+    44/56: $0\hold_data[63:0]
+    45/56: $0\receive_len[3:0]
+    46/56: $0\hold_len[3:0]
+    47/56: $0\receive_id[10:0]
+    48/56: $0\hold_id[10:0]
+    49/56: $0\crc[14:0]
+    50/56: $0\bit_index[6:0]
+    51/56: $0\count[3:0]
+    52/56: $0\state[3:0]
+    53/56: $0\rx_data[63:0]
+    54/56: $0\rx_len[3:0]
+    55/56: $0\rx_id[10:0]
+    56/56: $0\tx[0:0]
+Creating decoders for process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:146$196'.
+     1/4: $4\tx_payload[0:0]
+     2/4: $3\tx_payload[0:0]
+     3/4: $2\tx_payload[0:0]
+     4/4: $1\tx_payload[0:0]
+Creating decoders for process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+     1/13: $0\rx_meta[0:0]
+     2/13: $0\rx_sync[0:0]
+     3/13: $0\uart_frame_error[0:0]
+     4/13: $0\uart_valid[0:0]
+     5/13: $0\rx_active[0:0]
+     6/13: $0\rx_shift[7:0]
+     7/13: $0\tx_shift[8:0]
+     8/13: $0\rx_bits[3:0]
+     9/13: $0\tx_bits[3:0]
+    10/13: $0\rx_divide[3:0]
+    11/13: $0\tx_divide[3:0]
+    12/13: $0\uart_read[7:0]
+    13/13: $0\uart_busy[0:0]
+Creating decoders for process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+     1/10: $0\spi_done[0:0]
+     2/10: $0\spi_bit[2:0]
+     3/10: $0\spi_y[7:0]
+     4/10: $0\spi_x[7:0]
+     5/10: $0\spi_divide[1:0]
+     6/10: $0\spi_read[7:0]
+     7/10: $0\spi_cs_n[0:0]
+     8/10: $0\spi_mosi[0:0]
+     9/10: $0\spi_sclk[0:0]
+    10/10: $0\spi_busy[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\tx_payload' from process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:146$196'.
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\tx' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1651' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\sent' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1652' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\valid' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1653' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\error' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1654' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\arbitration_lost' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1655' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\rx_id' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1656' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\rx_len' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1657' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\rx_data' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1658' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\phase' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1659' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\state' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1660' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\count' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1661' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\bit_index' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1662' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\crc' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1663' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\hold_id' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1664' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\receive_id' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1665' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\hold_len' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1666' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\receive_len' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1667' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\hold_data' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1668' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\receive_data' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1669' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\pending' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1670' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\transmitting' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1671' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\frame_ok' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1672' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\acked' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1673' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\final_crc' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1674' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\run_bit' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1675' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\run_length' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1676' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\update_crc$func$spi_uart_can_peripherals.sv:196$190.$result' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1677' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\update_crc$func$spi_uart_can_peripherals.sv:196$190.old' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1678' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.\update_crc$func$spi_uart_can_peripherals.sv:196$190.datum' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1679' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$bitselwrite$pos$spi_uart_can_peripherals.sv:199$191' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1680' with positive edge clock.
+Creating register for signal `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$lookahead\receive_data$220' using process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+  created $dff cell `$procdff$1681' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\uart_busy' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1682' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\uart_valid' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1683' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\uart_frame_error' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1684' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\uart_read' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1685' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\tx_divide' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1686' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\rx_divide' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1687' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\tx_bits' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1688' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\rx_bits' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1689' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\tx_shift' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1690' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\rx_shift' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1691' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\rx_sync' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1692' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\rx_meta' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1693' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\rx_active' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+  created $dff cell `$procdff$1694' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_busy' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1695' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_done' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1696' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_sclk' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1697' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_mosi' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1698' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_cs_n' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1699' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_read' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1700' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_divide' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1701' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_x' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1702' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_y' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1703' with positive edge clock.
+Creating register for signal `\spi_uart_can_peripherals.\spi_bit' using process `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+  created $dff cell `$procdff$1704' with positive edge clock.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 32 empty switches in `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+Removing empty process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:154$221'.
+Found and cleaned up 4 empty switches in `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:146$196'.
+Removing empty process `$paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.$proc$spi_uart_can_peripherals.sv:146$196'.
+Found and cleaned up 12 empty switches in `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+Removing empty process `spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:69$10'.
+Found and cleaned up 6 empty switches in `\spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+Removing empty process `spi_uart_can_peripherals.$proc$spi_uart_can_peripherals.sv:31$1'.
+Cleaned up 54 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.
+<suppressed ~13 debug messages>
+Optimizing module spi_uart_can_peripherals.
+<suppressed ~22 debug messages>
+
+4. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\classic_can_base\BIT_CLOCKS=s32'00000000000000000000000000010000.
+<suppressed ~1 debug messages>
+
+5. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+6. Executing TECHMAP pass (map to technology primitives).
+
+6.1. Executing Verilog-2005 frontend: /usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+6.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $ne.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=2:B_WIDTH=1:A_WIDTH=2:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=2:B_WIDTH=1:A_WIDTH=2:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=2:B_WIDTH=1:A_WIDTH=2:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $eq.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=3:B_WIDTH=1:A_WIDTH=3:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=3:B_WIDTH=1:A_WIDTH=3:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=3:B_WIDTH=1:A_WIDTH=3:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $reduce_bool.
+Running "alumacc" on wrapper $extern:wrap:$sub:Y_WIDTH=4:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$sub:Y_WIDTH=4:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$sub:Y_WIDTH=4:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$le:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$le:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$le:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=4:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=4:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=4:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $dff.
+Using template $paramod$95ab7b964273918a033d1324366ecc612d202989\_90_pmux for cells of type $pmux.
+Using template $paramod$c5c783b17ab1d780abfad8cfe6563a0a7b47a3b0\_90_pmux for cells of type $pmux.
+Using template $paramod$b3b6ac92d800c6f07aa48f510f923d86a674e5a7\_90_pmux for cells of type $pmux.
+Using template $paramod$d629d85c8826a74239b9178d1930215a43b0ceb0\_90_pmux for cells of type $pmux.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=7:B_WIDTH=1:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=7:B_WIDTH=1:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=7:B_WIDTH=1:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $logic_or.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $paramod$constmap:1c9ca796c8a5c9aa339a8e9a7a43d12e4e1e8c8e$paramod$29d3c4a8bdd01fddfef1dee2eabdf54a6cacacf5\_90_shift_shiftx for cells of type $shiftx.
+Running "alumacc" on wrapper $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$ge:Y_WIDTH=1:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$ge:Y_WIDTH=1:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$ge:Y_WIDTH=1:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$gt:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$gt:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$gt:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$le:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$le:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$le:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$ge:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$ge:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$ge:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $or.
+Using template $paramod$constmap:231a953a33ffb080714e85d9edeeb90ebd53c514$paramod$ddb301cfe28f3df0e42a2fb2f287572ea3f4d7bf\_90_shift_shiftx for cells of type $shift.
+Running "alumacc" on wrapper $extern:wrap:$neg:Y_WIDTH=33:A_WIDTH=33:A_SIGNED=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$neg:Y_WIDTH=33:A_WIDTH=33:A_SIGNED=1:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$neg:Y_WIDTH=33:A_WIDTH=33:A_SIGNED=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $and.
+Analyzing pattern of constant bits for this cell:
+  Constant input on bit 0 of port A: 1'1
+Creating constmapped module `$paramod$constmap:2fd5d57e6c0c88e45852918b493fbff971882fc3$paramod$ddb301cfe28f3df0e42a2fb2f287572ea3f4d7bf\_90_shift_shiftx'.
+
+6.49. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod$constmap:2fd5d57e6c0c88e45852918b493fbff971882fc3$paramod$ddb301cfe28f3df0e42a2fb2f287572ea3f4d7bf\_90_shift_shiftx..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$8097.
+    dead port 2/2 on $mux $procmux$8091.
+    dead port 2/2 on $mux $procmux$8085.
+    dead port 2/2 on $mux $procmux$8079.
+    dead port 2/2 on $mux $procmux$8073.
+    dead port 2/2 on $mux $procmux$8067.
+    dead port 2/2 on $mux $procmux$8061.
+Removed 7 multiplexer ports.
+<suppressed ~1394 debug messages>
+
+6.50. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod$constmap:2fd5d57e6c0c88e45852918b493fbff971882fc3$paramod$ddb301cfe28f3df0e42a2fb2f287572ea3f4d7bf\_90_shift_shiftx.
+<suppressed ~27 debug messages>
+Removed 0 unused cells and 12 unused wires.
+Using template $paramod$constmap:2fd5d57e6c0c88e45852918b493fbff971882fc3$paramod$ddb301cfe28f3df0e42a2fb2f287572ea3f4d7bf\_90_shift_shiftx for cells of type $shift.
+Running "alumacc" on wrapper $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$lt:Y_WIDTH=1:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$lt:Y_WIDTH=1:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$lt:Y_WIDTH=1:B_WIDTH=7:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $xor.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=1:A_WIDTH=3:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=1:A_WIDTH=3:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=1:A_WIDTH=3:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=1:A_WIDTH=4:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$lt:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$lt:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$lt:Y_WIDTH=1:B_WIDTH=32:A_WIDTH=7:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $paramod$constmap:33a4ad01312f0fa5bd2cf8d447a95c37363773e5$paramod$96a1f97fa9eb3187f2c43482242c53202d0445c9\_90_shift_shiftx for cells of type $shiftx.
+Using template $paramod$constmap:336ad5e8bea8318be61763ed09a1e7c89bb6a46b$paramod$21667f49f7b910cf44620f16fb42b2cc3e340dea\_90_shift_shiftx for cells of type $shiftx.
+Running "alumacc" on wrapper $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=7:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=7:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$sub:Y_WIDTH=32:B_WIDTH=7:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $paramod$constmap:0824aa55cba7bbe9c35ee82a845dd2f984116397$paramod$0e108623fd1992ab09c6bdc0957ffca2083d51a9\_90_shift_shiftx for cells of type $shiftx.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=32:B_WIDTH=32:A_WIDTH=32:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $paramod$32a7b7b86c07519b7537abc18e96f0331f97914d\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_or.
+Using template $paramod$a7817265ef3ab2ee43da53bbd8a90f6450d412d9\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_and.
+Using template $paramod$8742280fdebca84e1c87f2a86ed84f62d558f4cc\_90_alu for cells of type $alu.
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
+Using template $paramod$175e67c02b86e96b1288b9dc100122520d7240d8\_90_alu for cells of type $alu.
+Using template $paramod$103b4016182df467cceab67bcf3e18e6361ec0fd\_90_alu for cells of type $alu.
+Using template $paramod$fbc7873bff55778c0b3173955b7e4bce1d9d6834\_90_alu for cells of type $alu.
+Using template $paramod$fdd20cfde6eff5e426e814d02912ca76c51febc9\_90_alu for cells of type $alu.
+Using template $paramod$dbcdc7e8aa1a4080cea2deda6fdc8772064f4d90\_90_alu for cells of type $alu.
+Using template $paramod$1eacbdc433090cbb993b030639b1b2888d4d2156\_90_alu for cells of type $alu.
+Using template $paramod$e3e2a2ae1e4d598b5e0e0be67cc1104653ecf8c1\_90_alu for cells of type $alu.
+Using template $paramod$4baff2a503fa062d619950884f52bfd2e7a761cd\_90_alu for cells of type $alu.
+Using template $paramod$37f83faf74b71c7b77f41ccc3bf432252092379f\_90_alu for cells of type $alu.
+Using template $paramod$b7dbb4ea758f2402846a04a06dfe9e2cbfb47604\_90_alu for cells of type $alu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000111 for cells of type $lcu.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100001 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~7717 debug messages>
+
+7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+Removed 8842 unused cells and 3942 unused wires.
+<suppressed ~8845 debug messages>
+
+8. Executing OPT pass (performing simple optimizations).
+
+8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+<suppressed ~10695 debug messages>
+
+8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+<suppressed ~3102 debug messages>
+Removed a total of 1034 cells.
+
+8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+8.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+Removed 20 unused cells and 2887 unused wires.
+<suppressed ~21 debug messages>
+
+8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+8.16. Finished OPT passes. (There is nothing left to do.)
+
+9. Executing SETUNDEF pass (replace undef values with defined constants).
+
+10. Executing JSON backend.
+Renaming module \spi_uart_can_peripherals to \gold.
+Renaming module \gold to \spi_uart_can_peripherals.
+
+11. Executing SYNTH pass.
+
+11.1. Executing HIERARCHY pass (managing design hierarchy).
+
+11.1.1. Analyzing design hierarchy..
+Top module:  \spi_uart_can_peripherals
+
+11.1.2. Analyzing design hierarchy..
+Top module:  \spi_uart_can_peripherals
+Removed 0 unused modules.
+
+11.2. Executing PROC pass (convert processes to netlists).
+
+11.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+11.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+11.2.4. Executing PROC_INIT pass (extract init attributes).
+
+11.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+11.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+11.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+11.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+11.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+11.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+11.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.3. Executing FLATTEN pass (flatten design).
+
+11.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.6. Executing CHECK pass (checking for obvious problems).
+Checking module spi_uart_can_peripherals...
+Found and reported 0 problems.
+
+11.7. Executing OPT pass (performing simple optimizations).
+
+11.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+11.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+11.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.7.9. Finished OPT passes. (There is nothing left to do.)
+
+11.8. Executing OPT pass (performing simple optimizations).
+
+11.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+11.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+11.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $auto$ff.cc:266:slice$2763 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1300_Y, Q = \can_core.tx, rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$28165 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1300_Y, Q = \can_core.tx).
+Adding SRST signal on $auto$ff.cc:266:slice$2762 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$logic_and$spi_uart_can_peripherals.sv:228$350_Y, Q = \can_core.sent, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2761 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$logic_and$spi_uart_can_peripherals.sv:226$347_Y, Q = \can_core.valid, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2760 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$782_Y, Q = \can_core.error, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2759 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$logic_and$spi_uart_can_peripherals.sv:187$282_Y, Q = \can_core.arbitration_lost, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2758 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [10], Q = \can_core.rx_id [10], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28212 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [10], Q = \can_core.rx_id [10]).
+Adding SRST signal on $auto$ff.cc:266:slice$2757 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [9], Q = \can_core.rx_id [9], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28229 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [9], Q = \can_core.rx_id [9]).
+Adding SRST signal on $auto$ff.cc:266:slice$2756 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [8], Q = \can_core.rx_id [8], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28246 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [8], Q = \can_core.rx_id [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2755 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [7], Q = \can_core.rx_id [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28263 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [7], Q = \can_core.rx_id [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2754 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [6], Q = \can_core.rx_id [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28280 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [6], Q = \can_core.rx_id [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2753 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [5], Q = \can_core.rx_id [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28297 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [5], Q = \can_core.rx_id [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2752 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [4], Q = \can_core.rx_id [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28314 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [4], Q = \can_core.rx_id [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2751 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [3], Q = \can_core.rx_id [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28331 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [3], Q = \can_core.rx_id [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2750 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [2], Q = \can_core.rx_id [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28348 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [2], Q = \can_core.rx_id [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2749 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [1], Q = \can_core.rx_id [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28365 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [1], Q = \can_core.rx_id [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2748 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1284_Y [0], Q = \can_core.rx_id [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28382 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_id [0], Q = \can_core.rx_id [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2747 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1266_Y [3], Q = \can_core.rx_len [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28399 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_len [3], Q = \can_core.rx_len [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2746 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1266_Y [2], Q = \can_core.rx_len [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28416 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_len [2], Q = \can_core.rx_len [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2745 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1266_Y [1], Q = \can_core.rx_len [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28433 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_len [1], Q = \can_core.rx_len [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2744 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1266_Y [0], Q = \can_core.rx_len [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28450 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_len [0], Q = \can_core.rx_len [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2743 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [63], Q = \can_core.rx_data [63], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28467 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [63], Q = \can_core.rx_data [63]).
+Adding SRST signal on $auto$ff.cc:266:slice$2742 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [62], Q = \can_core.rx_data [62], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28484 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [62], Q = \can_core.rx_data [62]).
+Adding SRST signal on $auto$ff.cc:266:slice$2741 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [61], Q = \can_core.rx_data [61], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28501 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [61], Q = \can_core.rx_data [61]).
+Adding SRST signal on $auto$ff.cc:266:slice$2740 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [60], Q = \can_core.rx_data [60], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28518 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [60], Q = \can_core.rx_data [60]).
+Adding SRST signal on $auto$ff.cc:266:slice$2739 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [59], Q = \can_core.rx_data [59], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28535 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [59], Q = \can_core.rx_data [59]).
+Adding SRST signal on $auto$ff.cc:266:slice$2738 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [58], Q = \can_core.rx_data [58], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28552 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [58], Q = \can_core.rx_data [58]).
+Adding SRST signal on $auto$ff.cc:266:slice$2737 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [57], Q = \can_core.rx_data [57], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28569 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [57], Q = \can_core.rx_data [57]).
+Adding SRST signal on $auto$ff.cc:266:slice$2736 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [56], Q = \can_core.rx_data [56], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28586 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [56], Q = \can_core.rx_data [56]).
+Adding SRST signal on $auto$ff.cc:266:slice$2735 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [55], Q = \can_core.rx_data [55], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28603 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [55], Q = \can_core.rx_data [55]).
+Adding SRST signal on $auto$ff.cc:266:slice$2734 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [54], Q = \can_core.rx_data [54], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28620 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [54], Q = \can_core.rx_data [54]).
+Adding SRST signal on $auto$ff.cc:266:slice$2733 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [53], Q = \can_core.rx_data [53], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28637 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [53], Q = \can_core.rx_data [53]).
+Adding SRST signal on $auto$ff.cc:266:slice$2732 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [52], Q = \can_core.rx_data [52], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28654 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [52], Q = \can_core.rx_data [52]).
+Adding SRST signal on $auto$ff.cc:266:slice$2731 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [51], Q = \can_core.rx_data [51], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28671 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [51], Q = \can_core.rx_data [51]).
+Adding SRST signal on $auto$ff.cc:266:slice$2730 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [50], Q = \can_core.rx_data [50], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28688 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [50], Q = \can_core.rx_data [50]).
+Adding SRST signal on $auto$ff.cc:266:slice$2729 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [49], Q = \can_core.rx_data [49], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28705 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [49], Q = \can_core.rx_data [49]).
+Adding SRST signal on $auto$ff.cc:266:slice$2728 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [48], Q = \can_core.rx_data [48], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28722 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [48], Q = \can_core.rx_data [48]).
+Adding SRST signal on $auto$ff.cc:266:slice$2727 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [47], Q = \can_core.rx_data [47], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28739 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [47], Q = \can_core.rx_data [47]).
+Adding SRST signal on $auto$ff.cc:266:slice$2726 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [46], Q = \can_core.rx_data [46], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28756 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [46], Q = \can_core.rx_data [46]).
+Adding SRST signal on $auto$ff.cc:266:slice$2725 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [45], Q = \can_core.rx_data [45], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28773 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [45], Q = \can_core.rx_data [45]).
+Adding SRST signal on $auto$ff.cc:266:slice$2724 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [44], Q = \can_core.rx_data [44], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28790 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [44], Q = \can_core.rx_data [44]).
+Adding SRST signal on $auto$ff.cc:266:slice$2723 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [43], Q = \can_core.rx_data [43], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28807 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [43], Q = \can_core.rx_data [43]).
+Adding SRST signal on $auto$ff.cc:266:slice$2722 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [42], Q = \can_core.rx_data [42], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28824 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [42], Q = \can_core.rx_data [42]).
+Adding SRST signal on $auto$ff.cc:266:slice$2721 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [41], Q = \can_core.rx_data [41], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28841 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [41], Q = \can_core.rx_data [41]).
+Adding SRST signal on $auto$ff.cc:266:slice$2720 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [40], Q = \can_core.rx_data [40], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28858 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [40], Q = \can_core.rx_data [40]).
+Adding SRST signal on $auto$ff.cc:266:slice$2719 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [39], Q = \can_core.rx_data [39], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28875 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [39], Q = \can_core.rx_data [39]).
+Adding SRST signal on $auto$ff.cc:266:slice$2718 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [38], Q = \can_core.rx_data [38], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28892 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [38], Q = \can_core.rx_data [38]).
+Adding SRST signal on $auto$ff.cc:266:slice$2717 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [37], Q = \can_core.rx_data [37], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28909 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [37], Q = \can_core.rx_data [37]).
+Adding SRST signal on $auto$ff.cc:266:slice$2716 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [36], Q = \can_core.rx_data [36], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28926 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [36], Q = \can_core.rx_data [36]).
+Adding SRST signal on $auto$ff.cc:266:slice$2715 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [35], Q = \can_core.rx_data [35], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28943 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [35], Q = \can_core.rx_data [35]).
+Adding SRST signal on $auto$ff.cc:266:slice$2714 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [34], Q = \can_core.rx_data [34], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28960 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [34], Q = \can_core.rx_data [34]).
+Adding SRST signal on $auto$ff.cc:266:slice$2713 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [33], Q = \can_core.rx_data [33], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28977 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [33], Q = \can_core.rx_data [33]).
+Adding SRST signal on $auto$ff.cc:266:slice$2712 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [32], Q = \can_core.rx_data [32], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$28994 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [32], Q = \can_core.rx_data [32]).
+Adding SRST signal on $auto$ff.cc:266:slice$2711 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [31], Q = \can_core.rx_data [31], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29011 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [31], Q = \can_core.rx_data [31]).
+Adding SRST signal on $auto$ff.cc:266:slice$2710 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [30], Q = \can_core.rx_data [30], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29028 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [30], Q = \can_core.rx_data [30]).
+Adding SRST signal on $auto$ff.cc:266:slice$2709 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [29], Q = \can_core.rx_data [29], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29045 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [29], Q = \can_core.rx_data [29]).
+Adding SRST signal on $auto$ff.cc:266:slice$2708 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [28], Q = \can_core.rx_data [28], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29062 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [28], Q = \can_core.rx_data [28]).
+Adding SRST signal on $auto$ff.cc:266:slice$2707 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [27], Q = \can_core.rx_data [27], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29079 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [27], Q = \can_core.rx_data [27]).
+Adding SRST signal on $auto$ff.cc:266:slice$2706 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [26], Q = \can_core.rx_data [26], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29096 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [26], Q = \can_core.rx_data [26]).
+Adding SRST signal on $auto$ff.cc:266:slice$2705 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [25], Q = \can_core.rx_data [25], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29113 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [25], Q = \can_core.rx_data [25]).
+Adding SRST signal on $auto$ff.cc:266:slice$2704 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [24], Q = \can_core.rx_data [24], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29130 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [24], Q = \can_core.rx_data [24]).
+Adding SRST signal on $auto$ff.cc:266:slice$2703 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [23], Q = \can_core.rx_data [23], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29147 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [23], Q = \can_core.rx_data [23]).
+Adding SRST signal on $auto$ff.cc:266:slice$2702 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [22], Q = \can_core.rx_data [22], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29164 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [22], Q = \can_core.rx_data [22]).
+Adding SRST signal on $auto$ff.cc:266:slice$2701 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [21], Q = \can_core.rx_data [21], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29181 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [21], Q = \can_core.rx_data [21]).
+Adding SRST signal on $auto$ff.cc:266:slice$2700 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [20], Q = \can_core.rx_data [20], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29198 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [20], Q = \can_core.rx_data [20]).
+Adding SRST signal on $auto$ff.cc:266:slice$2699 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [19], Q = \can_core.rx_data [19], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29215 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [19], Q = \can_core.rx_data [19]).
+Adding SRST signal on $auto$ff.cc:266:slice$2698 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [18], Q = \can_core.rx_data [18], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29232 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [18], Q = \can_core.rx_data [18]).
+Adding SRST signal on $auto$ff.cc:266:slice$2697 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [17], Q = \can_core.rx_data [17], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29249 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [17], Q = \can_core.rx_data [17]).
+Adding SRST signal on $auto$ff.cc:266:slice$2696 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [16], Q = \can_core.rx_data [16], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29266 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [16], Q = \can_core.rx_data [16]).
+Adding SRST signal on $auto$ff.cc:266:slice$2695 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [15], Q = \can_core.rx_data [15], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29283 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [15], Q = \can_core.rx_data [15]).
+Adding SRST signal on $auto$ff.cc:266:slice$2694 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [14], Q = \can_core.rx_data [14], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29300 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [14], Q = \can_core.rx_data [14]).
+Adding SRST signal on $auto$ff.cc:266:slice$2693 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [13], Q = \can_core.rx_data [13], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29317 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [13], Q = \can_core.rx_data [13]).
+Adding SRST signal on $auto$ff.cc:266:slice$2692 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [12], Q = \can_core.rx_data [12], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29334 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [12], Q = \can_core.rx_data [12]).
+Adding SRST signal on $auto$ff.cc:266:slice$2691 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [11], Q = \can_core.rx_data [11], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29351 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [11], Q = \can_core.rx_data [11]).
+Adding SRST signal on $auto$ff.cc:266:slice$2690 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [10], Q = \can_core.rx_data [10], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29368 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [10], Q = \can_core.rx_data [10]).
+Adding SRST signal on $auto$ff.cc:266:slice$2689 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [9], Q = \can_core.rx_data [9], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29385 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [9], Q = \can_core.rx_data [9]).
+Adding SRST signal on $auto$ff.cc:266:slice$2688 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [8], Q = \can_core.rx_data [8], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29402 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [8], Q = \can_core.rx_data [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2687 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [7], Q = \can_core.rx_data [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29419 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [7], Q = \can_core.rx_data [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2686 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [6], Q = \can_core.rx_data [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29436 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [6], Q = \can_core.rx_data [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2685 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [5], Q = \can_core.rx_data [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29453 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [5], Q = \can_core.rx_data [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2684 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [4], Q = \can_core.rx_data [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29470 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [4], Q = \can_core.rx_data [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2683 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [3], Q = \can_core.rx_data [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29487 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [3], Q = \can_core.rx_data [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2682 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [2], Q = \can_core.rx_data [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29504 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [2], Q = \can_core.rx_data [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2681 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [1], Q = \can_core.rx_data [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29521 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [1], Q = \can_core.rx_data [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2680 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1248_Y [0], Q = \can_core.rx_data [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29538 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_core.receive_data [0], Q = \can_core.rx_data [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2679 ($_DFF_P_) from module spi_uart_can_peripherals (D = $techmap$flatten\can_core.$add$spi_uart_can_peripherals.sv:176$248.$auto$alumacc.cc:495:replace_alu$8548.Y [3], Q = \can_core.phase [3], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2678 ($_DFF_P_) from module spi_uart_can_peripherals (D = $techmap$flatten\can_core.$add$spi_uart_can_peripherals.sv:176$248.$auto$alumacc.cc:495:replace_alu$8548.Y [2], Q = \can_core.phase [2], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2677 ($_DFF_P_) from module spi_uart_can_peripherals (D = $techmap$flatten\can_core.$add$spi_uart_can_peripherals.sv:176$248.$auto$alumacc.cc:495:replace_alu$8548.Y [1], Q = \can_core.phase [1], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2676 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$833_Y [0], Q = \can_core.phase [0], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2675 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [3], Q = \can_core.state [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29589 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [3], Q = \can_core.state [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2674 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [2], Q = \can_core.state [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29647 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [2], Q = \can_core.state [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2673 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [1], Q = \can_core.state [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29705 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [1], Q = \can_core.state [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2672 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [0], Q = \can_core.state [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29763 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1230_Y [0], Q = \can_core.state [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2671 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [3], Q = \can_core.count [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29821 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [3], Q = \can_core.count [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2670 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [2], Q = \can_core.count [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29864 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [2], Q = \can_core.count [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2669 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [1], Q = \can_core.count [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29907 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [1], Q = \can_core.count [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2668 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [0], Q = \can_core.count [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29950 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1178_Y [0], Q = \can_core.count [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2667 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [6], Q = \can_core.bit_index [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$29993 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [6], Q = \can_core.bit_index [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2666 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [5], Q = \can_core.bit_index [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30046 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [5], Q = \can_core.bit_index [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2665 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [4], Q = \can_core.bit_index [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30099 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [4], Q = \can_core.bit_index [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2664 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [3], Q = \can_core.bit_index [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30152 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [3], Q = \can_core.bit_index [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2663 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [2], Q = \can_core.bit_index [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30205 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [2], Q = \can_core.bit_index [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2662 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [1], Q = \can_core.bit_index [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30258 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [1], Q = \can_core.bit_index [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2661 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [0], Q = \can_core.bit_index [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30311 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1134_Y [0], Q = \can_core.bit_index [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2660 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [14], Q = \can_core.crc [14], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30364 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [14], Q = \can_core.crc [14]).
+Adding SRST signal on $auto$ff.cc:266:slice$2659 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [13], Q = \can_core.crc [13], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30436 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [13], Q = \can_core.crc [13]).
+Adding SRST signal on $auto$ff.cc:266:slice$2658 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [12], Q = \can_core.crc [12], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30508 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [12], Q = \can_core.crc [12]).
+Adding SRST signal on $auto$ff.cc:266:slice$2657 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [11], Q = \can_core.crc [11], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30580 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [11], Q = \can_core.crc [11]).
+Adding SRST signal on $auto$ff.cc:266:slice$2656 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [10], Q = \can_core.crc [10], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30652 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [10], Q = \can_core.crc [10]).
+Adding SRST signal on $auto$ff.cc:266:slice$2655 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [9], Q = \can_core.crc [9], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30724 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [9], Q = \can_core.crc [9]).
+Adding SRST signal on $auto$ff.cc:266:slice$2654 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [8], Q = \can_core.crc [8], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30796 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [8], Q = \can_core.crc [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2653 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [7], Q = \can_core.crc [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30868 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [7], Q = \can_core.crc [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2652 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [6], Q = \can_core.crc [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$30940 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [6], Q = \can_core.crc [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2651 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [5], Q = \can_core.crc [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31012 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [5], Q = \can_core.crc [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2650 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [4], Q = \can_core.crc [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31084 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [4], Q = \can_core.crc [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2649 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [3], Q = \can_core.crc [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31156 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [3], Q = \can_core.crc [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2648 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [2], Q = \can_core.crc [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31228 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [2], Q = \can_core.crc [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2647 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [1], Q = \can_core.crc [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31300 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [1], Q = \can_core.crc [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2646 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [0], Q = \can_core.crc [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31372 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1112_Y [0], Q = \can_core.crc [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2645 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [10], Q = \can_core.hold_id [10], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31444 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [10], Q = \can_core.hold_id [10]).
+Adding SRST signal on $auto$ff.cc:266:slice$2644 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [9], Q = \can_core.hold_id [9], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31450 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [9], Q = \can_core.hold_id [9]).
+Adding SRST signal on $auto$ff.cc:266:slice$2643 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [8], Q = \can_core.hold_id [8], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31456 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [8], Q = \can_core.hold_id [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2642 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [7], Q = \can_core.hold_id [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31462 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [7], Q = \can_core.hold_id [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2641 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [6], Q = \can_core.hold_id [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31468 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [6], Q = \can_core.hold_id [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2640 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [5], Q = \can_core.hold_id [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31474 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [5], Q = \can_core.hold_id [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2639 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [4], Q = \can_core.hold_id [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31480 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [4], Q = \can_core.hold_id [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2638 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [3], Q = \can_core.hold_id [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31486 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [3], Q = \can_core.hold_id [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2637 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [2], Q = \can_core.hold_id [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31492 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [2], Q = \can_core.hold_id [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2636 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [1], Q = \can_core.hold_id [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31498 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [1], Q = \can_core.hold_id [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2635 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1087_Y [0], Q = \can_core.hold_id [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31504 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_id [0], Q = \can_core.hold_id [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2634 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [10], Q = \can_core.receive_id [10], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31510 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [10], Q = \can_core.receive_id [10]).
+Adding SRST signal on $auto$ff.cc:266:slice$2633 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [9], Q = \can_core.receive_id [9], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31582 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [9], Q = \can_core.receive_id [9]).
+Adding SRST signal on $auto$ff.cc:266:slice$2632 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [8], Q = \can_core.receive_id [8], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31654 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [8], Q = \can_core.receive_id [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2631 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [7], Q = \can_core.receive_id [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31726 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [7], Q = \can_core.receive_id [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2630 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [6], Q = \can_core.receive_id [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31798 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [6], Q = \can_core.receive_id [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2629 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [5], Q = \can_core.receive_id [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31870 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [5], Q = \can_core.receive_id [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2628 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [4], Q = \can_core.receive_id [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$31942 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [4], Q = \can_core.receive_id [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2627 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [3], Q = \can_core.receive_id [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32014 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [3], Q = \can_core.receive_id [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2626 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [2], Q = \can_core.receive_id [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32086 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [2], Q = \can_core.receive_id [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2625 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [1], Q = \can_core.receive_id [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32158 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [1], Q = \can_core.receive_id [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2624 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [0], Q = \can_core.receive_id [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32230 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1079_Y [0], Q = \can_core.receive_id [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2623 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1055_Y [3], Q = \can_core.hold_len [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32302 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_length [3], Q = \can_core.hold_len [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2622 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1055_Y [2], Q = \can_core.hold_len [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32308 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_length [2], Q = \can_core.hold_len [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2621 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1055_Y [1], Q = \can_core.hold_len [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32314 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_length [1], Q = \can_core.hold_len [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2620 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1055_Y [0], Q = \can_core.hold_len [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32320 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_length [0], Q = \can_core.hold_len [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2619 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [3], Q = \can_core.receive_len [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32326 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [3], Q = \can_core.receive_len [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2618 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [2], Q = \can_core.receive_len [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32398 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [2], Q = \can_core.receive_len [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2617 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [1], Q = \can_core.receive_len [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32470 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [1], Q = \can_core.receive_len [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2616 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [0], Q = \can_core.receive_len [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32542 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1047_Y [0], Q = \can_core.receive_len [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2615 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [63], Q = \can_core.hold_data [63], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32614 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [63], Q = \can_core.hold_data [63]).
+Adding SRST signal on $auto$ff.cc:266:slice$2614 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [62], Q = \can_core.hold_data [62], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32620 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [62], Q = \can_core.hold_data [62]).
+Adding SRST signal on $auto$ff.cc:266:slice$2613 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [61], Q = \can_core.hold_data [61], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32626 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [61], Q = \can_core.hold_data [61]).
+Adding SRST signal on $auto$ff.cc:266:slice$2612 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [60], Q = \can_core.hold_data [60], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32632 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [60], Q = \can_core.hold_data [60]).
+Adding SRST signal on $auto$ff.cc:266:slice$2611 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [59], Q = \can_core.hold_data [59], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32638 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [59], Q = \can_core.hold_data [59]).
+Adding SRST signal on $auto$ff.cc:266:slice$2610 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [58], Q = \can_core.hold_data [58], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32644 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [58], Q = \can_core.hold_data [58]).
+Adding SRST signal on $auto$ff.cc:266:slice$2609 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [57], Q = \can_core.hold_data [57], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32650 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [57], Q = \can_core.hold_data [57]).
+Adding SRST signal on $auto$ff.cc:266:slice$2608 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [56], Q = \can_core.hold_data [56], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32656 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [56], Q = \can_core.hold_data [56]).
+Adding SRST signal on $auto$ff.cc:266:slice$2607 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [55], Q = \can_core.hold_data [55], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32662 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [55], Q = \can_core.hold_data [55]).
+Adding SRST signal on $auto$ff.cc:266:slice$2606 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [54], Q = \can_core.hold_data [54], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32668 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [54], Q = \can_core.hold_data [54]).
+Adding SRST signal on $auto$ff.cc:266:slice$2605 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [53], Q = \can_core.hold_data [53], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32674 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [53], Q = \can_core.hold_data [53]).
+Adding SRST signal on $auto$ff.cc:266:slice$2604 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [52], Q = \can_core.hold_data [52], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32680 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [52], Q = \can_core.hold_data [52]).
+Adding SRST signal on $auto$ff.cc:266:slice$2603 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [51], Q = \can_core.hold_data [51], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32686 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [51], Q = \can_core.hold_data [51]).
+Adding SRST signal on $auto$ff.cc:266:slice$2602 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [50], Q = \can_core.hold_data [50], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32692 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [50], Q = \can_core.hold_data [50]).
+Adding SRST signal on $auto$ff.cc:266:slice$2601 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [49], Q = \can_core.hold_data [49], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32698 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [49], Q = \can_core.hold_data [49]).
+Adding SRST signal on $auto$ff.cc:266:slice$2600 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [48], Q = \can_core.hold_data [48], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32704 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [48], Q = \can_core.hold_data [48]).
+Adding SRST signal on $auto$ff.cc:266:slice$2599 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [47], Q = \can_core.hold_data [47], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32710 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [47], Q = \can_core.hold_data [47]).
+Adding SRST signal on $auto$ff.cc:266:slice$2598 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [46], Q = \can_core.hold_data [46], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32716 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [46], Q = \can_core.hold_data [46]).
+Adding SRST signal on $auto$ff.cc:266:slice$2597 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [45], Q = \can_core.hold_data [45], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32722 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [45], Q = \can_core.hold_data [45]).
+Adding SRST signal on $auto$ff.cc:266:slice$2596 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [44], Q = \can_core.hold_data [44], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32728 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [44], Q = \can_core.hold_data [44]).
+Adding SRST signal on $auto$ff.cc:266:slice$2595 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [43], Q = \can_core.hold_data [43], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32734 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [43], Q = \can_core.hold_data [43]).
+Adding SRST signal on $auto$ff.cc:266:slice$2594 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [42], Q = \can_core.hold_data [42], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32740 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [42], Q = \can_core.hold_data [42]).
+Adding SRST signal on $auto$ff.cc:266:slice$2593 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [41], Q = \can_core.hold_data [41], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32746 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [41], Q = \can_core.hold_data [41]).
+Adding SRST signal on $auto$ff.cc:266:slice$2592 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [40], Q = \can_core.hold_data [40], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32752 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [40], Q = \can_core.hold_data [40]).
+Adding SRST signal on $auto$ff.cc:266:slice$2591 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [39], Q = \can_core.hold_data [39], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32758 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [39], Q = \can_core.hold_data [39]).
+Adding SRST signal on $auto$ff.cc:266:slice$2590 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [38], Q = \can_core.hold_data [38], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32764 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [38], Q = \can_core.hold_data [38]).
+Adding SRST signal on $auto$ff.cc:266:slice$2589 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [37], Q = \can_core.hold_data [37], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32770 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [37], Q = \can_core.hold_data [37]).
+Adding SRST signal on $auto$ff.cc:266:slice$2588 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [36], Q = \can_core.hold_data [36], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32776 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [36], Q = \can_core.hold_data [36]).
+Adding SRST signal on $auto$ff.cc:266:slice$2587 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [35], Q = \can_core.hold_data [35], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32782 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [35], Q = \can_core.hold_data [35]).
+Adding SRST signal on $auto$ff.cc:266:slice$2586 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [34], Q = \can_core.hold_data [34], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32788 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [34], Q = \can_core.hold_data [34]).
+Adding SRST signal on $auto$ff.cc:266:slice$2585 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [33], Q = \can_core.hold_data [33], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32794 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [33], Q = \can_core.hold_data [33]).
+Adding SRST signal on $auto$ff.cc:266:slice$2584 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [32], Q = \can_core.hold_data [32], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32800 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [32], Q = \can_core.hold_data [32]).
+Adding SRST signal on $auto$ff.cc:266:slice$2583 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [31], Q = \can_core.hold_data [31], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32806 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [31], Q = \can_core.hold_data [31]).
+Adding SRST signal on $auto$ff.cc:266:slice$2582 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [30], Q = \can_core.hold_data [30], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32812 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [30], Q = \can_core.hold_data [30]).
+Adding SRST signal on $auto$ff.cc:266:slice$2581 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [29], Q = \can_core.hold_data [29], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32818 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [29], Q = \can_core.hold_data [29]).
+Adding SRST signal on $auto$ff.cc:266:slice$2580 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [28], Q = \can_core.hold_data [28], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32824 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [28], Q = \can_core.hold_data [28]).
+Adding SRST signal on $auto$ff.cc:266:slice$2579 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [27], Q = \can_core.hold_data [27], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32830 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [27], Q = \can_core.hold_data [27]).
+Adding SRST signal on $auto$ff.cc:266:slice$2578 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [26], Q = \can_core.hold_data [26], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32836 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [26], Q = \can_core.hold_data [26]).
+Adding SRST signal on $auto$ff.cc:266:slice$2577 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [25], Q = \can_core.hold_data [25], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32842 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [25], Q = \can_core.hold_data [25]).
+Adding SRST signal on $auto$ff.cc:266:slice$2576 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [24], Q = \can_core.hold_data [24], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32848 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [24], Q = \can_core.hold_data [24]).
+Adding SRST signal on $auto$ff.cc:266:slice$2575 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [23], Q = \can_core.hold_data [23], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32854 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [23], Q = \can_core.hold_data [23]).
+Adding SRST signal on $auto$ff.cc:266:slice$2574 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [22], Q = \can_core.hold_data [22], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32860 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [22], Q = \can_core.hold_data [22]).
+Adding SRST signal on $auto$ff.cc:266:slice$2573 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [21], Q = \can_core.hold_data [21], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32866 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [21], Q = \can_core.hold_data [21]).
+Adding SRST signal on $auto$ff.cc:266:slice$2572 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [20], Q = \can_core.hold_data [20], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32872 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [20], Q = \can_core.hold_data [20]).
+Adding SRST signal on $auto$ff.cc:266:slice$2571 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [19], Q = \can_core.hold_data [19], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32878 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [19], Q = \can_core.hold_data [19]).
+Adding SRST signal on $auto$ff.cc:266:slice$2570 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [18], Q = \can_core.hold_data [18], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32884 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [18], Q = \can_core.hold_data [18]).
+Adding SRST signal on $auto$ff.cc:266:slice$2569 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [17], Q = \can_core.hold_data [17], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32890 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [17], Q = \can_core.hold_data [17]).
+Adding SRST signal on $auto$ff.cc:266:slice$2568 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [16], Q = \can_core.hold_data [16], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32896 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [16], Q = \can_core.hold_data [16]).
+Adding SRST signal on $auto$ff.cc:266:slice$2567 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [15], Q = \can_core.hold_data [15], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32902 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [15], Q = \can_core.hold_data [15]).
+Adding SRST signal on $auto$ff.cc:266:slice$2566 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [14], Q = \can_core.hold_data [14], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32908 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [14], Q = \can_core.hold_data [14]).
+Adding SRST signal on $auto$ff.cc:266:slice$2565 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [13], Q = \can_core.hold_data [13], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32914 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [13], Q = \can_core.hold_data [13]).
+Adding SRST signal on $auto$ff.cc:266:slice$2564 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [12], Q = \can_core.hold_data [12], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32920 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [12], Q = \can_core.hold_data [12]).
+Adding SRST signal on $auto$ff.cc:266:slice$2563 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [11], Q = \can_core.hold_data [11], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32926 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [11], Q = \can_core.hold_data [11]).
+Adding SRST signal on $auto$ff.cc:266:slice$2562 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [10], Q = \can_core.hold_data [10], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32932 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [10], Q = \can_core.hold_data [10]).
+Adding SRST signal on $auto$ff.cc:266:slice$2561 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [9], Q = \can_core.hold_data [9], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32938 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [9], Q = \can_core.hold_data [9]).
+Adding SRST signal on $auto$ff.cc:266:slice$2560 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [8], Q = \can_core.hold_data [8], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32944 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [8], Q = \can_core.hold_data [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2559 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [7], Q = \can_core.hold_data [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32950 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [7], Q = \can_core.hold_data [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2558 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [6], Q = \can_core.hold_data [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32956 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [6], Q = \can_core.hold_data [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2557 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [5], Q = \can_core.hold_data [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32962 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [5], Q = \can_core.hold_data [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2556 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [4], Q = \can_core.hold_data [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32968 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [4], Q = \can_core.hold_data [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2555 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [3], Q = \can_core.hold_data [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32974 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [3], Q = \can_core.hold_data [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2554 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [2], Q = \can_core.hold_data [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32980 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [2], Q = \can_core.hold_data [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2553 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [1], Q = \can_core.hold_data [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32986 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [1], Q = \can_core.hold_data [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2552 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1023_Y [0], Q = \can_core.hold_data [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32992 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_write [0], Q = \can_core.hold_data [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2551 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [63], Q = \can_core.receive_data [63], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$32998 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [63], Q = \can_core.receive_data [63]).
+Adding SRST signal on $auto$ff.cc:266:slice$2550 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [62], Q = \can_core.receive_data [62], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33083 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [62], Q = \can_core.receive_data [62]).
+Adding SRST signal on $auto$ff.cc:266:slice$2549 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [61], Q = \can_core.receive_data [61], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33168 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [61], Q = \can_core.receive_data [61]).
+Adding SRST signal on $auto$ff.cc:266:slice$2548 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [60], Q = \can_core.receive_data [60], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33253 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [60], Q = \can_core.receive_data [60]).
+Adding SRST signal on $auto$ff.cc:266:slice$2547 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [59], Q = \can_core.receive_data [59], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33338 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [59], Q = \can_core.receive_data [59]).
+Adding SRST signal on $auto$ff.cc:266:slice$2546 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [58], Q = \can_core.receive_data [58], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33423 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [58], Q = \can_core.receive_data [58]).
+Adding SRST signal on $auto$ff.cc:266:slice$2545 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [57], Q = \can_core.receive_data [57], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33508 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [57], Q = \can_core.receive_data [57]).
+Adding SRST signal on $auto$ff.cc:266:slice$2544 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [56], Q = \can_core.receive_data [56], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33593 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [56], Q = \can_core.receive_data [56]).
+Adding SRST signal on $auto$ff.cc:266:slice$2543 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [55], Q = \can_core.receive_data [55], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33678 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [55], Q = \can_core.receive_data [55]).
+Adding SRST signal on $auto$ff.cc:266:slice$2542 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [54], Q = \can_core.receive_data [54], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33763 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [54], Q = \can_core.receive_data [54]).
+Adding SRST signal on $auto$ff.cc:266:slice$2541 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [53], Q = \can_core.receive_data [53], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33848 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [53], Q = \can_core.receive_data [53]).
+Adding SRST signal on $auto$ff.cc:266:slice$2540 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [52], Q = \can_core.receive_data [52], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$33933 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [52], Q = \can_core.receive_data [52]).
+Adding SRST signal on $auto$ff.cc:266:slice$2539 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [51], Q = \can_core.receive_data [51], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34018 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [51], Q = \can_core.receive_data [51]).
+Adding SRST signal on $auto$ff.cc:266:slice$2538 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [50], Q = \can_core.receive_data [50], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34103 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [50], Q = \can_core.receive_data [50]).
+Adding SRST signal on $auto$ff.cc:266:slice$2537 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [49], Q = \can_core.receive_data [49], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34188 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [49], Q = \can_core.receive_data [49]).
+Adding SRST signal on $auto$ff.cc:266:slice$2536 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [48], Q = \can_core.receive_data [48], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34273 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [48], Q = \can_core.receive_data [48]).
+Adding SRST signal on $auto$ff.cc:266:slice$2535 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [47], Q = \can_core.receive_data [47], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34358 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [47], Q = \can_core.receive_data [47]).
+Adding SRST signal on $auto$ff.cc:266:slice$2534 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [46], Q = \can_core.receive_data [46], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34443 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [46], Q = \can_core.receive_data [46]).
+Adding SRST signal on $auto$ff.cc:266:slice$2533 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [45], Q = \can_core.receive_data [45], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34528 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [45], Q = \can_core.receive_data [45]).
+Adding SRST signal on $auto$ff.cc:266:slice$2532 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [44], Q = \can_core.receive_data [44], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34613 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [44], Q = \can_core.receive_data [44]).
+Adding SRST signal on $auto$ff.cc:266:slice$2531 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [43], Q = \can_core.receive_data [43], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34698 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [43], Q = \can_core.receive_data [43]).
+Adding SRST signal on $auto$ff.cc:266:slice$2530 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [42], Q = \can_core.receive_data [42], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34783 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [42], Q = \can_core.receive_data [42]).
+Adding SRST signal on $auto$ff.cc:266:slice$2529 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [41], Q = \can_core.receive_data [41], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34868 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [41], Q = \can_core.receive_data [41]).
+Adding SRST signal on $auto$ff.cc:266:slice$2528 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [40], Q = \can_core.receive_data [40], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$34953 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [40], Q = \can_core.receive_data [40]).
+Adding SRST signal on $auto$ff.cc:266:slice$2527 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [39], Q = \can_core.receive_data [39], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35038 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [39], Q = \can_core.receive_data [39]).
+Adding SRST signal on $auto$ff.cc:266:slice$2526 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [38], Q = \can_core.receive_data [38], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35123 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [38], Q = \can_core.receive_data [38]).
+Adding SRST signal on $auto$ff.cc:266:slice$2525 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [37], Q = \can_core.receive_data [37], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35208 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [37], Q = \can_core.receive_data [37]).
+Adding SRST signal on $auto$ff.cc:266:slice$2524 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [36], Q = \can_core.receive_data [36], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35293 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [36], Q = \can_core.receive_data [36]).
+Adding SRST signal on $auto$ff.cc:266:slice$2523 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [35], Q = \can_core.receive_data [35], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35378 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [35], Q = \can_core.receive_data [35]).
+Adding SRST signal on $auto$ff.cc:266:slice$2522 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [34], Q = \can_core.receive_data [34], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35463 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [34], Q = \can_core.receive_data [34]).
+Adding SRST signal on $auto$ff.cc:266:slice$2521 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [33], Q = \can_core.receive_data [33], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35548 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [33], Q = \can_core.receive_data [33]).
+Adding SRST signal on $auto$ff.cc:266:slice$2520 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [32], Q = \can_core.receive_data [32], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35633 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [32], Q = \can_core.receive_data [32]).
+Adding SRST signal on $auto$ff.cc:266:slice$2519 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [31], Q = \can_core.receive_data [31], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35718 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [31], Q = \can_core.receive_data [31]).
+Adding SRST signal on $auto$ff.cc:266:slice$2518 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [30], Q = \can_core.receive_data [30], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35803 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [30], Q = \can_core.receive_data [30]).
+Adding SRST signal on $auto$ff.cc:266:slice$2517 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [29], Q = \can_core.receive_data [29], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35888 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [29], Q = \can_core.receive_data [29]).
+Adding SRST signal on $auto$ff.cc:266:slice$2516 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [28], Q = \can_core.receive_data [28], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$35973 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [28], Q = \can_core.receive_data [28]).
+Adding SRST signal on $auto$ff.cc:266:slice$2515 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [27], Q = \can_core.receive_data [27], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36058 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [27], Q = \can_core.receive_data [27]).
+Adding SRST signal on $auto$ff.cc:266:slice$2514 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [26], Q = \can_core.receive_data [26], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36143 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [26], Q = \can_core.receive_data [26]).
+Adding SRST signal on $auto$ff.cc:266:slice$2513 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [25], Q = \can_core.receive_data [25], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36228 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [25], Q = \can_core.receive_data [25]).
+Adding SRST signal on $auto$ff.cc:266:slice$2512 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [24], Q = \can_core.receive_data [24], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36313 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [24], Q = \can_core.receive_data [24]).
+Adding SRST signal on $auto$ff.cc:266:slice$2511 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [23], Q = \can_core.receive_data [23], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36398 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [23], Q = \can_core.receive_data [23]).
+Adding SRST signal on $auto$ff.cc:266:slice$2510 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [22], Q = \can_core.receive_data [22], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36483 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [22], Q = \can_core.receive_data [22]).
+Adding SRST signal on $auto$ff.cc:266:slice$2509 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [21], Q = \can_core.receive_data [21], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36568 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [21], Q = \can_core.receive_data [21]).
+Adding SRST signal on $auto$ff.cc:266:slice$2508 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [20], Q = \can_core.receive_data [20], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36653 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [20], Q = \can_core.receive_data [20]).
+Adding SRST signal on $auto$ff.cc:266:slice$2507 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [19], Q = \can_core.receive_data [19], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36738 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [19], Q = \can_core.receive_data [19]).
+Adding SRST signal on $auto$ff.cc:266:slice$2506 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [18], Q = \can_core.receive_data [18], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36823 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [18], Q = \can_core.receive_data [18]).
+Adding SRST signal on $auto$ff.cc:266:slice$2505 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [17], Q = \can_core.receive_data [17], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36908 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [17], Q = \can_core.receive_data [17]).
+Adding SRST signal on $auto$ff.cc:266:slice$2504 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [16], Q = \can_core.receive_data [16], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$36993 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [16], Q = \can_core.receive_data [16]).
+Adding SRST signal on $auto$ff.cc:266:slice$2503 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [15], Q = \can_core.receive_data [15], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37078 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [15], Q = \can_core.receive_data [15]).
+Adding SRST signal on $auto$ff.cc:266:slice$2502 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [14], Q = \can_core.receive_data [14], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37163 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [14], Q = \can_core.receive_data [14]).
+Adding SRST signal on $auto$ff.cc:266:slice$2501 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [13], Q = \can_core.receive_data [13], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37248 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [13], Q = \can_core.receive_data [13]).
+Adding SRST signal on $auto$ff.cc:266:slice$2500 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [12], Q = \can_core.receive_data [12], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37333 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [12], Q = \can_core.receive_data [12]).
+Adding SRST signal on $auto$ff.cc:266:slice$2499 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [11], Q = \can_core.receive_data [11], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37418 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [11], Q = \can_core.receive_data [11]).
+Adding SRST signal on $auto$ff.cc:266:slice$2498 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [10], Q = \can_core.receive_data [10], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37503 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [10], Q = \can_core.receive_data [10]).
+Adding SRST signal on $auto$ff.cc:266:slice$2497 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [9], Q = \can_core.receive_data [9], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37588 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [9], Q = \can_core.receive_data [9]).
+Adding SRST signal on $auto$ff.cc:266:slice$2496 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [8], Q = \can_core.receive_data [8], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37673 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [8], Q = \can_core.receive_data [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2495 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [7], Q = \can_core.receive_data [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37758 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [7], Q = \can_core.receive_data [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2494 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [6], Q = \can_core.receive_data [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37843 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [6], Q = \can_core.receive_data [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2493 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [5], Q = \can_core.receive_data [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$37928 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [5], Q = \can_core.receive_data [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2492 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [4], Q = \can_core.receive_data [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38013 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [4], Q = \can_core.receive_data [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2491 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [3], Q = \can_core.receive_data [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38098 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [3], Q = \can_core.receive_data [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2490 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [2], Q = \can_core.receive_data [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38183 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [2], Q = \can_core.receive_data [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2489 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [1], Q = \can_core.receive_data [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38268 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [1], Q = \can_core.receive_data [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2488 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [0], Q = \can_core.receive_data [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38353 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$695_Y [0], Q = \can_core.receive_data [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2487 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$1015_Y, Q = \can_core.pending, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2486 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$989_Y, Q = \can_core.transmitting, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38439 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$989_Y, Q = \can_core.transmitting).
+Adding SRST signal on $auto$ff.cc:266:slice$2485 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$965_Y, Q = \can_core.frame_ok, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38477 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$965_Y, Q = \can_core.frame_ok).
+Adding SRST signal on $auto$ff.cc:266:slice$2484 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$923_Y, Q = \can_core.acked, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38515 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$923_Y, Q = \can_core.acked).
+Adding SRST signal on $auto$ff.cc:266:slice$2483 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$906_Y, Q = \can_core.final_crc, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38553 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$906_Y, Q = \can_core.final_crc).
+Adding SRST signal on $auto$ff.cc:266:slice$2482 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$880_Y, Q = \can_core.run_bit, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38645 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \can_rx, Q = \can_core.run_bit).
+Adding SRST signal on $auto$ff.cc:266:slice$2481 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$864_Y [2], Q = \can_core.run_length [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38657 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$864_Y [2], Q = \can_core.run_length [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2480 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$864_Y [1], Q = \can_core.run_length [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38695 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$864_Y [1], Q = \can_core.run_length [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2479 ($_DFF_P_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$864_Y [0], Q = \can_core.run_length [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38733 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $flatten\can_core.$procmux$864_Y [0], Q = \can_core.run_length [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2351 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1528_Y [2], Q = \spi_bit [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38771 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $techmap$add$spi_uart_can_peripherals.sv:55$9.$auto$alumacc.cc:495:replace_alu$1810.Y [2], Q = \spi_bit [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2350 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1528_Y [1], Q = \spi_bit [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38786 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $techmap$add$spi_uart_can_peripherals.sv:55$9.$auto$alumacc.cc:495:replace_alu$1810.Y [1], Q = \spi_bit [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2349 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1528_Y [0], Q = \spi_bit [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38801 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $techmap$add$spi_uart_can_peripherals.sv:55$9.$auto$alumacc.cc:495:replace_alu$1810.X [0], Q = \spi_bit [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2348 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [7], Q = \spi_y [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38816 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [6], Q = \spi_y [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2347 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [6], Q = \spi_y [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38832 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [5], Q = \spi_y [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2346 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [5], Q = \spi_y [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38848 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [4], Q = \spi_y [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2345 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [4], Q = \spi_y [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38864 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [3], Q = \spi_y [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2344 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [3], Q = \spi_y [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38880 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [2], Q = \spi_y [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2343 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [2], Q = \spi_y [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38896 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [1], Q = \spi_y [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2342 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [1], Q = \spi_y [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38912 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [0], Q = \spi_y [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2341 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1542_Y [0], Q = \spi_y [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38928 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_miso, Q = \spi_y [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2339 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [6], Q = \spi_x [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38944 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [6], Q = \spi_x [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2338 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [5], Q = \spi_x [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$38987 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [5], Q = \spi_x [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2337 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [4], Q = \spi_x [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39030 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [4], Q = \spi_x [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2336 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [3], Q = \spi_x [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39073 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [3], Q = \spi_x [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2335 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [2], Q = \spi_x [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39116 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [2], Q = \spi_x [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2334 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [1], Q = \spi_x [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39159 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [1], Q = \spi_x [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2333 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [0], Q = \spi_x [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39202 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1559_Y [0], Q = \spi_x [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2332 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1567_Y [1], Q = \spi_divide [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39245 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1565_Y [1], Q = \spi_divide [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2331 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1567_Y [0], Q = \spi_divide [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39251 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1565_Y [0], Q = \spi_divide [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2330 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [7], Q = \spi_read [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39257 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [7], Q = \spi_read [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2329 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [6], Q = \spi_read [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39274 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [6], Q = \spi_read [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2328 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [5], Q = \spi_read [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39291 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [5], Q = \spi_read [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2327 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [4], Q = \spi_read [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39308 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [4], Q = \spi_read [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2326 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [3], Q = \spi_read [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39325 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [3], Q = \spi_read [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2325 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [2], Q = \spi_read [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39342 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [2], Q = \spi_read [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2324 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [1], Q = \spi_read [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39359 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [1], Q = \spi_read [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2323 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1587_Y [0], Q = \spi_read [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39376 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \spi_y [0], Q = \spi_read [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2322 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1604_Y, Q = \spi_cs_n, rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39393 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1604_Y, Q = \spi_cs_n).
+Adding SRST signal on $auto$ff.cc:266:slice$2321 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1618_Y, Q = \spi_mosi, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39454 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1618_Y, Q = \spi_mosi).
+Adding SRST signal on $auto$ff.cc:266:slice$2320 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1629_Y, Q = \spi_sclk, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39497 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $logic_not$spi_uart_can_peripherals.sv:44$6_Y, Q = \spi_sclk).
+Adding SRST signal on $auto$ff.cc:266:slice$2319 ($_DFF_P_) from module spi_uart_can_peripherals (D = $eq$spi_uart_can_peripherals.sv:52$8_Y, Q = \spi_done, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2318 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1646_Y, Q = \spi_busy, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39523 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1646_Y, Q = \spi_busy).
+Adding SRST signal on $auto$ff.cc:266:slice$2317 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1388_Y, Q = \rx_active, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39584 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1388_Y, Q = \rx_active).
+Adding SRST signal on $auto$ff.cc:266:slice$2316 ($_DFF_P_) from module spi_uart_can_peripherals (D = \uart_rx, Q = \rx_meta, rval = 1'1).
+Adding SRST signal on $auto$ff.cc:266:slice$2315 ($_DFF_P_) from module spi_uart_can_peripherals (D = \rx_meta, Q = \rx_sync, rval = 1'1).
+Adding SRST signal on $auto$ff.cc:266:slice$2314 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [7], Q = \rx_shift [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39641 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_sync, Q = \rx_shift [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2313 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [6], Q = \rx_shift [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39652 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [7], Q = \rx_shift [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2312 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [5], Q = \rx_shift [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39663 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [6], Q = \rx_shift [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2311 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [4], Q = \rx_shift [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39674 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [5], Q = \rx_shift [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2310 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [3], Q = \rx_shift [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39685 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [4], Q = \rx_shift [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2309 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [2], Q = \rx_shift [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39696 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [3], Q = \rx_shift [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2308 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [1], Q = \rx_shift [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39707 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [2], Q = \rx_shift [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2307 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1403_Y [0], Q = \rx_shift [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39718 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [1], Q = \rx_shift [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2306 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [8], Q = \tx_shift [8], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39729 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [8], Q = \tx_shift [8]).
+Adding SRST signal on $auto$ff.cc:266:slice$2305 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [7], Q = \tx_shift [7], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39756 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [7], Q = \tx_shift [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2304 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [6], Q = \tx_shift [6], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39783 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [6], Q = \tx_shift [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2303 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [5], Q = \tx_shift [5], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39810 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [5], Q = \tx_shift [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2302 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [4], Q = \tx_shift [4], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39837 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [4], Q = \tx_shift [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2301 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [3], Q = \tx_shift [3], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39864 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [3], Q = \tx_shift [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2300 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [2], Q = \tx_shift [2], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39891 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [2], Q = \tx_shift [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2299 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [1], Q = \tx_shift [1], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39918 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [1], Q = \tx_shift [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2298 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [0], Q = \tx_shift [0], rval = 1'1).
+Adding EN signal on $auto$ff.cc:266:slice$39945 ($_SDFF_PP1_) from module spi_uart_can_peripherals (D = $procmux$1414_Y [0], Q = \tx_shift [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2297 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [3], Q = \rx_bits [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$39972 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [3], Q = \rx_bits [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2296 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [2], Q = \rx_bits [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40001 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [2], Q = \rx_bits [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2295 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [1], Q = \rx_bits [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40030 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [1], Q = \rx_bits [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2294 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [0], Q = \rx_bits [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40059 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1434_Y [0], Q = \rx_bits [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2293 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1445_Y [3], Q = \tx_bits [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40114 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1445_Y [3], Q = \tx_bits [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2292 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1442_Y [2], Q = \tx_bits [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40141 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $techmap$sub$spi_uart_can_peripherals.sv:82$15.$auto$alumacc.cc:495:replace_alu$1820.Y [2], Q = \tx_bits [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2291 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1445_Y [1], Q = \tx_bits [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40153 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1445_Y [1], Q = \tx_bits [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2290 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1442_Y [0], Q = \tx_bits [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40180 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $techmap$sub$spi_uart_can_peripherals.sv:82$15.$auto$alumacc.cc:495:replace_alu$1820.Y [0], Q = \tx_bits [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2289 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [3], Q = \rx_divide [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40192 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [3], Q = \rx_divide [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2288 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [2], Q = \rx_divide [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40203 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [2], Q = \rx_divide [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2287 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [1], Q = \rx_divide [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40214 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [1], Q = \rx_divide [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2286 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [0], Q = \rx_divide [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40225 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1456_Y [0], Q = \rx_divide [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2285 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [3], Q = \tx_divide [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40236 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [3], Q = \tx_divide [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2284 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [2], Q = \tx_divide [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40247 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [2], Q = \tx_divide [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2283 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [1], Q = \tx_divide [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40258 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [1], Q = \tx_divide [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2282 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [0], Q = \tx_divide [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40269 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1467_Y [0], Q = \tx_divide [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2281 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [7], Q = \uart_read [7], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40280 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [7], Q = \uart_read [7]).
+Adding SRST signal on $auto$ff.cc:266:slice$2280 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [6], Q = \uart_read [6], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40295 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [6], Q = \uart_read [6]).
+Adding SRST signal on $auto$ff.cc:266:slice$2279 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [5], Q = \uart_read [5], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40310 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [5], Q = \uart_read [5]).
+Adding SRST signal on $auto$ff.cc:266:slice$2278 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [4], Q = \uart_read [4], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40325 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [4], Q = \uart_read [4]).
+Adding SRST signal on $auto$ff.cc:266:slice$2277 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [3], Q = \uart_read [3], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40340 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [3], Q = \uart_read [3]).
+Adding SRST signal on $auto$ff.cc:266:slice$2276 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [2], Q = \uart_read [2], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40355 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [2], Q = \uart_read [2]).
+Adding SRST signal on $auto$ff.cc:266:slice$2275 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [1], Q = \uart_read [1], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40370 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [1], Q = \uart_read [1]).
+Adding SRST signal on $auto$ff.cc:266:slice$2274 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1484_Y [0], Q = \uart_read [0], rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40385 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = \rx_shift [0], Q = \uart_read [0]).
+Adding SRST signal on $auto$ff.cc:266:slice$2273 ($_DFF_P_) from module spi_uart_can_peripherals (D = $logic_not$spi_uart_can_peripherals.sv:97$24_Y, Q = \uart_frame_error, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2272 ($_DFF_P_) from module spi_uart_can_peripherals (D = \rx_sync, Q = \uart_valid, rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$2271 ($_DFF_P_) from module spi_uart_can_peripherals (D = $procmux$1497_Y, Q = \uart_busy, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$40428 ($_SDFF_PP0_) from module spi_uart_can_peripherals (D = $procmux$1497_Y, Q = \uart_busy).
+
+11.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+Removed 1187 unused cells and 1120 unused wires.
+<suppressed ~1188 debug messages>
+
+11.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+<suppressed ~2277 debug messages>
+
+11.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+11.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+11.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+11.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+<suppressed ~11841 debug messages>
+Removed a total of 3947 cells.
+
+11.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+Removed 0 unused cells and 3775 unused wires.
+<suppressed ~1 debug messages>
+
+11.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.8.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+11.8.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+11.8.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+11.8.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.8.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.8.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.8.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.8.23. Finished OPT passes. (There is nothing left to do.)
+
+11.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 12 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13403.
+Removed top 6 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13420.
+Removed top 12 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13442.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13459.
+Removed top 12 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13483.
+Removed top 6 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13500.
+Removed top 12 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13522.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13539.
+Removed top 12 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13563.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13580.
+Removed top 12 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13603.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13620.
+Removed top 14 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13652.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$13669.
+Removed top 12 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$7687.
+Removed top 14 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$9046.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$9063.
+Removed top 14 bits (of 16) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$9571.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$9588.
+Removed top 7 bits (of 8) from wire spi_uart_can_peripherals.$auto$simplemap.cc:125:simplemap_reduce$9626.
+Removed top 24 bits (of 32) from wire spi_uart_can_peripherals.$auto$simplemap.cc:248:simplemap_eqne$7651.
+Removed top 3 bits (of 4) from wire spi_uart_can_peripherals.$flatten\can_core.$procmux$833_Y.
+Removed top 31 bits (of 32) from wire spi_uart_can_peripherals.$flatten\can_core.$ternary$spi_uart_can_peripherals.sv:176$249_Y.
+Removed top 29 bits (of 32) from wire spi_uart_can_peripherals.$flatten\can_core.$ternary$spi_uart_can_peripherals.sv:186$275_Y.
+Removed top 1 bits (of 8) from wire spi_uart_can_peripherals.$procmux$1551_Y.
+Removed top 1 bits (of 8) from wire spi_uart_can_peripherals.$procmux$1554_Y.
+Removed top 1 bits (of 8) from wire spi_uart_can_peripherals.$procmux$1556_Y.
+Removed top 1 bits (of 8) from wire spi_uart_can_peripherals.$procmux$1559_Y.
+Removed top 63 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$313.$10\buffer[191:0].
+Removed top 71 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$313.$11\buffer[191:0].
+Removed top 63 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$313.$12\buffer[191:0].
+Removed top 64 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$313.$14\buffer[191:0].
+Removed top 63 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$10\buffer[191:0].
+Removed top 71 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$11\buffer[191:0].
+Removed top 63 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$12\buffer[191:0].
+Removed top 64 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$14\buffer[191:0].
+Removed top 191 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$1\buffer[191:0].
+Removed top 63 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$3\buffer[191:0].
+Removed top 63 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$4\buffer[191:0].
+Removed top 63 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$6\buffer[191:0].
+Removed top 70 bits (of 192) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shift$spi_uart_can_peripherals.sv:0$317.$8\buffer[191:0].
+Removed top 46 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$219.$10\buffer[46:0].
+Removed top 32 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$219.$4\buffer[46:0].
+Removed top 46 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$332.$10\buffer[46:0].
+Removed top 46 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$332.$11\buffer[46:0].
+Removed top 32 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$332.$3\buffer[46:0].
+Removed top 32 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$332.$4\buffer[46:0].
+Removed top 34 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$332.$6\buffer[46:0].
+Removed top 46 bits (of 47) from wire spi_uart_can_peripherals.$techmap$flatten\can_core.$shiftx$spi_uart_can_peripherals.sv:0$332.$8\buffer[46:0].
+Removed top 1 bits (of 8) from wire spi_uart_can_peripherals.spi_x.
+
+11.10. Executing PEEPOPT pass (run peephole optimizers).
+
+11.11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+Removed 0 unused cells and 50 unused wires.
+<suppressed ~1 debug messages>
+
+11.12. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module spi_uart_can_peripherals:
+  created 0 $alu and 0 $macc cells.
+
+11.13. Executing SHARE pass (SAT-based resource sharing).
+
+11.14. Executing OPT pass (performing simple optimizations).
+
+11.14.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.14.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+11.14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+11.14.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.14.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.14.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.14.9. Finished OPT passes. (There is nothing left to do.)
+
+11.15. Executing MEMORY pass.
+
+11.15.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+11.15.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+11.15.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+11.15.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+11.15.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+11.15.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.15.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+11.15.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+11.15.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.15.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+11.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.17. Executing OPT pass (performing simple optimizations).
+
+11.17.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+<suppressed ~1136 debug messages>
+
+11.17.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+<suppressed ~12 debug messages>
+Removed a total of 4 cells.
+
+11.17.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.17.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+Removed 0 unused cells and 80 unused wires.
+<suppressed ~1 debug messages>
+
+11.17.5. Finished fast OPT passes.
+
+11.18. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+11.19. Executing OPT pass (performing simple optimizations).
+
+11.19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+<suppressed ~118 debug messages>
+
+11.19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.19.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spi_uart_can_peripherals..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+11.19.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spi_uart_can_peripherals.
+Performed a total of 0 changes.
+
+11.19.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.19.6. Executing OPT_SHARE pass.
+
+11.19.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.19.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.19.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.19.10. Finished OPT passes. (There is nothing left to do.)
+
+11.20. Executing TECHMAP pass (map to technology primitives).
+
+11.20.1. Executing Verilog-2005 frontend: /usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+11.20.2. Continuing TECHMAP pass.
+No more expansions possible.
+<suppressed ~75 debug messages>
+
+11.21. Executing OPT pass (performing simple optimizations).
+
+11.21.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spi_uart_can_peripherals.
+
+11.21.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spi_uart_can_peripherals'.
+Removed a total of 0 cells.
+
+11.21.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.21.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spi_uart_can_peripherals..
+
+11.21.5. Finished fast OPT passes.
+
+11.22. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `spi_uart_can_peripherals'. Setting top module to spi_uart_can_peripherals.
+
+11.22.1. Analyzing design hierarchy..
+Top module:  \spi_uart_can_peripherals
+
+11.22.2. Analyzing design hierarchy..
+Top module:  \spi_uart_can_peripherals
+Removed 0 unused modules.
+
+11.23. Printing statistics.
+
+=== spi_uart_can_peripherals ===
+
+   Number of wires:                836
+   Number of wire bits:          10813
+   Number of public wires:          83
+   Number of public wire bits:     653
+   Number of ports:                 33
+   Number of port bits:            213
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3274
+     $_AND_                       1109
+     $_MUX_                       1064
+     $_NOT_                        198
+     $_OR_                         385
+     $_SDFFE_PP0P_                 340
+     $_SDFFE_PP1P_                  11
+     $_SDFF_PP0_                    12
+     $_SDFF_PP1_                     2
+     $_XOR_                        152
+     $scopeinfo                      1
+
+11.24. Executing CHECK pass (checking for obvious problems).
+Checking module spi_uart_can_peripherals...
+Found and reported 0 problems.
+
+12. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+13. Executing CHECK pass (checking for obvious problems).
+Checking module spi_uart_can_peripherals...
+Found and reported 0 problems.
+
+14. Executing Verilog backend.
+
+14.1. Executing BMUXMAP pass.
+
+14.2. Executing DEMUXMAP pass.
+Dumping module `\spi_uart_can_peripherals'.
+
+15. Executing JSON backend.
+
+16. Executing RTLIL backend.
+Output filename: gate.il
+
+End of script. Logfile hash: 3df8de43bf, CPU: user 19.31s system 1.03s, MEM: 70.25 MB peak
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+Time spent: 26% 22x opt_clean (5 sec), 26% 41x opt_expr (5 sec), ...

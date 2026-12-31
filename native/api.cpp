@@ -17,6 +17,7 @@
 #include "tile_store.cpp"
 #include "ilm.cpp"
 #include "hlec.cpp"
+#include "area_recovery.cpp"
 #include "tile_flow.cpp"
 #include "tilegen.hpp"
 #include "macro.hpp"
@@ -27,8 +28,16 @@
 #include "multi_vt.cpp"
 #include "phys_aware.cpp"
 #include "sta.cpp"
+#include "cryo_lib.cpp"
+#include "cryo_opt.cpp"
+#include "multiphysics_signoff.cpp"
 #include "retiming.cpp"
 #include "dft_scan.cpp"
+#include "tmr_radhard.cpp"
+#include "logic_locking.cpp"
+#include "safe_fsm.cpp"
+#include "sca_shield.cpp"
+#include "set_filter.cpp"
 
 using namespace evo;
 
@@ -289,6 +298,30 @@ void* evo_tnl_new(int nnets, int nc, const int* type, const int* in, const int* 
 }
 void evo_tnl_free(void* h) { delete (TNl*)h; }
 
+int evo_region_put_ilm(void* store, void* lib, void* netlist, uint64_t id, int ni, int no,
+                       const uint8_t* protection, double period, double in_slew, double wire_cap, int* counts) {
+    auto& st = *static_cast<TileStore*>(store);
+    auto& N = *static_cast<TNl*>(netlist);
+    const auto& L = *static_cast<TLib*>(lib);
+    if (ni < 1 || no < 1 || ni > (int)N.in_ids.size() || no > (int)N.out_ids.size()) return 1;
+    if (protection && N.nc) N.protected_cells.assign(protection, protection + N.nc);
+    Sta sta;
+    sta.prepare(L, N, {period, 0, in_slew, wire_cap});
+    if (!sta.loop_free) return 2;
+    sta.run(N.type); sta.backward(N.type);
+    IlmShell shell;
+    auto& arena = tls_arena();
+    auto mark = arena.mark();
+    extract_ilm(L, N, N.type, sta, N.alpha, 0, 1e-3, shell, ni, no);
+    arena.release_to(mark); arena.trim_pages();
+    TileStore::Writer writer;
+    if (!st.begin(TK_ILM, id, shell_bytes(shell), writer)) return 3;
+    Ser payload; payload.p = writer.data; ser_shell(payload, shell);
+    counts[0] = shell.nl.nc; counts[1] = shell.nl.nff;
+    counts[2] = std::count(shell.nl.protected_cells.begin(), shell.nl.protected_cells.end(), 1);
+    return st.commit(writer) ? 0 : 3;
+}
+
 // res: [wns, tns, min_period, n_endpoints, loop_free]; ep_slack (optional, n_endpoints doubles): outputs first, then flops
 int evo_sta(void* lib, void* nl, const int* type, double period, double unc, double in_slew, double wire_cap, double* res, double* ep_slack) {
     TNl* N = (TNl*)nl; TCons C; C.period = period; C.unc = unc; C.in_slew = in_slew; C.wire_cap = wire_cap;
@@ -397,9 +430,9 @@ static int tile_run(void* hlib, void* aig, const double* P, const char* store_pa
     CertCache certs; certs.store = &st; TileRes r; uint64_t id = 0; bool ok = run_tile(*(HierLib*)hlib, *(const Aig*)aig, P, st, certs, r, &id, greedy_polish);
     char b[2048];
     std::snprintf(b, sizeof b, "{\"ok\":%d,\"status\":%d,\"id\":\"%016llx\",\"ands_spec\":%ld,\"ands_opt\":%ld,\"cells\":%ld,\"ffs\":%ld,\"area_um2\":%.3f,\"wns_ns\":%.6f,\"min_period_ns\":%.6f,"
-        "\"dyn_uw\":%.6f,\"leak_uw\":%.6f,\"swaps\":%d,\"lec\":%d,\"lec_hit\":%d,\"ilm_cells\":%d,\"ilm_ffs\":%d,\"ilm_reduction_pct\":%.3f,\"mapped_bytes\":%zu,\"shell_bytes\":%zu,"
+        "\"dyn_uw\":%.6f,\"leak_uw\":%.6f,\"swaps\":%d,\"area_recovery_swaps\":%d,\"lec\":%d,\"lec_hit\":%d,\"ilm_cells\":%d,\"ilm_ffs\":%d,\"ilm_reduction_pct\":%.3f,\"mapped_bytes\":%zu,\"shell_bytes\":%zu,"
         "\"pk_opt\":%.0f,\"pk_map\":%.0f,\"pk_size\":%.0f,\"pk_lec\":%.0f,\"rss_pre_map\":%.0f,\"ilm_power_err\":%.3e,\"t_total\":%.3f,\"t_opt\":%.3f,\"t_map\":%.3f,\"t_size\":%.3f,\"t_lec\":%.3f,\"rss_peak_mb\":%.1f}",
-        ok ? 1 : 0, r.status, (unsigned long long)id, r.ands_spec, r.ands_opt, r.cells, r.ffs, r.area, r.wns, r.min_period, r.dyn_uw, r.leak_uw, r.sizing_swaps, r.lec, r.lec_hit ? 1 : 0,
+        ok ? 1 : 0, r.status, (unsigned long long)id, r.ands_spec, r.ands_opt, r.cells, r.ffs, r.area, r.wns, r.min_period, r.dyn_uw, r.leak_uw, r.sizing_swaps, r.area_recovery_swaps, r.lec, r.lec_hit ? 1 : 0,
         r.ilm_cells, r.ilm_ffs, r.ilm_reduction, r.mapped_bytes, r.shell_bytes, r.pk_opt, r.pk_map, r.pk_size, r.pk_lec, r.rss_pre_map, r.ilm_power_err, r.t_total, r.t_opt, r.t_map, r.t_size, r.t_lec, r.rss_peak_bytes / 1048576.0);
     copy_out(b, json, jcap); return st.close() && ok ? 0 : 1;
 }

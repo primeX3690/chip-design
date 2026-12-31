@@ -227,6 +227,8 @@ class Pin:
     function: Optional[str] = None
     expr: Optional[tuple] = None
     arcs: List[TimingArc] = field(default_factory=list)
+    max_capacitance: Optional[float] = None
+    max_transition: Optional[float] = None
 
 
 @dataclass
@@ -244,6 +246,9 @@ class LibCell:
     scan_clock_gate: Optional[Tuple[str, str, str, str]] = None
     vt_group: str = ""
     bus_orders: Dict[str, Tuple[int, ...]] = field(default_factory=dict)
+    latch: Optional[Tuple[Tuple[str, ...], Dict[str, str]]] = None
+    cryo_min_voltage: Optional[float] = None
+    cryo_stack: Optional[int] = None
 
     @property
     def input_pins(self) -> List[str]:
@@ -278,6 +283,12 @@ class Library:
     default_wire_load: Optional[str] = None
     source_time_unit: str = "1ns"                                   # units of the file before normalisation to ns / pF
     source_cap_unit: str = "1pF"
+    temperature: Optional[float] = None  # Liberty PVT value as written (normally Celsius)
+    operating_corner: Optional[str] = None
+    operating_conditions: Dict[str, Tuple[Optional[float], Optional[float]]] = field(default_factory=dict)
+    cryo_wire_scale: Optional[Tuple[float, float]] = None  # relative to room-temperature C, R
+    default_max_capacitance: Optional[float] = None
+    default_max_transition: Optional[float] = None
 
     def without(self, patterns) -> "Library":
         """Copy of this library with cells matching any fnmatch pattern removed (a 'dont_use' list)."""
@@ -335,14 +346,38 @@ def parse_liberty(text: str) -> Library:
         raise LibertyError("not a Liberty file (no top-level library group)")
     lib = Library(root.args[0] if root.args else "lib")
     lib.time_unit = root.attrs.get("time_unit", lib.time_unit).replace('"', "")
+    lib.leakage_unit = root.attrs.get("leakage_power_unit", lib.leakage_unit)
     lib.voltage = float(root.attrs.get("nom_voltage", 1.0))
+    for key in ("default_max_capacitance", "default_max_transition"):
+        if key in root.attrs:
+            setattr(lib, key, float(root.attrs[key]))
+    nominal_temp = root.attrs.get("nom_temperature", root.attrs.get("temperature"))
+    lib.temperature = float(nominal_temp) if nominal_temp is not None else None
+    for corner in (g for g in root.children if g.kind == "operating_conditions" and g.args):
+        lib.operating_conditions[corner.args[0]] = tuple(
+            float(corner.attrs[k]) if k in corner.attrs else None for k in ("temperature", "voltage")
+        )
+    lib.operating_corner = root.attrs.get("default_operating_conditions")
+    wire_cap = root.attrs.get("cryo_wire_cap_scale")
+    wire_res = root.attrs.get("cryo_wire_resistance_scale")
+    if wire_cap is not None or wire_res is not None:
+        lib.cryo_wire_scale = (float(wire_cap or 1), float(wire_res or 1))
     bus_types = {g.args[0]: g.attrs for g in root.children if g.kind == "type" and g.args}
+    clock_first = {g.args[0] for g in root.children if g.kind == "lu_table_template" and g.args
+                   and g.attrs.get("variable_1") == "related_pin_transition"}
     for ch in root.children:
         if ch.kind != "cell":
             continue
         cell = LibCell(ch.args[0], float(ch.attrs.get("area", 0.0)), float(ch.attrs.get("cell_leakage_power", 0.0)))
         cell.vt_group = ch.attrs.get("threshold_voltage_group", "")
+        if "cryo_min_voltage" in ch.attrs:
+            cell.cryo_min_voltage = float(ch.attrs["cryo_min_voltage"])
+        if "cryo_stack_depth" in ch.attrs:
+            cell.cryo_stack = int(ch.attrs["cryo_stack_depth"])
         cell.sequential = tuple((tuple(g.args), g.attrs) for g in ch.children if g.kind == "ff")
+        latches = [g for g in ch.children if g.kind == "latch"]
+        if len(latches) == 1:
+            cell.latch = (tuple(latches[0].args), latches[0].attrs)
         bank = next((g for g in ch.children if g.kind == "ff_bank"), None)
         if bank:
             cell.ff_bank = (tuple(bank.args), bank.attrs)
@@ -374,6 +409,9 @@ def parse_liberty(text: str) -> Library:
                 cell.ff_clocked_on = sub.attrs.get("clocked_on")
             elif sub.kind == "pin":
                 pin = Pin(sub.args[0], sub.attrs.get("direction", "input"), float(sub.attrs.get("capacitance", 0.0)))
+                for key in ("max_capacitance", "max_transition"):
+                    if key in sub.attrs:
+                        setattr(pin, key, float(sub.attrs[key]))
                 for role in ("clock", "enable", "out", "test"):
                     if sub.attrs.get(f"clock_gate_{role}_pin") == "true":
                         gate_roles[role] = pin.name
@@ -389,7 +427,12 @@ def parse_liberty(text: str) -> Library:
                     for tab in t.children:
                         if tab.kind in ("cell_rise", "cell_fall", "rise_transition", "fall_transition",
                                         "rise_constraint", "fall_constraint"):
-                            arc.tables[tab.kind] = _table(tab)
+                            table = _table(tab)
+                            if arc.timing_type.startswith("hold_") and tab.kind.endswith("_constraint") and (
+                                tab.args and tab.args[0] in clock_first
+                            ):
+                                table = Table(table.idx2, table.idx1, [list(row) for row in zip(*table.values)])
+                            arc.tables[tab.kind] = table
                     pin.arcs.append(arc)
                 cell.pins[pin.name] = pin
         style = ch.attrs.get("clock_gating_integrated_cell")
@@ -421,7 +464,7 @@ def _normalize_units(lib: Library, root: Group) -> None:
     ts = _unit_scale(root.attrs.get("time_unit", "1ns"), _TIME_UNITS, 1.0)
     cs = 1.0
     for ch in root.children:
-        if ch.kind == "capacitive_load_unit" and len(ch.args) >= 2:
+        if ch.kind in ("capacitive_load_unit", "capacitance_load_unit") and len(ch.args) >= 2:
             try:
                 cs = float(ch.args[0].strip('" ')) * _CAP_UNITS.get(ch.args[1].strip('" ').lower(), 1.0)
             except ValueError:
@@ -429,9 +472,17 @@ def _normalize_units(lib: Library, root: Group) -> None:
     lib.source_time_unit, lib.source_cap_unit = lib.time_unit, f"{cs:g}pF"
     if ts == 1.0 and cs == 1.0:
         return
+    if lib.default_max_capacitance is not None:
+        lib.default_max_capacitance *= cs
+    if lib.default_max_transition is not None:
+        lib.default_max_transition *= ts
     for c in lib.cells.values():
         for pin in c.pins.values():
             pin.capacitance *= cs
+            if pin.max_capacitance is not None:
+                pin.max_capacitance *= cs
+            if pin.max_transition is not None:
+                pin.max_transition *= ts
             for arc in pin.arcs:
                 for kind, t in arc.tables.items():
                     constraint = kind.endswith("_constraint")

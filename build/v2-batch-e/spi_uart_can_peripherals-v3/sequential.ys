@@ -1,0 +1,13 @@
+read_json gold.json
+rename spi_uart_can_peripherals gold
+read_rtlil gate.il
+rename spi_uart_can_peripherals gate
+equiv_make gold gate compare
+hierarchy -top compare
+equiv_struct -fwd -icells -maxiter 5
+equiv_simple -undef -seq 1
+equiv_induct -undef -seq 8
+equiv_simple -undef -seq 2
+equiv_induct -seq 2
+equiv_status
+equiv_status -assert

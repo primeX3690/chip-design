@@ -27,6 +27,7 @@ PARAM_NAMES = [
     "size_target", "size_iters", "area_per_delay", "lr_W", "lr_eta", "vdd", "freq_mhz", "leak_scale", "w_power", "sz_w_power", "cut_w_delay",
     "act_words", "act_beta", "act_settle", "conflict", "lec", "jobs", "mode", "total_ands", "tile_ands", "seed", "mac_w", "rows_per_stage",
     "ni", "nout", "reg_every", "regs_rank", "fault", "rss_limit_mb", "est_bytes_per_and", "global_size", "global_cache_mb", "evict", "max_tiles", "miswire",
+    "triple_win",
 ]
 _LEAK = {"1nw": 1e-3, "1pw": 1e-6, "1uw": 1.0, "1mw": 1e3, "1w": 1e6}
 _bound = False
@@ -190,7 +191,7 @@ class HierLib:
 def default_params() -> Dict[str, float]:
     L = _bind()
     n = L.evo_hier_nparams()
-    if n != len(PARAM_NAMES):
+    if n not in (len(PARAM_NAMES) - 1, len(PARAM_NAMES)):
         raise RuntimeError(f"PARAM_NAMES ({len(PARAM_NAMES)}) out of sync with native enum HierParam ({n})")
     a = np.zeros(n)
     L.evo_hier_default_params(_p(a))
@@ -203,7 +204,7 @@ def _vec(params: Optional[dict]) -> np.ndarray:
         if k not in d:
             raise KeyError(f"unknown hierarchical-flow parameter {k!r}")
         d[k] = float(v)
-    return np.asarray([d[k] for k in PARAM_NAMES], dtype=np.float64)
+    return np.asarray(list(d.values()), dtype=np.float64)
 
 
 def run_hier(hl: HierLib, params: Optional[dict], store_path: str) -> dict:
@@ -463,3 +464,22 @@ def finish_regions(hl: HierLib, params: Optional[dict], store_path: str, catalog
     if rc:
         raise RuntimeError("region finish failed: " + er.value.decode(errors="replace"))
     return json.loads(js.value.decode())
+
+
+def put_region_ilm(store, flat, module_id, n_inputs, n_outputs):
+    """Persist the timing shell of one mapped block and its protected instances."""
+    lib = _bind()
+    put = getattr(lib, "evo_region_put_ilm", None)
+    if put is None:
+        raise native.Unsupported("rebuild the native kernel for protected region ILMs")
+    put.argtypes = [C.c_void_p] * 3 + [C.c_uint64, C.c_int, C.c_int] + [C.c_void_p] + [C.c_double] * 3 + [C.c_void_p]
+    put.restype = C.c_int
+    flags = np.asarray([any(a.upper() in {"KEEP", "DONT_TOUCH", "NO_RETIME"} for a in c.attributes)
+                        for c in flat.comb], dtype=np.uint8)
+    counts = np.zeros(3, dtype=np.int32)
+    cons = flat.cons
+    rc = put(store.h, flat.tl.h, flat.h, module_id, n_inputs, n_outputs, _p(flags) if flags.any() else None,
+             cons.period, cons.input_transition, flat.wire_cap, _p(counts))
+    if rc:
+        raise ValueError(f"could not extract or store the protected region ILM (status {rc})")
+    return dict(zip(("cells", "flops", "protected_comb_cells"), counts.tolist()))

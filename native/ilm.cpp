@@ -22,12 +22,15 @@ inline void ser_shell(Ser& s, const IlmShell& S) {
     ser_tnl(s, S.nl); s.vec(S.type); s.vec(S.cell_orig); s.vec(S.pseudo_in_net); s.vec(S.in_port_cap);
     s.pod(S.n_in_ports); s.pod(S.n_out_ports); s.pod(S.period); s.pod(S.unc); s.pod(S.in_slew); s.pod(S.wire_cap);
     s.pod(S.lump_leak_uw); s.pod(S.lump_dyn_uw); s.pod(S.lump_area); s.pod(S.cells_full); s.pod(S.cells_kept); s.pod(S.ffs_full); s.pod(S.ffs_kept);
+    if (!S.nl.protected_cells.empty()) s.vec(S.nl.protected_cells);
 }
 inline bool des_shell(const uint8_t* p, size_t n, IlmShell& S) {
     Des d(p, n); des_tnl(d, S.nl); d.vec(S.type); d.vec(S.cell_orig); d.vec(S.pseudo_in_net); d.vec(S.in_port_cap);
     d.pod(S.n_in_ports); d.pod(S.n_out_ports); d.pod(S.period); d.pod(S.unc); d.pod(S.in_slew); d.pod(S.wire_cap);
     d.pod(S.lump_leak_uw); d.pod(S.lump_dyn_uw); d.pod(S.lump_area); d.pod(S.cells_full); d.pod(S.cells_kept); d.pod(S.ffs_full); d.pod(S.ffs_kept);
-    return d.ok;
+    S.nl.protected_cells.clear();
+    if (d.ok && d.n < n) d.vec(S.nl.protected_cells);
+    return d.ok && d.n == n && (S.nl.protected_cells.empty() || S.nl.protected_cells.size() == (size_t)S.nl.nc);
 }
 inline size_t shell_bytes(const IlmShell& S) { Ser s; ser_shell(s, S); return s.n; }
 inline void ser_top(Ser& s, const TopDesign& T) {
@@ -59,7 +62,7 @@ inline void extract_ilm(const TLib& L, const TNl& N, const std::vector<int>& typ
     for (int c : S.topo) { const TCell& tc = L.cells[type[c]]; bool f = false; for (int p = 0; p < tc.nin; p++) if (netfw[N.in[c * 6 + p]]) f = true; if (f) { fw[c] = 1; netfw[N.out[c]] = 1; } }
     for (int i = 0; i < no; ++i) netbw[N.out_ids[i]] = 1;
     for (int i = (int)S.topo.size() - 1; i >= 0; i--) { int c = S.topo[i]; if (netbw[N.out[c]]) { bw[c] = 1; const TCell& tc = L.cells[type[c]]; for (int p = 0; p < tc.nin; p++) netbw[N.in[c * 6 + p]] = 1; } }
-    for (int c = 0; c < nc; c++) keptc[c] = fw[c] | bw[c];
+    for (int c = 0; c < nc; c++) keptc[c] = fw[c] | bw[c] | (!N.protected_cells.empty() && N.protected_cells[c]);
     for (int f = 0; f < nf; f++) keptf[f] = netfw[N.ffd[f]] | netbw[N.ffq[f]];
     int* ffdrv = AR.array<int>(nn + 1); std::memset(ffdrv, 0xFF, sizeof(int) * (nn + 1)); for (int f = 0; f < nf; f++) ffdrv[N.ffq[f]] = f;
     uint8_t* isport = zb(nn); for (int i = 0; i < ni; ++i) isport[N.in_ids[i]] = 1;
@@ -85,6 +88,7 @@ inline void extract_ilm(const TLib& L, const TNl& N, const std::vector<int>& typ
         const TCell& tc = L.cells[type[c]]; int base = (int)R.in.size(); R.in.resize(base + 6, 0);
         for (int p = 0; p < tc.nin; p++) R.in[base + p] = mapnet(N.in[c * 6 + p]);
         int o = mapnet(N.out[c]); R.out.push_back(o); R.type.push_back(type[c]); out.cell_orig.push_back(c);
+        if (!N.protected_cells.empty()) R.protected_cells.push_back(N.protected_cells[c]);
     }
     for (int f = 0; f < nf; f++) if (keptf[f]) { R.ffq.push_back(mapnet(N.ffq[f])); R.ffd.push_back(mapnet(N.ffd[f])); R.fftype.push_back(N.fftype[f]); }
     for (size_t i = 0; i < N.out_ids.size(); i++) {

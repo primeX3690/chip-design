@@ -1,0 +1,34 @@
+batch-g.v 69859.50080000189 14.134202185737792 70.75036757356256
+{'net': 'w60', 'cell': 'sky130_fd_sc_hd__dfxtp_1', 'pin': 'CLK', 'edge': 'r', 'arrival': 5.0287781280621076, 'inst': 'evohdl_state_1189'}
+{'net': 'w67', 'cell': 'sky130_fd_sc_hd__clkinv_1', 'pin': 'A', 'edge': 'f', 'arrival': 12.074551876155088, 'inst': 'evohdl_logic.U983'}
+{'net': 'w3894', 'cell': 'sky130_fd_sc_hd__mux4_1', 'pin': 'S0', 'edge': 'f', 'arrival': 13.098553374341824, 'inst': 'evohdl_logic.U3245'}
+{'net': 'w3910', 'cell': 'sky130_fd_sc_hd__mux4_2', 'pin': 'A3', 'edge': 'f', 'arrival': 13.568662858662831, 'inst': 'evohdl_logic.U3249'}
+{'net': 'w3912', 'cell': 'sky130_fd_sc_hd__nand2_1', 'pin': 'B', 'edge': 'r', 'arrival': 13.641347601984398, 'inst': 'evohdl_logic.U3250'}
+{'net': 'w3913', 'cell': 'sky130_fd_sc_hd__a21oi_1', 'pin': 'A1', 'edge': 'f', 'arrival': 13.692294581576297, 'inst': 'evohdl_logic.U3251'}
+{'net': 'w3914', 'cell': 'sky130_fd_sc_hd__a31oi_1', 'pin': 'B1', 'edge': 'r', 'arrival': 13.815619139365584, 'inst': 'evohdl_logic.U3252'}
+{'net': 'w3915', 'cell': 'sky130_fd_sc_hd__o21bai_1', 'pin': 'A2', 'edge': 'f', 'arrival': 13.881096077851126, 'inst': 'evohdl_logic.U3253'}
+w60 0.7395019999999987 136 lock None frozen 0 violation ('sky130_fd_sc_hd__dfxtp_1', np.float64(0.7395019999999987), np.float64(6.793729139127555), np.float64(0.162058), np.float64(1.497951))
+evohdl_logic.U1018 sky130_fd_sc_hd__mux4_2 () S0 5.3238575306386124
+evohdl_logic.U1024 sky130_fd_sc_hd__mux4_2 () S0 7.667712813057264
+evohdl_logic.U1025 sky130_fd_sc_hd__mux4_2 () S0 7.668932043128898
+evohdl_logic.U1026 sky130_fd_sc_hd__mux4_2 () S0 5.346892315042034
+evohdl_logic.U1027 sky130_fd_sc_hd__mux4_2 () S0 7.669086808939902
+evohdl_logic.U1045 sky130_fd_sc_hd__mux4_2 () S0 5.3238575306386124
+evohdl_logic.U1051 sky130_fd_sc_hd__mux4_2 () S0 7.667712813057264
+evohdl_logic.U1052 sky130_fd_sc_hd__mux4_2 () S0 7.668932043128898
+evohdl_logic.U1053 sky130_fd_sc_hd__mux4_2 () S0 7.6619827032945125
+evohdl_logic.U1054 sky130_fd_sc_hd__mux4_2 () S0 7.669086808939902
+w67 0.6506949999999988 121 lock 0 frozen 0 violation ('sky130_fd_sc_hd__clkinv_1', np.float64(0.6506949999999988), np.float64(2.074783929689678), np.float64(0.19044), np.float64(1.490783))
+evohdl_logic.U1019 sky130_fd_sc_hd__mux4_2 () S0 0.11770810300932055
+evohdl_logic.U1020 sky130_fd_sc_hd__mux4_2 () S0 0.12682970518194736
+evohdl_logic.U1021 sky130_fd_sc_hd__mux4_2 () S0 0.12216687733405251
+evohdl_logic.U1046 sky130_fd_sc_hd__mux4_2 () S0 0.11770810300932055
+evohdl_logic.U1047 sky130_fd_sc_hd__mux4_2 () S0 0.12682970518194736
+evohdl_logic.U1048 sky130_fd_sc_hd__mux4_2 () S0 0.12216687733405251
+evohdl_logic.U1071 sky130_fd_sc_hd__mux4_2 () S0 0.11770810300932055
+evohdl_logic.U1072 sky130_fd_sc_hd__mux4_2 () S0 0.12682970518194736
+evohdl_logic.U1073 sky130_fd_sc_hd__mux4_2 () S0 0.12216687733405251
+evohdl_logic.U1099 sky130_fd_sc_hd__mux4_2 () S0 0.11770810300932055
+w3894 0.001751 1 lock 0 frozen 0 violation None
+evohdl_logic.U3249 sky130_fd_sc_hd__mux4_2 () A3 -7.105427357601002e-15
+split choices []

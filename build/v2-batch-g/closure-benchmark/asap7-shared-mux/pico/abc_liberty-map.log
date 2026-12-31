@@ -1,0 +1,128 @@
+
+-- Executing script file `abc_liberty-map.ys' --
+
+1. Executing JSON frontend.
+Importing module evohdl_industry_cone from JSON tree.
+
+2. Executing ABC pass (technology mapping using ABC).
+
+2.1. Extracting gate netlist of module `\evohdl_industry_cone' to `<abc-temp-dir>/input.blif'..
+Extracted 9867 gates and 11500 wires to a netlist network with 1631 inputs and 1790 outputs.
+
+2.1.1. Executing ABC.
+Running ABC command: ""<yosys-exe-dir>/yosys-abc"" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -w /mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-g/closure-benchmark/asap7-shared-mux/pico/../corner.lib 
+ABC: Parsing finished successfully.  Parsing time =     3.69 sec
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFASRHQNx1_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFHQNx1_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFHQNx2_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFHQNx3_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFHQx4_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFLQNx1_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFLQNx2_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFLQNx3_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DFFLQx4_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DHLx1_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DHLx2_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DHLx3_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DLLx1_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DLLx2_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "DLLx3_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx1_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx2_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx2p67DC_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx3_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx4DC_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx4_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx5_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx5p33DC_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx6p67DC_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "ICGx8DC_ASAP7_75t_R" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFHx1_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFHx2_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFHx3_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFHx4_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFLx1_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFLx2_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFLx3_ASAP7_75t_R".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "SDFLx4_ASAP7_75t_R".
+ABC: Library "asap7sc7p5t_AO_RVT_TT_nldm_211120" from "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-g/closure-benchmark/asap7-shared-mux/pico/../corner.lib" has 169 cells (33 skipped: 23 seq; 0 tri-state; 10 no func; 0 dont_use).  Time =     4.46 sec
+ABC: Memory =   82.31 MB. Time =     4.46 sec
+ABC: Warning: Detected 2 multi-output gates (for example, "FAx1_ASAP7_75t_R").
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+2.1.2. Re-integrating ABC results.
+ABC RESULTS:   A2O1A1Ixp33_ASAP7_75t_R cells:      322
+ABC RESULTS:   A2O1A1O1Ixp25_ASAP7_75t_R cells:       80
+ABC RESULTS:   AND2x2_ASAP7_75t_R cells:       64
+ABC RESULTS:   AND3x1_ASAP7_75t_R cells:       39
+ABC RESULTS:   AND4x1_ASAP7_75t_R cells:        8
+ABC RESULTS:   AND5x1_ASAP7_75t_R cells:        4
+ABC RESULTS:   AO211x2_ASAP7_75t_R cells:        3
+ABC RESULTS:   AO21x1_ASAP7_75t_R cells:      131
+ABC RESULTS:   AO221x1_ASAP7_75t_R cells:        2
+ABC RESULTS:   AO31x2_ASAP7_75t_R cells:        1
+ABC RESULTS:   AO32x1_ASAP7_75t_R cells:        2
+ABC RESULTS:   AOI211xp5_ASAP7_75t_R cells:      178
+ABC RESULTS:   AOI21xp33_ASAP7_75t_R cells:      767
+ABC RESULTS:   AOI221xp5_ASAP7_75t_R cells:       56
+ABC RESULTS:   AOI22xp33_ASAP7_75t_R cells:       54
+ABC RESULTS:   AOI311xp33_ASAP7_75t_R cells:       51
+ABC RESULTS:   AOI31xp33_ASAP7_75t_R cells:       31
+ABC RESULTS:   AOI321xp33_ASAP7_75t_R cells:        4
+ABC RESULTS:   AOI32xp33_ASAP7_75t_R cells:       14
+ABC RESULTS:   INVx1_ASAP7_75t_R cells:      762
+ABC RESULTS:   MAJIxp5_ASAP7_75t_R cells:       16
+ABC RESULTS:   MAJx2_ASAP7_75t_R cells:        3
+ABC RESULTS:   NAND2xp33_ASAP7_75t_R cells:     1621
+ABC RESULTS:   NAND3xp33_ASAP7_75t_R cells:      102
+ABC RESULTS:   NAND4xp25_ASAP7_75t_R cells:       15
+ABC RESULTS:   NAND5xp2_ASAP7_75t_R cells:       15
+ABC RESULTS:   NOR2xp33_ASAP7_75t_R cells:      493
+ABC RESULTS:   NOR3xp33_ASAP7_75t_R cells:       72
+ABC RESULTS:   NOR4xp25_ASAP7_75t_R cells:       14
+ABC RESULTS:   NOR5xp2_ASAP7_75t_R cells:        5
+ABC RESULTS:   O2A1O1Ixp33_ASAP7_75t_R cells:      355
+ABC RESULTS:   OA211x2_ASAP7_75t_R cells:       15
+ABC RESULTS:   OA21x2_ASAP7_75t_R cells:      179
+ABC RESULTS:   OA222x2_ASAP7_75t_R cells:       32
+ABC RESULTS:   OA22x2_ASAP7_75t_R cells:        1
+ABC RESULTS:   OA31x2_ASAP7_75t_R cells:        1
+ABC RESULTS:   OAI211xp5_ASAP7_75t_R cells:      175
+ABC RESULTS:   OAI21xp33_ASAP7_75t_R cells:     1965
+ABC RESULTS:   OAI221xp5_ASAP7_75t_R cells:       74
+ABC RESULTS:   OAI22xp33_ASAP7_75t_R cells:      121
+ABC RESULTS:   OAI311xp33_ASAP7_75t_R cells:       51
+ABC RESULTS:   OAI31xp33_ASAP7_75t_R cells:       57
+ABC RESULTS:   OAI321xp33_ASAP7_75t_R cells:       26
+ABC RESULTS:   OAI32xp33_ASAP7_75t_R cells:       15
+ABC RESULTS:   OR2x2_ASAP7_75t_R cells:      110
+ABC RESULTS:   OR3x1_ASAP7_75t_R cells:       67
+ABC RESULTS:   OR4x1_ASAP7_75t_R cells:       11
+ABC RESULTS:   OR5x1_ASAP7_75t_R cells:       18
+ABC RESULTS:   XNOR2xp5_ASAP7_75t_R cells:       81
+ABC RESULTS:   XOR2xp5_ASAP7_75t_R cells:       60
+ABC RESULTS:        internal signals:     8079
+ABC RESULTS:           input signals:     1631
+ABC RESULTS:          output signals:     1790
+Removing temp directory.
+Removed 0 unused cells and 11498 unused wires.
+
+3. Executing Verilog backend.
+Dumping module `\evohdl_industry_cone'.

@@ -1,0 +1,4 @@
+read_json cone.json
+hierarchy -check -top evohdl_industry_cone
+check -assert
+write_blif cone.blif

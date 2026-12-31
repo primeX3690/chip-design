@@ -1,0 +1,671 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="63" failures="2" skipped="1" tests="57" time="750.754" timestamp="2026-12-31T02:27:09.610393+00:00" hostname="DESKTOP-1G5ASH7"><testcase classname="tests.unit.test_v10_choices" name="test_cpp_selftest_includes_choice_checks" time="73.481" /><testcase classname="tests.unit.test_v10_hier_stream" name="test_streaming_flow_blocks_proven_and_end_to_end_simulation[multiplier]" time="7.203" /><testcase classname="tests.unit.test_v10_hier_stream" name="test_streaming_flow_blocks_proven_and_end_to_end_simulation[soc]" time="0.659" /><testcase classname="tests.unit.test_v12_scale100m" name="test_tile_pipeline_lec_ilm_store" time="4.810" /><testcase classname="tests.unit.test_v12_scale100m" name="test_tile_is_deterministic" time="1.930" /><testcase classname="tests.unit.test_v12_scale100m" name="test_injected_fault_is_caught_by_tile_lec" time="0.112" /><testcase classname="tests.unit.test_v12_scale100m" name="test_certificate_cache_dedup_mode_a" time="0.281" /><testcase classname="tests.unit.test_v12_scale100m" name="test_global_ilm_sta_matches_flat_sta_for_one_instance" time="0.275" /><testcase classname="tests.unit.test_v12_scale100m" name="test_boundary_miter_catches_miswire" time="0.282" /><testcase classname="tests.unit.test_v12_scale100m" name="test_mode_b_distinct_tiles_bypass_dedup_and_respect_memory_governor" time="3.020" /><testcase classname="tests.unit.test_v12_scale100m" name="test_power_aware_flow_reduces_power_at_equal_timing" time="3.143" /><testcase classname="tests.unit.test_v12_scale100m" name="test_store_records_survive_reopen_and_detect_corruption" time="0.213" /><testcase classname="tests.unit.test_v12_scale100m" name="test_avx2_build_is_bit_identical_to_scalar" time="241.459" /><testcase classname="tests.unit.test_v12_scale100m" name="test_ai_tuner_beats_random_and_runs_on_a_tile" time="20.731" /><testcase classname="tests.unit.test_v12_scale100m" name="test_harness_script_runs_and_fails_loudly_over_rss_limit" time="47.402" /><testcase classname="tests.unit.test_v13_enterprise" name="test_rl_agent_improves_edap_over_default_single_pass_and_never_regresses" time="99.102" /><testcase classname="tests.unit.test_v13_enterprise" name="test_ledger_hold_settle_and_quota" time="0.702" /><testcase classname="tests.unit.test_v13_enterprise" name="test_rtl_job_is_metered_receipted_and_formally_checked" time="31.018" /><testcase classname="tests.unit.test_v13_enterprise" name="test_failed_job_costs_nothing" time="5.404" /><testcase classname="tests.unit.test_v13_enterprise" name="test_http_api_auth_quota_admin_and_dashboard" time="30.222" /><testcase classname="tests.unit.test_v13_enterprise" name="test_dashboard_script_runs_end_to_end_against_the_server" time="0.013"><skipped type="pytest.skip" message="node not installed">/mnt/c/Users/ACER/OneDrive/Desktop/chip/tests/unit/test_v13_enterprise.py:158: node not installed</skipped></testcase><testcase classname="tests.unit.test_v13_enterprise" name="test_bench_job_runs_on_the_cluster_with_live_progress_and_rl_auto" time="53.003"><failure message="AssertionError: {'id': 'job_fd8a48621301', 'type': 'bench', 'target': 'RL-Auto', 'name': 'soc', ...}&#10;assert 'running' == 'done'&#10;  &#10;  - done&#10;  + running">tmp_path = PosixPath('/mnt/d/evohdl-closure-unit.FiFTjk/pytest-of-acer_kings/pytest-0/test_bench_job_runs_on_the_clu0')
+
+    @needs_native
+    def test_bench_job_runs_on_the_cluster_with_live_progress_and_rl_auto(tmp_path):
+        L, M = _manager(tmp_path); acc, _ = L.create_account("t", 20_000_000)
+        jid = M.submit(acc, {"type": "bench", "target": "RL-Auto", "gates": 300000, "workers": 2, "tile_ands": 8000, "period": 8.0, "name": "soc"})
+        phases = set(); t = time.time(); s = {}
+        while time.time() - t &lt; 250:
+            s = M.status(acc, jid); phases.add(s["progress"].get("phase"))
+            if s["status"] in ("done", "failed"): break
+            time.sleep(0.2)
+&gt;       assert s["status"] == "done", s
+E       AssertionError: {'id': 'job_fd8a48621301', 'type': 'bench', 'target': 'RL-Auto', 'name': 'soc', ...}
+E       assert 'running' == 'done'
+E         
+E         - done
+E         + running
+
+tests/unit/test_v13_enterprise.py:182: AssertionError</failure></testcase><testcase classname="tests.unit.test_v13_enterprise" name="test_native_off_keeps_rtl_jobs_working_and_fails_bench_clearly" time="32.086" /><testcase classname="tests.unit.test_v13_enterprise" name="test_fastapi_adapter_and_dockerfile_are_present" time="6.258" /><testcase classname="tests.unit.test_v13_enterprise" name="test_cluster_synthesises_and_verifies_a_multi_partition_design" time="32.397"><failure message="FileNotFoundError: [Errno 2] No such file or directory">tmp_path = PosixPath('/mnt/d/evohdl-closure-unit.FiFTjk/pytest-of-acer_kings/pytest-0/test_cluster_synthesises_and_v0')
+
+    @needs_native
+    def test_cluster_synthesises_and_verifies_a_multi_partition_design(tmp_path):
+        from distributed.master import run_cluster
+&gt;       r = run_cluster(MINI, str(tmp_path / "m.evt"), workers=3, params={"period": 8.0})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_v13_enterprise.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+distributed/master.py:522: in run_cluster
+    return m.run(workers=workers, **run_kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;distributed.master.Master object at 0x789e6d123bd0&gt;, workers = 3
+timeout = 7200.0, die_after = None, worker_env = None
+
+    def run(self, workers: int = 4, timeout: float = 7200.0, die_after: Optional[Dict[int, int]] = None, worker_env: Optional[dict] = None) -&gt; dict:
+        from evohdl.eda import native_hier as nh
+        from evohdl.eda.liberty import load_liberty
+        t_start = time.time()
+        procs, accept_thread = [], None
+        # Reserve leases for the crash hook so fast workers cannot finish the test before it fires.
+        self.fault_pulls = {f"w{i}": n for i, n in (die_after or {}).items() if 0 &lt;= i &lt; workers and n &gt; 0}
+        try:
+            if self.soc is None:
+                self.hl = nh.HierLib(load_liberty(self.lib_path))
+            self.store = nh.TileStoreW(self.store_path, create=True)
+            accept_thread = threading.Thread(target=self._accept_loop, daemon=True)
+            accept_thread.start()
+            for i in range(workers):
+                host = "127.0.0.1" if self.address[0] == "0.0.0.0" else self.address[0]
+                cmd = [sys.executable, "-m", "distributed.worker", "--connect", f"{host}:{self.address[1]}", "--lib", self.lib_path, "--id", f"w{i}"]
+                for flag, value in (("--cache-dir", self.worker_cache), ("--shared-dir", self.shared_dir), ("--s3-sync", self.s3_sync)):
+                    if value:
+                        cmd.extend([flag, os.path.abspath(value) if flag != "--s3-sync" else value])
+                if die_after and i in die_after:
+                    cmd += ["--die-after", str(die_after[i])]
+                env = {**os.environ, **(worker_env or {}), "EVOHDL_CLUSTER_KEY": self.authkey.hex(),
+                       "PYTHONPATH": ROOT + os.pathsep + os.environ.get("PYTHONPATH", "")}
+                procs.append(subprocess.Popen(cmd, env=env, cwd=ROOT))
+            with self.cv:
+                end = time.monotonic() + timeout
+                while self.done &lt; len(self.tasks) or self.inflight_acks:
+                    self._expire_leases()
+                    if self.fault_pulls:
+                        for i, proc in enumerate(procs):
+                            if proc.poll() is not None:
+                                self.fault_pulls.pop(f"w{i}", None)
+                    if time.monotonic() &gt; end:
+                        raise TimeoutError("cluster run timed out")
+                    if workers and all(p.poll() is not None for p in procs) and self.done &lt; len(self.tasks) and not self.clients:
+&gt;                       raise RuntimeError("all local workers exited before completing their tasks")
+E                       RuntimeError: all local workers exited before completing their tasks
+
+distributed/master.py:448: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+self = &lt;contextlib._GeneratorContextManager object at 0x789e6d1e1550&gt;
+typ = &lt;class 'RuntimeError'&gt;
+value = RuntimeError('all local workers exited before completing their tasks')
+traceback = &lt;traceback object at 0x789e72e29d00&gt;
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+                next(self.gen)
+            except StopIteration:
+                return False
+            else:
+                try:
+                    raise RuntimeError("generator didn't stop")
+                finally:
+                    self.gen.close()
+        else:
+            if value is None:
+                # Need to force instantiation so we can reliably
+                # tell if we get the same exception back
+                value = typ()
+            try:
+&gt;               self.gen.throw(typ, value, traceback)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:158: FileNotFoundError</failure></testcase><testcase classname="tests.unit.test_v13_enterprise" name="test_cluster_synthesises_and_verifies_a_multi_partition_design" time="0.012"><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bb72850&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v13_enterprise" name="test_cluster_requeues_work_of_a_crashed_worker" time="0.036"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7b92d810&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e76774f50&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v13_enterprise" name="test_cluster_boundary_miter_catches_a_miswired_stitch" time="0.025"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7a2f4d10&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e76755790&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v15_regions" name="test_region_proof_and_shard_cleanup[0-EQUIVALENT-EQUIVALENT]" time="0.025"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cb107d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d272b10&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v15_regions" name="test_region_proof_and_shard_cleanup[1-EQUIVALENT-NOT_EQUIVALENT]" time="0.031"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d252b50&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cfe8050&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v15_regions" name="test_region_proof_and_shard_cleanup[2-NOT_EQUIVALENT-UNKNOWN]" time="0.051"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bb71b90&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cf66150&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_c" name="test_all_defense_passes_in_native_region_hierarchy" time="0.187"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7dcf4b10&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7df14510&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_c" name="test_set_guard_rejects_short_pulse_in_timed_cell_model" time="0.142"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d22ffd0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bba38d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_e" name="test_ip_emits_configured_rtl_and_rejects_out_of_range_values" time="0.030"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cff2a50&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7df17650&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_e" name="test_catalog_protection_entry_points" time="0.027"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d2358d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bb70150&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_e" name="test_placed_2p5d_mesh_derates_timing_and_writes_maps" time="0.019"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d272f90&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7da237d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_e" name="test_c_harness_and_fmi_exports" time="0.032"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7dcf73d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7c93aed0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_power_opt" name="test_synth_cli_power_preset_is_opt_in" time="0.031"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bba1610&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cff12d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v9_scale" name="test_cpp_selftest_packed_aig" time="0.022"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7b92f350&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d235990&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_orchestrator_islands_cache_bundle" name="test_island_run_keeps_islands_separate_and_migrates" time="0.040"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d249950&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7da21fd0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_orchestrator_islands_cache_bundle" name="test_single_island_default_is_unchanged" time="0.028"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bb70450&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d250c50&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_orchestrator_islands_cache_bundle" name="test_duplicate_genomes_are_evaluated_once" time="0.024"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7da23a10&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d271a50&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_orchestrator_islands_cache_bundle" name="test_new_scoring_options_are_forwarded" time="0.043"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cff3350&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7c939590&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_orchestrator_islands_cache_bundle" name="test_unregistered_module_switches_to_formal" time="0.058"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d242310&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7daf64d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_pass_and_algebraic_operators" name="test_pass_pipeline_operator_returns_yosys_output_and_runs_requested_passes" time="0.018"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7b92fa90&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7679c3d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_pass_and_algebraic_operators" name="test_pass_pipeline_flattens_and_uses_sv_for_hierarchical_sv" time="0.019"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d271c90&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d250fd0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v10_pareto_odc" name="test_cpp_selftest_runs_odc" time="0.014"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d283890&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7b92edd0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v14_macro_tiles" name="test_composed_macro_shell_is_consistent_with_member_level_global_sta" time="0.035"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d2431d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7ae0b990&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v14_macro_tiles" name="test_macro_id_is_canonical_and_certificate_needs_every_member" time="0.040"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e76775a50&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7c93b510&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v14_macro_tiles" name="test_stitched_finish_detects_a_miswired_boundary" time="0.038"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cfeb690&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cff06d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v14_macro_tiles" name="test_master_macro_mode_dedups_composes_once_and_proves_equivalence" time="0.024"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cfd56d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cf66050&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v14_macro_tiles" name="test_master_irregular_mode_is_zero_dedup_and_logs_every_tile" time="0.029"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7dcfb550&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7df15590&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v14_macro_tiles" name="test_master_rejects_an_irregular_design_that_secretly_deduplicates" time="0.047"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7b6bced0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e6d243010&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_b" name="test_def_and_spef_feed_native_setup_sta" time="0.064"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7df170d0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7b92edd0&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_b" name="test_scan_cli_writes_balanced_chain_and_openroad_bundle" time="0.047"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cfc5110&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bd7e590&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v2_batch_d" name="test_cli_cryo_is_opt_in_and_emits_pulse_constraints" time="0.059"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7bbaaf50&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7c52f490&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase><testcase classname="tests.unit.test_v6_features" name="test_yosys_lec_bridge_positive_and_negative_control" time="0.017"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cfeb810&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error><error message="failed on teardown with &quot;FileNotFoundError: [Errno 2] No such file or directory&quot;">self = &lt;contextlib._GeneratorContextManager object at 0x789e7cf6d510&gt;
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+&gt;               next(self.gen)
+E               FileNotFoundError: [Errno 2] No such file or directory
+
+/home/acer_kings/miniforge3/envs/evohdl-eda/lib/python3.11/contextlib.py:144: FileNotFoundError</error></testcase></testsuite></testsuites>

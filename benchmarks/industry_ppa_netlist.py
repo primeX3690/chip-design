@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from evohdl.eda.aig import Aig
 from evohdl.eda.liberty import eval_function
-from evohdl.eda.netlist import CONST0, CONST1, Netlist
+from evohdl.eda.netlist import CONST0, CONST1, NCell, Netlist
 from evohdl.eda.opt import _build_tt
 
 
@@ -163,6 +163,34 @@ def lint(module, library):
     floating = consumers - driven.keys() - CONSTANTS.keys()
     if floating:
         raise ValueError(f"{len(floating)} undriven top outputs or cell inputs")
+
+
+def read_mapped_module(module, top, library):
+    """Build a scalar-pin netlist from the elaborated Yosys connectivity."""
+    lint(module, library)
+    named, aliases = {}, {}
+    for name, port in module["ports"].items():
+        if port.get("upto"):
+            raise ValueError("ascending port ranges require a lossless mapped netlist reader")
+        for index, bit in enumerate(port["bits"], port.get("offset", 0)):
+            label = name if len(port["bits"]) == 1 else f"{name}[{index}]"
+            if port["direction"] == "input":
+                named[bit] = label
+            else:
+                aliases[label] = bit
+
+    def net(bit):
+        return named[bit] if bit in named else net_name(bit)
+
+    cells = []
+    for name, cell in module["cells"].items():
+        pins = {pin: net(bits[0]) for pin, bits in cell["connections"].items() if bits}
+        attributes = tuple(a for a in ("DONT_TOUCH", "NO_RETIME", "keep")
+                           if "1" in cell.get("attributes", {}).get(a, ""))
+        cells.append(NCell(name, cell["type"], pins, attributes))
+    ports = list(named.values())
+    return Netlist(top, ports, list(aliases), cells, {label: net(bit) for label, bit in aliases.items()},
+                   "clk" if "clk" in ports else None)
 
 
 def proof_aig(module, library, boundary):

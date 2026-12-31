@@ -174,3 +174,115 @@ extern "C" void evo_sta_parasitics(void* nl, const double* cap, const double* de
     n.net_extra.assign(cap, cap+n.nnets);
     n.net_delay.assign(delay, delay+n.nnets);
 }
+
+extern "C" void evo_sta_cryo_wire(void* nl, double cap_scale, double resistance_scale) {
+    auto& n = *static_cast<evo::TNl*>(nl);
+    for (double& cap : n.net_extra) cap *= cap_scale;
+    for (double& delay : n.net_delay) delay *= cap_scale * resistance_scale;
+}
+
+extern "C" void evo_sta_cryo_protect(void* nl, const uint8_t* keep) {
+    auto& n = *static_cast<evo::TNl*>(nl);
+    n.protected_cells.assign(keep, keep + n.nc);
+}
+
+// Bound deterministic path spread by propagating the earliest and latest
+// rise/fall paths through the same PVT and parasitic view as setup STA.
+extern "C" int evo_sta_pulse_edges(void* lib, void* nl, const int* types, double period,
+                                   double uncertainty, double input_slew, double wire_cap,
+                                   int count, const int* nets, double* out, double* wns) {
+    const auto& library = *static_cast<const evo::TLib*>(lib);
+    const auto& graph = *static_cast<const evo::TNl*>(nl);
+    const evo::TCons cons{period, uncertainty, input_slew, wire_cap};
+    evo::Sta sta;
+    sta.prepare(library, graph, cons);
+    if (!sta.loop_free) return 1;
+    const std::vector<int> type = graph.nc ? std::vector<int>(types, types + graph.nc) : std::vector<int>();
+    sta.run(type);
+    *wns = sta.wns;
+    std::vector<double> early(2 * size_t(graph.nnets), evo::TINF), slew(early.size(), input_slew);
+    for (int net : graph.in_ids)
+        for (int e = 0; e < 2; ++e) early[2 * net + e] = sta.arr[2 * net + e];
+    for (int net : graph.ffq)
+        for (int e = 0; e < 2; ++e) {
+            early[2 * net + e] = sta.arr[2 * net + e];
+            slew[2 * net + e] = sta.slew[2 * net + e];
+        }
+    for (int c : sta.topo) {
+        const int net = graph.out[c];
+        const auto& cell = library.cells[type[c]];
+        for (int p = 0; p < cell.nin; ++p) {
+            const int input = graph.in[c * 6 + p];
+            for (int ie = 0; ie < 2; ++ie) {
+                const int i = 2 * input + ie;
+                if (early[i] == evo::TINF) continue;
+                for (int oe = 0; oe < 2; ++oe) {
+                    double delay, transition;
+                    if (!sta.arc_ds(cell, p, oe, ie, slew[i], sta.Lnet(net), delay, transition)) continue;
+                    const double arrival = early[i] + sta.Wnet(input) + delay;
+                    const int j = 2 * net + oe;
+                    if (arrival < early[j]) { early[j] = arrival; slew[j] = transition; }
+                }
+            }
+        }
+    }
+    for (int p = 0; p < count; ++p) {
+        const int net = nets[p];
+        for (int e = 0; e < 2; ++e) {
+            const int i = 2 * net + e;
+            if (early[i] == evo::TINF || !sta.ok[i]) return 2;
+            out[4 * p + e] = early[i] + sta.Wnet(net);
+            out[4 * p + 2 + e] = sta.arr[i] + sta.Wnet(net);
+        }
+    }
+    early.clear(); early.shrink_to_fit();
+    slew.clear(); slew.shrink_to_fit();
+    return 0;
+}
+
+// A private library view lets physical derates reuse the same STA without
+// retaining signoff-only timing data in the hierarchy or its caches.
+extern "C" int evo_sta_physics(void* lib, void* nl, double period, double uncertainty,
+                                double input_slew, double wire_cap, const double* comb,
+                                const double* flops, double* out) {
+    const auto& nominal = *static_cast<const evo::TLib*>(lib);
+    evo::TLib corner;
+    corner.tabs = nominal.tabs;
+    corner.cells = nominal.cells;
+    evo::TNl graph = *static_cast<const evo::TNl*>(nl);
+    std::unordered_map<uint64_t, int> tables, cells;
+    const auto clone = [&](int cell, double factor) {
+        if (!std::isfinite(factor) || factor < 1 || factor > 16) return -1;
+        const int bin = int(std::ceil(factor * 1000.0 - 1e-9));
+        if (bin == 1000) return cell;
+        const uint64_t key = (uint64_t(cell) << 32) | unsigned(bin);
+        if (const auto found = cells.find(key); found != cells.end()) return found->second;
+        const auto scale = [&](int& index) {
+            if (index < 0) return;
+            const uint64_t k = (uint64_t(index) << 32) | unsigned(bin);
+            const auto item = tables.emplace(k, int(corner.tabs.size()));
+            if (item.second) {
+                evo::TTable table = nominal.tabs[index];
+                for (double& delay : table.v) delay *= bin * 0.001;
+                corner.tabs.push_back(std::move(table));
+            }
+            index = item.first->second;
+        };
+        evo::TCell data = nominal.cells[cell];
+        for (auto& arc : data.arc) for (int& table : arc.tab) scale(table);
+        for (int& table : data.clkq.tab) scale(table);
+        for (int& table : data.su) scale(table);
+        const int id = int(corner.cells.size());
+        cells.emplace(key, id);
+        corner.cells.push_back(data);
+        return id;
+    };
+    for (int i = 0; i < graph.nc; ++i) if ((graph.type[i] = clone(graph.type[i], comb[i])) < 0) return 1;
+    for (int i = 0; i < graph.nff; ++i) if ((graph.fftype[i] = clone(graph.fftype[i], flops[i])) < 0) return 1;
+    evo::Sta sta;
+    sta.prepare(corner, graph, {period, uncertainty, input_slew, wire_cap});
+    if (!sta.loop_free) return 2;
+    sta.run(graph.type);
+    out[0] = sta.wns; out[1] = sta.tns; out[2] = sta.min_period; out[3] = double(sta.ep_slack.size());
+    return 0;
+}

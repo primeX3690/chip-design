@@ -1,0 +1,249 @@
+{
+  "ppa": {
+    "sky130": {
+      "baseline": {
+        "area": 77041.38879999834,
+        "mhz": 84.20050325310243,
+        "setup_wns": 38.123586423301404,
+        "power": 203.32456677530962
+      },
+      "before": {
+        "area": 69915.80480000188,
+        "mhz": 70.15677076086517,
+        "setup_wns": 35.746208253960575,
+        "power": 78.48876703414784
+      },
+      "after": {
+        "area": 69915.80480000188,
+        "mhz": 70.15677076086517,
+        "setup_wns": 35.746208253960575,
+        "power": 78.45231557820226
+      },
+      "recovery": {
+        "status": "applied",
+        "downsized": 307,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "EQUIVALENT",
+        "area_before": 69915.80480000188,
+        "area_after": 69915.80480000188,
+        "setup_wns_ns": 35.746208253960575,
+        "hold_wns_ns": 0.03165756034985423,
+        "electrical_violations": 51,
+        "electrical_violations_before": 51
+      },
+      "lec": "EQUIVALENT",
+      "method": "RTL cut-point certificate and structural readback, matched-state SAT",
+      "netlist_sha256": "37591509e150ee50d7af1fbb796d9f82074924d56e7adc57dda9d50d24f1d471",
+      "provenance": "Yosys RTL synthesis with common sky130_fd_sc_hd__tt_025C_1v80 Liberty and certified cut points",
+      "liberty_sha256": "a6b0e65ac491fbcc7186351f5c3ea5f9188d0f1c4c1b80acc61e44bb7e7fbbce"
+    },
+    "nangate45": {
+      "baseline": {
+        "area": 16300.214000001388,
+        "mhz": 106.03443398807902,
+        "setup_wns": 10.56910135331674,
+        "power": 428.15360759618767
+      },
+      "before": {
+        "area": 17586.058000001198,
+        "mhz": 166.20468345941777,
+        "setup_wns": 13.983322375845262,
+        "power": 454.0413247100131
+      },
+      "after": {
+        "area": 17586.058000001198,
+        "mhz": 166.20468345941777,
+        "setup_wns": 13.983322375845262,
+        "power": 454.0413247100131
+      },
+      "recovery": {
+        "status": "baseline fails setup, hold, characterization, or electrical checks",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 17586.058000001198,
+        "area_after": 17586.058000001198,
+        "setup_wns_ns": 13.983322375845262,
+        "hold_wns_ns": -0.00071183407326815,
+        "electrical_violations": 226,
+        "electrical_violations_before": 226
+      },
+      "lec": "EQUIVALENT",
+      "method": "RTL cut-point certificate and structural readback",
+      "netlist_sha256": "bc1938a07b854063b66fa089a353741b1fda191acd472dc4e88ce8643c5877fe",
+      "provenance": "Yosys RTL synthesis with common NangateOpenCellLibrary Liberty and certified cut points",
+      "liberty_sha256": "f124f539edc6af7ebb92cad0b03f3c156cdc23f129e959e7b1aa975804e7fa7d"
+    },
+    "asap7": {
+      "baseline": {
+        "area": 1080.90288000004,
+        "mhz": 295.250985197645,
+        "setup_wns": 1.6130510984388873,
+        "power": 79.29843957463062
+      },
+      "before": {
+        "area": 1150.3765800000513,
+        "mhz": 424.7649544610469,
+        "setup_wns": 2.645756813273763,
+        "power": 80.8495484240966
+      },
+      "after": {
+        "area": 1150.3765800000513,
+        "mhz": 424.7649544610469,
+        "setup_wns": 2.645756813273763,
+        "power": 80.8495484240966
+      },
+      "recovery": {
+        "status": "unchanged",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 1150.3765800000513,
+        "area_after": 1150.3765800000513,
+        "setup_wns_ns": 2.645756813273763,
+        "hold_wns_ns": 0.003461186805099995,
+        "electrical_violations": 2162,
+        "electrical_violations_before": 2162
+      },
+      "lec": "EQUIVALENT",
+      "method": "RTL cut-point certificate and structural readback",
+      "netlist_sha256": "66dc7e2635baab01d73dd4f2bfd1d46fdfa338ed66e0a1b24e87edb53e9c4042",
+      "provenance": "Yosys RTL synthesis with common asap7sc7p5t_AO_RVT_TT_nldm_211120 Liberty and certified cut points",
+      "liberty_sha256": "90372e3fbcf6ba95f74f302908d8eba7696d3ee8bbb30fd261d5ff89d043f28a"
+    }
+  },
+  "lec": {
+    "PicoRV32 (sky130)": {
+      "lec": "EQUIVALENT",
+      "scope": "Yosys RTL synthesis with common sky130_fd_sc_hd__tt_025C_1v80 Liberty and certified cut points",
+      "method": "RTL cut-point certificate and structural readback, matched-state SAT"
+    },
+    "PicoRV32 (nangate45)": {
+      "lec": "EQUIVALENT",
+      "scope": "Yosys RTL synthesis with common NangateOpenCellLibrary Liberty and certified cut points",
+      "method": "RTL cut-point certificate and structural readback"
+    },
+    "PicoRV32 (asap7)": {
+      "lec": "EQUIVALENT",
+      "scope": "Yosys RTL synthesis with common asap7sc7p5t_AO_RVT_TT_nldm_211120 Liberty and certified cut points",
+      "method": "RTL cut-point certificate and structural readback"
+    },
+    "CAN": {
+      "lec": "EQUIVALENT",
+      "method": "ABC certificate, exhaustive Liberty bindings, structural readback, Batch G SAT",
+      "scope": "spi_uart_can_peripherals public outputs and 365 next-state cuts, chained to the catalog RTL proof",
+      "recovery": {
+        "status": "applied",
+        "downsized": 109,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "EQUIVALENT",
+        "area_before": 31465.177600000636,
+        "area_after": 31465.177600000636,
+        "setup_wns_ns": 32.542215686107994,
+        "hold_wns_ns": null,
+        "electrical_violations": 12,
+        "electrical_violations_before": 12
+      }
+    },
+    "I2C": {
+      "lec": "EQUIVALENT",
+      "method": "native-sat-sweep",
+      "scope": "EPFL I2C benchmark RTL",
+      "recovery": {
+        "status": "applied",
+        "downsized": 101,
+        "buffer_collapses": 0,
+        "odc_rewrites": 1,
+        "dead_cells": 1,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "EQUIVALENT",
+        "area_before": 4040.124800000017,
+        "area_after": 4037.622400000017,
+        "setup_wns_ns": 48.50757860691162,
+        "hold_wns_ns": null,
+        "electrical_violations": 0,
+        "electrical_violations_before": 0
+      }
+    },
+    "AES": {
+      "lec": "EQUIVALENT",
+      "method": "ABC certificate, exhaustive Liberty bindings, structural readback",
+      "scope": "aes256_sha3_engine public outputs and 2387 next-state cuts, chained to the catalog RTL proof",
+      "recovery": {
+        "status": "baseline fails setup, hold, characterization, or electrical checks",
+        "downsized": 0,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "unchanged",
+        "area_before": 292613.1391998541,
+        "area_after": 292613.1391998541,
+        "setup_wns_ns": -59.71790630675466,
+        "hold_wns_ns": null,
+        "electrical_violations": 2033,
+        "electrical_violations_before": 2033
+      }
+    },
+    "UART": {
+      "lec": "EQUIVALENT",
+      "method": "ABC certificate, exhaustive Liberty bindings, structural readback, Batch G SAT",
+      "scope": "spi_uart_can_peripherals public outputs and 365 next-state cuts, chained to the catalog RTL proof",
+      "recovery": {
+        "status": "applied",
+        "downsized": 109,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "EQUIVALENT",
+        "area_before": 31465.177600000636,
+        "area_after": 31465.177600000636,
+        "setup_wns_ns": 32.542215686107994,
+        "hold_wns_ns": null,
+        "electrical_violations": 12,
+        "electrical_violations_before": 12
+      }
+    },
+    "SPI": {
+      "lec": "EQUIVALENT",
+      "method": "ABC certificate, exhaustive Liberty bindings, structural readback, Batch G SAT",
+      "scope": "spi_uart_can_peripherals public outputs and 365 next-state cuts, chained to the catalog RTL proof",
+      "recovery": {
+        "status": "applied",
+        "downsized": 109,
+        "buffer_collapses": 0,
+        "odc_rewrites": 0,
+        "dead_cells": 0,
+        "mbff_cells": 0,
+        "merged_bits": 0,
+        "lec": "EQUIVALENT",
+        "area_before": 31465.177600000636,
+        "area_after": 31465.177600000636,
+        "setup_wns_ns": 32.542215686107994,
+        "hold_wns_ns": null,
+        "electrical_violations": 12,
+        "electrical_violations_before": 12
+      }
+    }
+  }
+}

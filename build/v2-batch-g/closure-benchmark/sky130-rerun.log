@@ -1,0 +1,37 @@
+28.1 recover started
+40.7 _logic_edits upsize started
+42.5 _logic_edits upsize finished (16, 0)
+57.9 _overloaded_critical_fanouts started
+58.5 _overloaded_critical_fanouts finished 
+81.0 _logic_edits downsize started
+82.1 _logic_edits downsize finished (9, 0)
+100.6 _logic_edits buffer started
+101.0 _logic_edits buffer finished (0, 0)
+101.0 _logic_edits odc started
+144.0 _logic_edits odc finished (19, 31)
+144.5 _logic_edits odc started
+146.6 _logic_edits odc finished (0, 0)
+146.6 _logic_edits odc started
+150.0 _logic_edits odc finished (2, 2)
+244.7 _logic_edits odc started
+257.4 _logic_edits odc finished (7, 13)
+363.7 _logic_edits odc started
+373.9 _logic_edits odc finished (4, 8)
+374.6 _logic_edits odc started
+378.5 _logic_edits odc finished (1, 1)
+489.2 _logic_edits odc started
+496.4 _logic_edits odc finished (0, 0)
+496.4 _logic_edits odc started
+501.4 _logic_edits odc finished (0, 0)
+501.5 _logic_edits odc started
+503.7 _logic_edits odc finished (0, 0)
+503.7 _logic_edits odc started
+507.7 _logic_edits odc finished (1, 1)
+611.4 _logic_edits odc started
+615.1 _logic_edits odc finished (2, 2)
+751.7 _logic_edits odc started
+755.6 _logic_edits odc finished (0, 0)
+755.6 _logic_edits odc started
+761.8 _logic_edits odc finished (2, 4)
+933.0 recover finished 
+{"baseline": {"area": 77041.38879999834, "mhz": 84.20050325310243, "cells": 5707, "setup_wns": 38.123586423301404, "power": 203.32456677530962}, "before": {"area": 69915.80480000188, "mhz": 70.15677076086517, "cells": 6495, "setup_wns": 35.746208253960575, "power": 78.48876703414784}, "after": {"area": 70059.69280000181, "mhz": 186.59667633199896, "cells": 6484, "setup_wns": 44.640847738248205, "power": 78.47602999015062}, "recovery": {"status": "applied", "downsized": 9, "buffer_collapses": 0, "odc_rewrites": 15, "dead_cells": 23, "mbff_cells": 0, "merged_bits": 0, "lec": "EQUIVALENT", "hold_buffers": 0, "critical_upsizes": 16, "critical_splits": 12, "critical_locked": 1438, "area_before": 69915.80480000188, "cells_before": 6495, "cells_after": 6484, "area_after": 70059.69280000181, "setup_wns_ns": 44.640847738248205, "hold_wns_ns": 0.03165756034985423, "hold_wns_before_ns": 0.03165756034985423, "electrical_violations": 39, "electrical_violations_before": 51}, "lec": "EQUIVALENT", "method": "RTL cut-point certificate and structural readback, matched-state SAT", "netlist_sha256": "4efadafd9979dfed903b5d25ec9d4a6c0802fe340a6e4d64bcf6342ec43ee39c", "provenance": "Yosys RTL synthesis with common sky130_fd_sc_hd__tt_025C_1v80 Liberty and certified cut points", "liberty_sha256": "a6b0e65ac491fbcc7186351f5c3ea5f9188d0f1c4c1b80acc61e44bb7e7fbbce"}

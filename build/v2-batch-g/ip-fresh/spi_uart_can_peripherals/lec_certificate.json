@@ -1,0 +1,18 @@
+{
+  "core": "spi_uart_can_peripherals",
+  "parameters": {
+    "SPI_DIV": 4,
+    "UART_DIV": 16,
+    "CAN_DIV": 16,
+    "SPI_MODE": 0
+  },
+  "lec": "PASS",
+  "testbench": "PASS",
+  "method": "ABC SAT-sweeping CEC over public outputs and all 365 matched register next-state functions",
+  "rtl_sha256": "011424d6fd823e070217c58153e61f22daf412eb79015176458bdc72c0e63f46",
+  "testbench_sha256": "f763519b05b14c9f64377f520f22f681e39cd254299734efd35295e9ce05420a",
+  "gate_sha256": "53e73dcb887f6d6ea352c24b0652cc544f7f3389e20dc79765a6140f0710a30c",
+  "lec_log_sha256": "c9282b687a302cbb33bf4413d8e53963206ea550a7fcf915b0e7e6bd9fa19811",
+  "script_sha256": "82c13d4db61bfdc62bf97824222dc805c90a340bfec83e85da74675c4b3e957c",
+  "synthesis_script_sha256": "9d0271f8350924869b0b68eb32d2d216416b7c0eab7cd3b43afde0442289d076"
+}

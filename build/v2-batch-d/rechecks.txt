@@ -1,0 +1,2 @@
+yosys-fixed 0
+final-focused 0

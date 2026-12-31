@@ -16,7 +16,7 @@ ifeq ($(AVX2),1)
 CXXFLAGS += -mavx2 -mpopcnt -ffp-contract=off
 endif
 
-SRC = api.cpp $(wildcard *.hpp) tile_store.cpp ilm.cpp hlec.cpp tile_flow.cpp clock_gating.cpp mbff.cpp multi_vt.cpp phys_aware.cpp sta.cpp retiming.cpp dft_scan.cpp
+SRC = $(filter-out selftest.cpp,$(wildcard *.cpp)) $(wildcard *.hpp)
 
 evohdl_native.so: $(SRC)
 	$(CXX) $(CXXFLAGS) -shared -o $@ api.cpp

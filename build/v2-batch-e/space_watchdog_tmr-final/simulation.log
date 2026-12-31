@@ -1,0 +1,2 @@
+IP_TEST_PASS
+tb.sv:31: $finish called at 691 (1s)

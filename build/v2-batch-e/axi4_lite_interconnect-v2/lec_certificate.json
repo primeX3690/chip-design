@@ -1,0 +1,18 @@
+{
+  "core": "axi4_lite_interconnect",
+  "parameters": {
+    "MASTERS": 2,
+    "SLAVES": 2,
+    "ADDR_WIDTH": 16,
+    "DATA_WIDTH": 32,
+    "REGION_BITS": 12
+  },
+  "lec": "PASS",
+  "testbench": "PASS",
+  "method": "Yosys equivalence SAT and temporal induction after generic gate synthesis",
+  "rtl_sha256": "b93e46d60a9f4f4a58ef2cabd69da5b8db553c40cdf973ac223244adc4451932",
+  "testbench_sha256": "e0c4b43664cf4aa29d2efc16c469a12d61bc129a5392ea96bd6e5c5b57a40be8",
+  "gate_sha256": "c26aa81111ac4d0c36ec594607e380ff4ab5d048757d39a34717bc085bfdded6",
+  "lec_log_sha256": "65e905c76ca7a9259c3148e5c995a385ccf426b1a7d0c61c04022c46bfb4f51b",
+  "script_sha256": "c9ed1079f841d3b13c123a55bfc8f56434bb37834fae9b18c9da2f33fe5ceb18"
+}

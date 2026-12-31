@@ -1,0 +1,36 @@
+
+-- Executing script file `abc_liberty-emit.ys' --
+
+1. Executing Liberty frontend: ../corner.lib
+Imported 428 cell types from liberty file.
+
+2. Executing JSON frontend.
+Importing module picorv32 from JSON tree.
+
+3. Executing Verilog-2005 frontend: abc_liberty-cone.v
+Parsing Verilog input from `abc_liberty-cone.v' to AST representation.
+Generating RTLIL representation for module `\evohdl_industry_cone'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \picorv32
+Used module:     \evohdl_industry_cone
+
+4.2. Analyzing design hierarchy..
+Top module:  \picorv32
+Used module:     \evohdl_industry_cone
+Removed 0 unused modules.
+
+5. Executing FLATTEN pass (flatten design).
+Deleting now unused module evohdl_industry_cone.
+<suppressed ~1 debug messages>
+Removed 0 unused cells and 2489 unused wires.
+
+6. Executing CHECK pass (checking for obvious problems).
+Checking module picorv32...
+Found and reported 0 problems.
+
+7. Executing Verilog backend.
+Dumping module `\picorv32'.

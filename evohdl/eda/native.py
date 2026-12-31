@@ -458,15 +458,18 @@ def _maplib_for(tm, *, power_aware=False) -> NativeMapLib:
     return ml
 
 
-def map_netlist(tm, aig: Aig, name: str, clock: str, members=None) -> Netlist:
+def map_netlist(tm, aig: Aig, name: str, clock: str, members=None, *, cryo_power=None) -> Netlist:
     """Native replacement of TechMapper.map; with `members` (structural choices) the class-aware C++ mapper is used."""
     lib = load()
-    ml = _maplib_for(tm)
+    ml = NativeMapLib(tm, power_aware=True) if cryo_power is not None else _maplib_for(tm)
     nat = to_native_exact(aig) if members else to_native(aig)
     areas = np.asarray([tm.lib.cells[c.name].area for c in ml.cells], dtype=np.float64)     # honours jittered libraries
     slack, target = float(getattr(tm, "delay_slack", 0.0)), float(getattr(tm, "delay_target", 0.0))
     pk = int(getattr(tm, "pareto_k", 0)) if tm.objective == "delay" else 0
-    if members:
+    if cryo_power is not None:
+        from evohdl.eda.cryo import power_cover
+        res = power_cover(lib, nat, ml, tm, areas, cryo_power)
+    elif members:
         trip = [(r, m, p_) for r, lst in members.items() for m, p_ in lst]
         mr = np.asarray([t[0] for t in trip], dtype=np.int32); mm = np.asarray([t[1] for t in trip], dtype=np.int32)
         mp_ = np.asarray([t[2] for t in trip], dtype=np.int32)
@@ -675,7 +678,7 @@ def netlist_to_aig(nl, lib) -> Aig:
     names, a, _ = flatten(nl, lib)
     h = load().evo_nl_to_aig(*_flat_args(names, a))
     if not h:
-        raise ValueError("combinational loop in the netlist")
+        raise ValueError("combinational loop or undriven net in the netlist")
     qn = [names[i] for i in a["ffq"].tolist()]
     return from_native(NativeAig(h, list(nl.inputs), qn, list(nl.outputs)))
 

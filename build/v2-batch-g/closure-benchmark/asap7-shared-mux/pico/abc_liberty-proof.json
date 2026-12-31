@@ -1,0 +1,13 @@
+{
+  "lec": "EQUIVALENT",
+  "proof_engine": "abc",
+  "proof_detail": "cec",
+  "cut_inputs": 1699,
+  "cut_outputs": 3501,
+  "state_cells": 1597,
+  "clocks": [
+    "clk"
+  ],
+  "reference_sha256": "1c95ccc0498880bce12af0b7c574d5eb6b642a14053ad545ea9ccccc4c0c45ab",
+  "netlist_sha256": "aed08eff49a2bb23646b8059c3682cd9ea717d1285dc5e8830d9d331a0567969"
+}

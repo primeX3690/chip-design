@@ -117,6 +117,7 @@ def main(argv=None):
     parser.add_argument("--store", type=Path)
     parser.add_argument("--lib")
     parser.add_argument("--no-global-size", action="store_true")
+    parser.add_argument("--triple-win", action="store_true", help="enable bounded post-map sizing on each native worker tile")
     parser.add_argument("--ilm-only", action="store_true", help="retain ILMs and certificates in the master store")
     parser.add_argument("--json", type=Path, help="write the benchmark summary")
     args = parser.parse_args(argv)
@@ -131,6 +132,8 @@ def main(argv=None):
     params = {**PROFILES[args.profile], "period": args.period, "freq_mhz": 1000. / args.period,
               "lec": 1, "global_size": int(not args.no_global_size), "global_cache_mb": 48, "evict": 1,
               "greedy_polish": args.profile != "fast"}
+    if args.triple_win:
+        params["triple_win"] = 1
     host, port = args.master_bind.rsplit(":", 1)
     key = os.environ.get("EVOHDL_CLUSTER_KEY")
 
@@ -146,7 +149,14 @@ def main(argv=None):
         print(f"worker environment EVOHDL_CLUSTER_KEY={master.authkey.hex()}", flush=True)
     result = master.run(workers=args.workers, timeout=args.timeout)
     summary = benchmark_summary(result, gates, args.unique_tiles)
-    summary.update(profile=args.profile, global_size=not args.no_global_size, local_workers=args.workers, ilm_only=args.ilm_only)
+    summary.update(profile=args.profile, global_size=not args.no_global_size, local_workers=args.workers,
+                   ilm_only=args.ilm_only, triple_win=args.triple_win)
+    if args.triple_win:
+        summary["checks"]["setup"] = summary["global_wns_ns"] >= 0
+        summary["unique_member_area_recovery_swaps"] = sum(r["area_recovery_swaps"] for r in result["tile_rows"])
+        peak = summary["master_peak_rss_mb"] + sum(summary["worker_peak_rss_mb"].values())
+        summary["peak_sum_bytes"] = int(peak * 1048576)
+        summary["checks"]["peak_sum_under_1_5_gb"] = summary["peak_sum_bytes"] < 1_500_000_000
     print_soc_summary(result)
     print(json.dumps(summary, indent=2))
     if args.json:

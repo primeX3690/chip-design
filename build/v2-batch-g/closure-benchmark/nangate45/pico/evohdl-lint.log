@@ -1,0 +1,25 @@
+
+-- Executing script file `evohdl-lint.ys' --
+
+1. Executing Liberty frontend: ../corner.lib
+Imported 135 cell types from liberty file.
+
+2. Executing Verilog-2005 frontend: evohdl.v
+Parsing Verilog input from `evohdl.v' to AST representation.
+Generating RTLIL representation for module `\picorv32'.
+Successfully finished Verilog frontend.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1. Analyzing design hierarchy..
+Top module:  \picorv32
+
+3.2. Analyzing design hierarchy..
+Top module:  \picorv32
+Removed 0 unused modules.
+
+4. Executing CHECK pass (checking for obvious problems).
+Checking module picorv32...
+Found and reported 0 problems.
+
+5. Executing JSON backend.

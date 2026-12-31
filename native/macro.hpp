@@ -27,6 +27,7 @@ inline bool compose_shells(const std::vector<IlmShell>& M, IlmShell& out, std::s
     auto fail = [&](const std::string& s) { if (err) *err = s; return false; };
     if (K == 0) return fail("empty macro-tile");
     TNl& R = out.nl; R.nnets = 2; R.alpha.assign(2, 0.f); out.pseudo_in_net.assign(2, 0);
+    const bool has_protection = std::any_of(M.begin(), M.end(), [](const IlmShell& s) { return !s.nl.protected_cells.empty(); });
     std::vector<std::vector<int>> mp(K); int cellbase = 0;
     for (int j = 0; j < K; j++) {
         const IlmShell& S = M[j]; const TNl& N = S.nl; mp[j].assign(N.nnets, -1); mp[j][0] = 0; mp[j][1] = 1;
@@ -44,6 +45,7 @@ inline bool compose_shells(const std::vector<IlmShell>& M, IlmShell& out, std::s
         for (int c = 0; c < N.nc; c++) {
             int base = (int)R.in.size(); R.in.resize(base + 6, 0); for (int p = 0; p < 6; p++) R.in[base + p] = mp[j][N.in[c * 6 + p]];
             R.out.push_back(mp[j][N.out[c]]); R.type.push_back(N.type.empty() ? S.type[c] : N.type[c]); out.cell_orig.push_back(S.cell_orig[c] + cellbase);
+            if (has_protection) R.protected_cells.push_back(N.protected_cells.empty() ? 0 : N.protected_cells[c]);
         }
         for (int f = 0; f < N.nff; f++) { R.ffq.push_back(mp[j][N.ffq[f]]); R.ffd.push_back(mp[j][N.ffd[f]]); R.fftype.push_back(N.fftype[f]); }
         cellbase += S.cells_full;

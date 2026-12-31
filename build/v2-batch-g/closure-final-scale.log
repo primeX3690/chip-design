@@ -1,0 +1,75 @@
+master listening on 127.0.0.1:35213
+tiles 1/8
+tiles 2/8
+tiles 3/8
+tiles 4/8
+tiles 5/8
+tiles 6/8
+tiles 7/8
+tiles 8/8
+finish 8/8
+
+== v15_hierarchical_10000000000 ==
+  10,000,031,965 AND nodes in 644,595 member instances -> 30,695 tiles (325,787..325,787 ANDs, avg 325,787); 64 unique tiles, dedup ratio 479.6x (hit rate 99.79%); 8 unique member specs synthesised
+  area 80,023,218,987 um^2, power 4,163,788.14 mW, global WNS +0.834 ns (min period 11.166 ns), ILM reduction 93.7%
+  LEC: EQUIVALENT (member certificates + macro certificates + top boundary miter: boundary miter reduced to constant 0 by structural hashing over 61488 cut-point pairs)
+  960 regions (3 unique), L1 634,649,820 cells, L2 958,096 cells (99.85% reduction), 61,488 inter-region cut-point pairs
+  master peak RSS 290 MB; worker peak RSS w0 155 MB; master integer buffers 3.20 MB; wall 60.8 s
+{
+  "design": "v15_hierarchical_10000000000",
+  "requested_ands": 10000000000,
+  "and_nodes": 10000031965,
+  "checks": {
+    "gates": true,
+    "master_rss": true,
+    "worker_rss": true,
+    "l2_cells": true,
+    "lec": true,
+    "unique_tiles": true,
+    "setup": true,
+    "peak_sum_under_1_5_gb": true
+  },
+  "tiles": 30695,
+  "unique_tiles": 64,
+  "regions": 960,
+  "unique_regions": 3,
+  "master_peak_rss_mb": 289.8046875,
+  "worker_peak_rss_mb": {
+    "w0": 155.18359375
+  },
+  "seconds": 60.763824701309204,
+  "l1_cells": 634649820,
+  "l1_reduction_pct": 93.74294507676059,
+  "l2_cells": 958096,
+  "l2_reduction_pct": 99.84903548857856,
+  "lec": {
+    "leaf": {
+      "status": "EQUIVALENT",
+      "certificates": 8
+    },
+    "local": {
+      "status": "EQUIVALENT",
+      "macro_types": 64,
+      "region_types": 3,
+      "region_pairs": 1995216
+    },
+    "inter_region": {
+      "status": "EQUIVALENT",
+      "pairs": 61488
+    }
+  },
+  "lec_status": "EQUIVALENT",
+  "catalog_bytes": 27200256,
+  "global_wns_ns": 0.833869,
+  "dirty_macro_tiles": 128,
+  "dirty_macro_cells": 3989,
+  "tile_seconds": 14.844852924346924,
+  "finish_seconds": 45.12229323387146,
+  "profile": "fast",
+  "global_size": true,
+  "local_workers": 1,
+  "ilm_only": false,
+  "triple_win": true,
+  "unique_member_area_recovery_swaps": 11,
+  "peak_sum_bytes": 466604032
+}

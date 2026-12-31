@@ -42,6 +42,31 @@ inline void return_memory() {
     malloc_trim(0);
 #endif
 }
+
+int recover_tile_drives(const TLib& lib, TNl& nl, const TCons& cons, const Sta& initial, std::vector<int>& types) {
+    if (!nl.nc || nl.nc > area_recovery::max_cells || lib.recovery_hold.empty()) return 0;
+    std::vector<double> holds;
+    for (int type : nl.fftype) holds.push_back(lib.recovery_hold[type]);
+    std::vector<double> sink_slew(nl.nnets, TINF);
+    std::vector<uint8_t> usable(lib.cells.size()), locked(nl.nc), ports(nl.nnets);
+    for (size_t i = 0; i < lib.cells.size(); ++i) {
+        const auto& c = lib.cells[i];
+        usable[i] = !c.ff && c.area > 0 && c.fam >= 0;
+        for (int p = 0; p < c.nin; ++p)
+            for (int table : c.arc[p].tab) if (table < 0) usable[i] = 0;
+    }
+    // Keep the launch and capture loads of the tile's external interface.
+    for (int net : nl.in_ids) ports[net] = 1;
+    for (int net : nl.out_ids) ports[net] = 1;
+    for (int c = 0; c < nl.nc; ++c) {
+        locked[c] = ports[nl.out[c]] || (!nl.protected_cells.empty() && nl.protected_cells[c]);
+        for (int p = 0; p < lib.cells[types[c]].nin; ++p) locked[c] |= ports[nl.in[6 * c + p]];
+    }
+    if (initial.wns < 0) return 0;
+    return area_recovery::downsize_non_critical_cells(lib, nl, cons,
+        {holds.data(), lib.recovery_cap.data(), lib.recovery_slew.data(), sink_slew.data()},
+        locked.data(), usable.data(), 0.02 * cons.period, types.data());
+}
 }  // namespace flow_detail
 using namespace flow_detail;
 
@@ -81,6 +106,10 @@ inline bool run_tile(const HierLib& HL, const Aig& spec, const double* P, TileSt
         Z.run(target, (int)P[P_SIZE_ITERS], P[P_AREA_PER_DELAY], greedy_polish);
         type = Z.type; for (int c = 0; c < nl.nc; c++) if (type[c] != nl.type[c]) R.sizing_swaps++;
         nl.type = type; Z.sta(); Z.S.backward(type);
+        if (P[P_TRIPLE_WIN] > 0) {
+            R.area_recovery_swaps = recover_tile_drives(TL, nl, C, Z.S, type);
+            if (R.area_recovery_swaps > 0) { nl.type = Z.type = type; Z.sta(); Z.S.backward(type); }
+        }
         R.wns = Z.S.wns; R.min_period = C.period - Z.S.wns; R.area = Z.area();
         R.t_size = tm.lap(); pk(R.pk_size);
         PowerRep pr = power_report(TL, nl, type, nl.alpha.data(), k_dyn, leak_scale, wc); R.dyn_uw = pr.dyn_uw; R.leak_uw = pr.leak_uw;

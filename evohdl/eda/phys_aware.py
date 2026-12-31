@@ -24,7 +24,7 @@ def _reader(symbol, signature):
     return read
 
 
-def read_def(path):
+def read_def(path, *, include_placed=False):
     result = Floorplan()
     signature = C.CFUNCTYPE(None, C.c_int, C.c_char_p, *([C.c_double]*4))
 
@@ -36,7 +36,7 @@ def read_def(path):
             table = result.fixed if kind == 1 else result.pins
             table[os.fsdecode(name)] = (x, y)
 
-    if _reader("evo_read_def", signature)(os.fsencode(path), record):
+    if _reader("evo_read_def_placed" if include_placed else "evo_read_def", signature)(os.fsencode(path), record):
         raise ValueError(f"could not read rectangular DEF floorplan {path}")
     return result
 

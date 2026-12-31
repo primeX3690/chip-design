@@ -58,7 +58,7 @@ class TLibHandle:
         area = np.zeros(n); leak = np.zeros(n); ff = np.zeros(n, np.int8); nin = np.zeros(n, np.int32); cap = np.zeros((n, 6))
         a_ok = np.zeros((n, 6), np.int8); a_sense = np.full((n, 6), 2, np.int8); a_tab = np.full((n, 6, 4), -1, np.int32)
         q_ok = np.zeros(n, np.int8); q_sense = np.full(n, 2, np.int8); q_tab = np.full((n, 4), -1, np.int32)
-        su = np.full((n, 2), -1, np.int32); fam_id = np.full(n, -1, np.int32)
+        su = np.full((n, 2), -1, np.int32); hold = np.full_like(su, -1); fam_id = np.full(n, -1, np.int32)
         self.unsupported: Dict[str, str] = {}
         keys = ("cell_rise", "cell_fall", "rise_transition", "fall_transition")
         for i, name in enumerate(self.cell_names):
@@ -77,10 +77,12 @@ class TLibHandle:
                         if kn in arc.tables:
                             q_tab[i, k] = T(arc.tables[kn])
                 sa = next((a for a in lc.pins["D"].arcs if a.timing_type.startswith("setup")), None)
-                if sa:
-                    for e, kn in enumerate(("rise_constraint", "fall_constraint")):
-                        if kn in sa.tables:
-                            su[i, e] = T(sa.tables[kn])
+                ha = next((a for a in lc.pins["D"].arcs if a.timing_type == "hold_rising" and a.related_pin == "CLK"), None)
+                for constraint, indices in ((sa, su), (ha, hold)):
+                    if constraint:
+                        for e, kn in enumerate(("rise_constraint", "fall_constraint")):
+                            if kn in constraint.tables:
+                                indices[i, e] = T(constraint.tables[kn])
                 continue
             ins, outs = lc.input_pins, lc.output_pins
             if len(outs) != 1 or len(ins) > 6:
@@ -115,6 +117,18 @@ class TLibHandle:
         self.h = L.evo_tlib_new(len(tabs), _p(tn1), _p(tn2), _p(x1), _p(x2), _p(vv), n, _p(area), _p(leak), _p(ff), _p(nin), _p(cap),
                                 _p(a_ok), _p(a_sense), _p(a_tab), _p(q_ok), _p(q_sense), _p(q_tab), _p(su), _p(fam_id), len(fstart) - 1,
                                 _p(self._keep[-2]), _p(self._keep[-1]))
+        setter = getattr(L, "evo_area_library", None)
+        if setter is not None and self.cell_names:
+            from evohdl.eda.area_recovery import _library_limits
+            holds, caps, slews = _library_limits(lib, self.cell_names)
+            setter.argtypes = [ctypes.c_void_p] * 4
+            setter.restype = None
+            setter(self.h, _p(holds), _p(caps), _p(slews))
+        set_hold = getattr(L, "evo_area_hold_tables", None)
+        if set_hold is not None and self.cell_names:
+            set_hold.argtypes = [ctypes.c_void_p] * 2
+            set_hold.restype = None
+            set_hold(self.h, _p(hold))
 
     def __del__(self):
         try:
@@ -126,11 +140,13 @@ class TLibHandle:
 
 def _tlib(lib: Library) -> TLibHandle:
     h = hashlib.blake2b(digest_size=16)
+    h.update(repr((lib.default_max_capacitance, lib.default_max_transition)).encode())
     for n, c in lib.cells.items():          # the key must cover everything TLibHandle bakes in: areas, pin caps AND every timing table
         h.update(f"{n}|{c.area!r}|{c.leakage!r};".encode())
         for pn, pin in c.pins.items():
-            h.update(f"{pn}:{pin.capacitance!r};".encode())
+            h.update(repr((pn, pin.direction, pin.function, pin.capacitance, pin.max_capacitance, pin.max_transition)).encode())
             for arc in pin.arcs:
+                h.update(repr((arc.related_pin, arc.sense, arc.timing_type)).encode())
                 for kn, t in arc.tables.items():
                     h.update(kn.encode()); h.update(repr((t.idx1, t.idx2, t.values)).encode())
     key = (lib.name, h.hexdigest())
@@ -146,7 +162,8 @@ def _tlib(lib: Library) -> TLibHandle:
 class FlatSta:
     """A netlist flattened for the C++ STA. `comb` lists the netlist cells in the order of the type vector."""
 
-    def __init__(self, nl: Netlist, lib: Library, cons: Constraints, *, batch_wire=False, parasitics=None):
+    def __init__(self, nl: Netlist, lib: Library, cons: Constraints, *, batch_wire=False, parasitics=None, cryo_wire=None,
+                 keep_ids=False):
         model = getattr(cons, "wire_model", "flat")
         if parasitics is None and model not in ("flat", "none") and not (batch_wire and model == "liberty"):
             raise native.Unsupported(f"wire model {cons.wire_model!r} is only supported by the Python STA")
@@ -182,6 +199,8 @@ class FlatSta:
             out_ids.append(nid(res(nl.aliases.get(o, o))))
             out_delay.append(cons.output_delay.get(o, cons.default_output_delay)); out_load.append(cons.load.get(o, cons.default_load))
         self.comb = comb
+        if cryo_wire is not None or keep_ids:
+            self.ids = ids
         self.type = np.asarray(ty, np.int32)
         self.nets = len(ids)
         A = lambda x, dt: np.asarray(x, dt)
@@ -222,6 +241,20 @@ class FlatSta:
                 set_caps.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
                 set_caps.restype = None
                 set_caps(self.h, _p(caps))
+        if cryo_wire is not None:
+            setter = getattr(native.load(), "evo_sta_cryo_wire", None)
+            if setter is None:
+                raise native.Unsupported("rebuild the native kernel for Cryo-CMOS STA")
+            setter.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double]
+            setter.restype = None
+            setter(self.h, *cryo_wire)
+            self.wire_cap *= cryo_wire[0]
+            if any(c.attributes for c in comb):
+                protect = np.asarray([bool(c.attributes) for c in comb], np.uint8)
+                setter = native.load().evo_sta_cryo_protect
+                setter.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+                setter.restype = None
+                setter(self.h, _p(protect))
 
     def __del__(self):
         try:
@@ -231,9 +264,10 @@ class FlatSta:
             pass
 
 
-def analyze_native(nl: Netlist, lib: Library, cons: Optional[Constraints] = None, want_slacks: bool = False, *, parasitics=None) -> StaLite:
+def analyze_native(nl: Netlist, lib: Library, cons: Optional[Constraints] = None, want_slacks: bool = False, *,
+                   parasitics=None, batch_wire=False, cryo_wire=None) -> StaLite:
     cons = cons or Constraints()
-    f = FlatSta(nl, lib, cons, parasitics=parasitics)
+    f = FlatSta(nl, lib, cons, parasitics=parasitics, batch_wire=batch_wire, cryo_wire=cryo_wire)
     res = np.zeros(5)
     ep = np.zeros(len(nl.outputs) + sum(1 for c in nl.cells if lib.cells[c.type].is_ff) + 1) if want_slacks else None
     rc = native.load().evo_sta(f.tl.h, f.h, _p(f.type), cons.period, cons.uncertainty, cons.input_transition, f.wire_cap, _p(res),

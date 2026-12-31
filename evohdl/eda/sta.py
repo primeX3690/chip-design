@@ -179,7 +179,7 @@ def net_loads(nl: Netlist, lib: Library, cons: Constraints, parasitics: Optional
 
 
 def analyze(nl: Netlist, lib: Library, cons: Optional[Constraints] = None,
-            parasitics: Optional[Dict[str, Tuple[float, float]]] = None) -> StaReport:
+            parasitics: Optional[Dict[str, Tuple[float, float]]] = None, *, observations=None) -> StaReport:
     cons = cons or Constraints()
     load = net_loads(nl, lib, cons, parasitics)
     wd = {k: v[1] for k, v in (parasitics or {}).items()}      # lumped Elmore wire delay added at every sink of a net
@@ -249,6 +249,11 @@ def analyze(nl: Netlist, lib: Library, cons: Optional[Constraints] = None,
         for oe, (a, s, p) in best.items():
             arr[(out_net, oe)], slew[(out_net, oe)], pred[(out_net, oe)] = a, s, p
 
+    if observations is not None:
+        for name in observations:
+            net = nl.resolve(name)
+            observations[name] = (slew.get((net, "r")), slew.get((net, "f")), load.get(net, 0.0))
+
     endpoints: List[dict] = []
     for o in nl.outputs:
         net = nl.resolve(nl.aliases.get(o, o))
@@ -316,13 +321,13 @@ def format_report(rep: StaReport, top: int = 5) -> str:
 
 # ---------------------------------------------------------------------------- power
 def estimate_power(nl: Netlist, lib: Library, cons: Optional[Constraints] = None, cycles: int = 64,
-                   nbits: int = 64, seed: int = 1, *, physical: Optional[Netlist] = None) -> dict:
+                   nbits: int = 64, seed: int = 1, *, physical: Optional[Netlist] = None, parasitics=None) -> dict:
     """Dynamic (switching-activity x C x V^2 x f / 2) + leakage. Activity from random-input bit-parallel simulation;
     reset-like inputs are held inactive. Statistical estimate, not signoff power."""
     cons = cons or Constraints()
     rng = random.Random(seed)
     mask = (1 << nbits) - 1
-    load = net_loads(physical if physical is not None else nl, lib, cons)
+    load = net_loads(physical if physical is not None else nl, lib, cons, parasitics)
     gated = {}
     if physical is not None:
         for c in physical.cells:
@@ -337,7 +342,7 @@ def estimate_power(nl: Netlist, lib: Library, cons: Optional[Constraints] = None
     prev: Optional[Dict[str, int]] = None
     toggles: Dict[str, int] = {}
     from evohdl.eda import native
-    vecs = [[(held[n] if n in held else rng.getrandbits(nbits)) for n in nl.inputs] for _ in range(cycles)]
+    vecs = [[(held[n] if n in held else rng.getrandbits(nbits)) for n in nl.inputs] or [0] for _ in range(cycles)]
     if not gated and native.available():       # same vectors, same counting rule as the Python loop below -> identical numbers
         try:
             toggles = native.netlist_toggles(nl, lib, vecs, nbits)
