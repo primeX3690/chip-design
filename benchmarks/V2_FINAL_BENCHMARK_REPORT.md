@@ -35,7 +35,7 @@ The initial power-grid stage reported one marker each for VPWR and VGND. Final O
 
 OpenROAD reported post-route antenna violations on both layouts. The KLayout DRC verdict reports the results of the installed SKY130 DRC deck.
 
-KLayout’s standalone SKY130 LVS deck stalled during connectivity extraction in both hierarchical and flat modes. The bridge uses Magic to extract transistor-level SPICE directly from the final GDS and runs KLayout in batch mode to compare it with the foundry schematic. Netgen independently matched both GDS-extracted circuits. The Netgen reports are under `build/v2-batch-b/picorv32/magic_gds_lvs.rpt` and `build/v2-batch-b/abc/magic_gds_lvs.rpt`.
+KLayout’s standalone SKY130 LVS deck stalled during connectivity extraction in both hierarchical and flat modes. The bridge uses Magic to extract transistor-level SPICE directly from the final GDS and runs KLayout in batch mode to compare it with the foundry schematic. Netgen independently matched both GDS-extracted circuits. The Netgen reports are under `benchmarks/evidence/v2-batch-b/picorv32/magic_gds_lvs.rpt` and `benchmarks/evidence/v2-batch-b/abc/magic_gds_lvs.rpt`.
 
 The PicoRV32 formal check held scan enable low. The mapped scan netlist contains 1,597 scanned bits across 8 chains. PicoRV32 retiming reported `no eligible improvement within verified retiming windows`.
 

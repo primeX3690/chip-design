@@ -11,7 +11,7 @@
 | `aes256_sha3_engine` | AES-256 block encryption and streaming SHA3-256 | AES known answer, SHA3-256 short input, a rate-sized input, padding and a multiblock message | PASS, 2,387 matched state bits | 378,564 |
 | `space_watchdog_tmr` | Saturating configurable watchdog with lane disagreement and a majority vote | Expiry, saturation, kick and a single simulated lane upset | PASS, 24 matched state bits | 27,616 |
 
-**LEC = PASS** for all four generated default configurations. [AXI certificate](../build/v2-batch-e/axi4_lite_interconnect-final/lec_certificate.json) · [Peripheral certificate](../build/v2-batch-e/spi_uart_can_peripherals-final/lec_certificate.json) · [AES/SHA3 certificate](../build/v2-batch-e/aes256_sha3_engine-final/lec_certificate.json) · [Watchdog certificate](../build/v2-batch-e/space_watchdog_tmr-final/lec_certificate.json)
+**LEC = PASS** for all four generated default configurations. [AXI certificate](evidence/v2-batch-e/axi4_lite_interconnect-final/lec_certificate.json) · [Peripheral certificate](evidence/v2-batch-e/spi_uart_can_peripherals-final/lec_certificate.json) · [AES/SHA3 certificate](evidence/v2-batch-e/aes256_sha3_engine-final/lec_certificate.json) · [Watchdog certificate](evidence/v2-batch-e/space_watchdog_tmr-final/lec_certificate.json)
 
 The CAN controller targets nominal base-frame timing and a wired-AND transceiver. Full ISO 11898 interoperability and fault confinement require a separate conformance campaign. The catalog emits a standalone SHA3 χ slice for `--sca-shield` and a scalar watchdog source for `--rad-hard-tmr`. Both protection entry points passed native equivalence. Cryptographic known-answer checks establish correct digital results for the tested inputs. [Arm AXI4-Lite](https://documentation-service.arm.com/static/5f915bbcf86e16515cdc3b23#page=120) · [Bosch CAN 2.0 specification](https://www.tekeye.uk/downloads/can2spec.pdf) · [NIST AES](https://csrc.nist.gov/pubs/fips/197/final) · [NIST SHA-3](https://csrc.nist.gov/pubs/fips/202/final)
 
@@ -36,7 +36,7 @@ The new stage was applied to the preserved EvoHDL v2 Batch B route and its Yosys
 | Nominal setup WNS at 50 ns (ns) | +43.239101802 | +41.323327037 | |
 | Thermal and IR-aware setup WNS at 50 ns (ns) | +43.231046322 | +41.313074251 | |
 
-Percentages use unrounded values and the ABC arm as the denominator. Lower area, power and peak RSS rank as improvements. Higher frequency ranks as an improvement. The power estimates use simulated capacitive switching and Liberty leakage. The table measures the new signoff passes and cites previously recorded physical execution peaks. [EvoHDL tile maps](../build/v2-batch-e/pico-placed-final/picorv32.physics.json) · [ABC tile maps](../build/v2-batch-e/abc-placed-final/picorv32.physics.json)
+Percentages use unrounded values and the ABC arm as the denominator. Lower area, power and peak RSS rank as improvements. Higher frequency ranks as an improvement. The power estimates use simulated capacitive switching and Liberty leakage. The table measures the new signoff passes and cites previously recorded physical execution peaks. [EvoHDL tile maps](evidence/v2-batch-e/pico-placed-final/picorv32.physics.json) · [ABC tile maps](evidence/v2-batch-e/abc-placed-final/picorv32.physics.json)
 
 ## Hardware-in-the-loop
 
@@ -53,7 +53,7 @@ Percentages use unrounded values and the ABC arm as the denominator. Lower area,
 | PicoRV32 `sta --mapped --multiphysics-signoff` | PASS | 139,516 |
 | Fresh 10B-gate hierarchical run | PASS, EQUIVALENT | 276,524 |
 
-The 10B run processed 10,000,031,965 AND nodes across 30,695 tiles and 960 regions. Leaf, intra-region and inter-region LEC all passed. The master and two workers peaked at 270.043, 157.969 and 145.508 MiB. The sum of those per-process peaks is 573.520 MiB. The C++ build, proofs and regressions ran sequentially with a two-thread limit and GNU time peak RSS measurements. [10B machine-readable results](../build/v2-batch-e/scale_10b.json)
+The 10B run processed 10,000,031,965 AND nodes across 30,695 tiles and 960 regions. Leaf, intra-region and inter-region LEC all passed. The master and two workers peaked at 270.043, 157.969 and 145.508 MiB. The sum of those per-process peaks is 573.520 MiB. The C++ build, proofs and regressions ran sequentially with a two-thread limit and GNU time peak RSS measurements. [10B machine-readable results](evidence/v2-batch-e/scale_10b.json)
 
 ## Reproduction
 
@@ -74,4 +74,4 @@ scale_dir=$(mktemp -d)
   --store "$scale_dir/hier.evt" --json build/v2-batch-e/scale_10b.json
 ```
 
-The `sources` field in each metrics file identifies the exact routed inputs. The HIL exporter accepts `evohdl synth model.v --top model --out model.gates.v --export-hil-model build/hil` for a supported synchronous design. [EvoHDL metrics](../build/v2-batch-e/pico-placed-final/metrics.json) · [ABC metrics](../build/v2-batch-e/abc-placed-final/metrics.json)
+The `sources` field in each metrics file identifies the exact routed inputs. The HIL exporter accepts `evohdl synth model.v --top model --out model.gates.v --export-hil-model build/hil` for a supported synchronous design. [EvoHDL metrics](evidence/v2-batch-e/pico-placed-final/metrics.json) · [ABC metrics](evidence/v2-batch-e/abc-placed-final/metrics.json)

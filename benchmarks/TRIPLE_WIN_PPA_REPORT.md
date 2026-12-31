@@ -36,8 +36,8 @@ The certified-input Nangate45 run repaired hold WNS from -0.000712 ns to +0.0217
 
 ## Verification
 
-- `bash native/selftest.sh` passed. The full suite and targeted retries passed 403 distinct unit cases. Integration runs passed 32 cases, including 20 cases rerun after the capacitance-aware mapping change. [Native self-test](../build/v2-batch-g/closure-final-native.log) · [Full suite](../build/v2-batch-g/closure-final-unit.xml) · [Integration suite](../build/v2-batch-g/closure-integration.xml) · [Capacitance mapping regressions](../build/v2-batch-g/closure-capacitance-integration.xml)
-- The hierarchical fixture processed 10,000,031,965 AND nodes, with 466,604,032 bytes combined peak RSS, setup WNS +0.833869 ns, and `EQUIVALENT` LEC. [Scaling results](../build/v2-batch-g/closure-final-scale.json)
+- `bash native/selftest.sh` passed. The full suite and targeted retries passed 403 distinct unit cases. Integration runs passed 32 cases, including 20 cases rerun after the capacitance-aware mapping change. [Native self-test](evidence/v2-batch-g/closure-final-native.log) · [Full suite](evidence/v2-batch-g/closure-final-unit.xml) · [Integration suite](evidence/v2-batch-g/closure-integration.xml) · [Capacitance mapping regressions](evidence/v2-batch-g/closure-capacitance-integration.xml)
+- The hierarchical fixture processed 10,000,031,965 AND nodes, with 466,604,032 bytes combined peak RSS, setup WNS +0.833869 ns, and `EQUIVALENT` LEC. [Scaling results](evidence/v2-batch-g/closure-final-scale.json)
 - Formal equivalence passed on all three PicoRV32 variants and on the five requested IP interfaces. [LEC report](../LEC_REPORT.md)
 
-[Raw measurements and verified netlist hashes](../build/v2-batch-g/closure-benchmark/final-results.json)
+[Raw measurements and verified netlist hashes](evidence/v2-batch-g/closure-benchmark/final-results.json)
