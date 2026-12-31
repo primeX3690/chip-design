@@ -46,3 +46,5 @@ benchmarks/scale_10m_results.json
 *.egg-info/
 .pytest_cache/
 __pycache__/
+
+/tapeout_picorv32/runs
