@@ -1,5 +1,0 @@
-read_verilog pulse_decode.v
-synth -top pulse_decode -flatten -noabc
-abc -liberty map.lib
-opt_clean
-write_verilog -noexpr -noattr mapped.v

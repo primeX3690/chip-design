@@ -1,6 +1,0 @@
-read_liberty -lib -ignore_miss_func "/mnt/c/Users/ACER/OneDrive/Desktop/chip/libs/sky130_fd_sc_hd__tt_025C_1v80.lib"
-read_verilog "/mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-a/picorv32/batch-a/output.v"
-hierarchy -check -top picorv32
-proc
-check -assert
-write_json readback.json

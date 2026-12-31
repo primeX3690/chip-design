@@ -1,8 +1,0 @@
-{
-  "wall_s": 2508.041,
-  "cpu_s_sampled": 3639.94,
-  "peak_rss_mb": 1178.927,
-  "guest_min_available_mb": 1744.785,
-  "status": "ERROR",
-  "returncode": 1
-}

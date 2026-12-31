@@ -41,3 +41,8 @@ logs/*.log
 benchmarks/baseline_result*.json
 benchmarks/baseline_result*.md
 benchmarks/scale_10m_results.json
+
+/build/
+*.egg-info/
+.pytest_cache/
+__pycache__/

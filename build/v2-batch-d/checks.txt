@@ -1,9 +1,0 @@
-selftest 0
-300k 0
-4k 0
-4k-timing 0
-77k 0
-yosys 1
-abc-regression 0
-unit 0
-10b 1

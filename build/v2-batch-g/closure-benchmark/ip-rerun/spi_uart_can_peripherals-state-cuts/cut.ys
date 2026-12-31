@@ -1,6 +1,0 @@
-read_json gold-cut.json
-read_json gate-cut.json
-miter -equiv -flatten -make_assert gold_cut gate_cut cutpoint
-hierarchy -top cutpoint
-opt -full
-sat -verify -set-def-inputs -prove-asserts

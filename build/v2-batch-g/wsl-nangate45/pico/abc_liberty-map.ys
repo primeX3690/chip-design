@@ -1,4 +1,0 @@
-read_json cone.json
-abc -exe "/usr/bin/yosys-abc" -liberty ../corner.lib
-clean
-write_verilog -noattr -noexpr -norename abc_liberty-cone.v

@@ -1,5 +1,0 @@
-read_liberty -lib -ignore_miss_func ../corner.lib
-read_verilog abc_liberty.v
-hierarchy -check -top picorv32
-check -assert
-write_json abc_liberty.json

@@ -1,3 +1,0 @@
-make: Entering directory '/mnt/c/Users/ACER/OneDrive/Desktop/chip/native'
-g++ -std=c++17 -O3 -fPIC -pthread -Wall -Wno-unused -Wno-sign-compare -Wno-maybe-uninitialized -mavx2 -mpopcnt -ffp-contract=off -shared -o evohdl_native.so api.cpp
-make: Leaving directory '/mnt/c/Users/ACER/OneDrive/Desktop/chip/native'

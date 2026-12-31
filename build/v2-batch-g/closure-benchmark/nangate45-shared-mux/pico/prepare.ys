@@ -1,9 +1,0 @@
-read_verilog -sv  "/mnt/c/Users/ACER/OneDrive/Desktop/chip/tapeout_picorv32/rtl/picorv32.v"
-hierarchy -check -top picorv32
-synth -flatten -noabc -top picorv32
-delete t:$print t:$scopeinfo
-dfflibmap -liberty ../corner.lib
-techmap -map ../latches.v
-opt_clean
-setundef -zero
-write_json reference.json

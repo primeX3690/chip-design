@@ -1,8 +1,0 @@
-read_liberty -lib -ignore_miss_func ../corner.lib
-read_json wrapper.json
-read_verilog abc_liberty-cone.v
-hierarchy -check -top picorv32
-flatten
-clean -purge
-check -assert
-write_verilog -noattr -noexpr -norename abc_liberty.v

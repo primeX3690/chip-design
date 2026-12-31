@@ -1,4 +1,0 @@
-iverilog failed; see /mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-e/aes256_sha3_engine/iverilog.log
-aes256_sha3_engine.sv:91: syntax error
-aes256_sha3_engine.sv:91: error: Invalid module item.
-

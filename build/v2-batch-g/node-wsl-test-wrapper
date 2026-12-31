@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-set -e
-args=("$@")
-for ((i = 0; i < 2 && i < ${#args[@]}; i++)); do
-    if [[ -f ${args[i]} ]]; then
-        args[i]=$(wslpath -w "${args[i]}")
-    fi
-done
-exec '/mnt/c/Program Files/nodejs/node.exe' "${args[@]}"

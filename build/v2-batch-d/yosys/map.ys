@@ -1,5 +1,0 @@
-read_verilog pulse_decode.v
-synth -top pulse_decode -flatten -noabc
-abc -liberty "/mnt/c/Users/ACER/OneDrive/Desktop/chip/libs/tiny_generic.lib"
-opt_clean
-write_verilog -noexpr -noattr mapped.v

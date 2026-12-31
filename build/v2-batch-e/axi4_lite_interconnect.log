@@ -1,4 +1,0 @@
-vvp failed; see /mnt/c/Users/ACER/OneDrive/Desktop/chip/build/v2-batch-e/axi4_lite_interconnect/simulation.log
-FATAL: tb.sv:55: AXI timeout
-       Time: 5000  Scope: tb
-
